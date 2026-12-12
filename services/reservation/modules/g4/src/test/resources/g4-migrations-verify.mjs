@@ -1,13 +1,13 @@
 /**
  * G4 迁移真机验证（G4 自测工具，不属于 Maven 测试生命周期）
  *
- * 为什么存在：迁移里有 61 个 CHECK、1 个触发器、以及依赖 (id, room_id) 复合外键的
+ * 为什么存在：迁移里有 59 个 CHECK、1 个触发器、以及依赖 (id, room_id) 复合外键的
  * 完整性约束。只看 SQL 能否执行通过，不足以证明这些约束真的拦得住错误数据。
  * 本脚本用「故意违反约束」的方式逐条验证，直接对应课程任务书的要求：
  * 「测试必须确实验证了行为……验证手段：故意破坏实现，观察测试是否失败」。
  *
- * 覆盖：3 个迁移可执行；19 张表 / 52 个索引 / 1 个触发器 / 61 个 CHECK 建立；
- * 4 类合法占用可写入；22 项非法数据被拒绝（含错误码断言）。
+ * 覆盖：4 个迁移可执行；19 张表 / 52 个索引 / 1 个触发器 / 59 个 CHECK 建立；
+ * 合法写入（含整日关闭例外）；非法数据被拒绝（含错误码断言）。
  *
  * 如何运行（需要 Node >= 18）：
  *   mkdir -p /tmp/g4db && cd /tmp/g4db && npm init -y
@@ -40,6 +40,7 @@ const MIGRATIONS = [
   "V20261103_140000_4_001__G4_resource_master.sql",
   "V20261103_140100_4_002__G4_resource_ledger.sql",
   "V20261103_140200_4_003__G4_operation_tables.sql",
+  "V20261206_050600_4_004__G4_opening_exception_closed.sql",
 ];
 
 const results = [];
@@ -127,7 +128,7 @@ async function expectFail(name, sql, code) {
   } catch (e) {
     await client.query("ROLLBACK");
     const hit = e.code === code;
-    log(hit, name, hit ? `按预期拒绝 (${e.code})` : `错误码不符：期望 ${code} 实际 ${e.code}`);
+    log(hit, name, hit ? `按预期拒绝 (${e.code})` : `错误码不符：期望 ${code} 实际 ${e.code} — ${e.message}`);
   }
 }
 
@@ -146,6 +147,30 @@ await client.query(`
          ('${S2}', 1, '${R2}', 'B01', 'NONE',  true)
 `);
 log(true, "房间与座位写入");
+
+// 开放规则：验证 004 新增的"整日关闭"表达能力。
+// 这一组是 004 的存在理由——001 的结构无法录入"国庆闭馆"而不误伤其他日期。
+const ORULE = "77777777-7777-4777-8777-777777777777";
+// 用 version=2，避开后面「周规则序号」用例对 (room_id, version)=(R1, 1) 的占用
+await client.query(`INSERT INTO opening_rule (id, room_id, version) VALUES ('${ORULE}', '${R1}', 2)`);
+log(true, "开放规则写入");
+
+await expectOk("exception：整日关闭（is_closed=true 且无区间）", `
+  INSERT INTO opening_exception (id, rule_id, business_date, seq, is_closed, start_minute, end_minute)
+  VALUES (gen_random_uuid(), '${ORULE}', '2026-10-01', 1, true, NULL, NULL)
+`);
+await expectFail("exception：is_closed=true 但仍带区间", `
+  INSERT INTO opening_exception (id, rule_id, business_date, seq, is_closed, start_minute, end_minute)
+  VALUES (gen_random_uuid(), '${ORULE}', '2026-10-02', 1, true, 480, 1320)
+`, "23514");
+await expectFail("exception：is_closed=false 但缺区间", `
+  INSERT INTO opening_exception (id, rule_id, business_date, seq, is_closed, start_minute, end_minute)
+  VALUES (gen_random_uuid(), '${ORULE}', '2026-10-03', 1, false, NULL, NULL)
+`, "23514");
+await expectOk("exception：开放日的合法区间", `
+  INSERT INTO opening_exception (id, rule_id, business_date, seq, is_closed, start_minute, end_minute)
+  VALUES (gen_random_uuid(), '${ORULE}', '2026-10-04', 1, false, 600, 1080)
+`);
 
 await expectOk("PERSONAL 占用（本室座位 + 有结束时刻）", `
   INSERT INTO resource_claim (id, version, room_id, seat_id, source_type, source_id, start_at, end_at,
