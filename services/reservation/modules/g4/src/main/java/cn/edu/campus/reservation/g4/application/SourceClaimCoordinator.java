@@ -42,9 +42,9 @@ import java.util.UUID;
  * <p><b>为什么先查重放再取锁</b>：重放请求不应排队等锁，也不应影响正在进行的写事务。
  * 顺序反过来会让一次网络重试把并发度拖垮。
  *
- * <p><b>未做（明确记录）</b>：不写 {@code g4_operation}（异常中心随 HTTP 层一起补）、
- * 不发 {@code g4_outbox} 事件（E01/E02 在集成批次补）——因此维修失效整室批准时，
- * G2 目前收不到通知，这一点在提交说明与 PR 里都标注为未完成。
+ * <p><b>未做（明确记录）</b>：受影响个人预约的系统取消由 G1 负责，本批未接，
+ * 因此 E02 的 {@code affectedPersonalCount} 恒为 0；E01 目前只由维修失效整室批准触发，
+ * 管理员停用（ADMIN）导致失效的事件待主数据批次补。
  */
 @Service
 @Profile("!shell")
@@ -54,10 +54,16 @@ public class SourceClaimCoordinator {
     private static final Instant OPEN_ENDED = Instant.MAX;
 
     private final ResourceWriteRepository repository;
+    private final TransactionJournal journal;
+    private final G4EventFactory events;
     private final ClaimPolicy policy = new ClaimPolicy();
 
-    public SourceClaimCoordinator(ResourceWriteRepository repository) {
+    public SourceClaimCoordinator(ResourceWriteRepository repository,
+                                  TransactionJournal journal,
+                                  G4EventFactory events) {
         this.repository = Objects.requireNonNull(repository, "repository 不能为空");
+        this.journal = Objects.requireNonNull(journal, "journal 不能为空");
+        this.events = Objects.requireNonNull(events, "events 不能为空");
     }
 
     /**
@@ -164,6 +170,35 @@ public class SourceClaimCoordinator {
                 command.sourceVersion());
         repository.insertOperationResult(appliedResult(command, ClaimState.ACTIVE, 1L));
 
+        journal.recordOperation(new TransactionJournal.OperationRecord(
+                command.operationId(), command.sourceType(), command.sourceId(), command.roomId(),
+                command.actorId(), command.requestDigest(), command.now(),
+                "SUCCEEDED", "APPLIED", 1L, ClaimState.ACTIVE, null, claimId));
+
+        // 事件在业务事务内入队：数据改了但通知没入队，会造成两份事实不一致
+        for (UUID invalidatedId : decision.wholeClaimsToInvalidate()) {
+            ClaimRecord target = activeWhole.stream()
+                    .filter(row -> row.id().equals(invalidatedId))
+                    .findFirst()
+                    .orElseThrow();
+            long ledgerVersion = target.version() + 1;
+            G4EventFactory.BuiltEvent built = events.claimInvalidated(command, target, ledgerVersion);
+            journal.enqueue(new TransactionJournal.OutboxDraft(
+                    built.eventId(), G4EventFactory.CLAIM_INVALIDATED, "WHOLE", target.sourceId(),
+                    ledgerVersion, command.roomId(), command.now(), command.actorId(),
+                    actorKind(command.actorId()), command.operationId(), command.operationId(),
+                    built.payload()));
+        }
+        if (command.sourceType() == SourceType.REPAIR) {
+            G4EventFactory.BuiltEvent impact = events.maintenanceImpactApplied(
+                    command, decision.wholeClaimsToInvalidate().size(), 0);
+            journal.enqueue(new TransactionJournal.OutboxDraft(
+                    impact.eventId(), G4EventFactory.MAINTENANCE_IMPACT_APPLIED, "REPAIR",
+                    command.sourceId(), 1L, command.roomId(), command.now(), command.actorId(),
+                    actorKind(command.actorId()), command.operationId(), command.operationId(),
+                    impact.payload()));
+        }
+
         return new ClaimOutcome.Applied(claimId, 1L, ClaimState.ACTIVE, command.sourceVersion(), false);
     }
 
@@ -195,6 +230,11 @@ public class SourceClaimCoordinator {
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
                 command.sourceVersion());
         repository.insertOperationResult(appliedResult(command, ClaimState.RELEASED, claim.version() + 1));
+
+        journal.recordOperation(new TransactionJournal.OperationRecord(
+                command.operationId(), command.sourceType(), command.sourceId(), command.roomId(),
+                command.actorId(), command.requestDigest(), command.now(),
+                "SUCCEEDED", "APPLIED", claim.version() + 1, ClaimState.RELEASED, null, claim.id()));
 
         return new ClaimOutcome.Applied(claim.id(), claim.version() + 1, ClaimState.RELEASED,
                 command.sourceVersion(), false);
@@ -251,6 +291,11 @@ public class SourceClaimCoordinator {
                 command.now(), code.httpStatus(), code.name(),
                 rejectionBody(code, command.operationId())));
 
+        journal.recordOperation(new TransactionJournal.OperationRecord(
+                command.operationId(), command.sourceType(), command.sourceId(), command.roomId(),
+                command.actorId(), command.requestDigest(), command.now(),
+                "SUCCEEDED", "REJECTED", 1L, ClaimState.REJECTED, code.name(), claimId));
+
         return new ClaimOutcome.Declined(code, message, false);
     }
 
@@ -270,6 +315,11 @@ public class SourceClaimCoordinator {
     private static Interval ledgerInterval(ClaimRecord claim) {
         Instant end = claim.endAt() == null ? OPEN_ENDED : claim.endAt();
         return new Interval(claim.startAt(), end);
+    }
+
+    /** 有操作者即用户，否则按系统任务记录——审计里这两类责任不同。 */
+    private static String actorKind(UUID actorId) {
+        return actorId == null ? "SYSTEM" : "USER";
     }
 
     /** 供上层拼装错误响应；调用方通常是 HTTP 层。 */

@@ -47,12 +47,16 @@ class SourceClaimCoordinatorTest {
     private static final Instant END = Instant.parse("2026-12-20T04:00:00Z");
 
     private FakeWriteRepository repository;
+    private RecordingJournal journal;
     private SourceClaimCoordinator coordinator;
 
     @BeforeEach
     void setUp() {
         repository = new FakeWriteRepository();
-        coordinator = new SourceClaimCoordinator(repository);
+        journal = new RecordingJournal();
+        // 事件工厂需要真实 ObjectMapper：这里用 Jackson 默认实例，序列化结果与生产一致
+        coordinator = new SourceClaimCoordinator(repository, journal,
+                new G4EventFactory(new tools.jackson.databind.ObjectMapper()));
     }
 
     private static SourceClaimCommand.Create createWhole(UUID operation, long version, Instant start, Instant end) {
@@ -97,6 +101,10 @@ class SourceClaimCoordinatorTest {
         ClaimRecord tombstone = repository.claims.get(key(SourceType.WHOLE, OTHER_SOURCE));
         assertEquals(ClaimState.REJECTED, tombstone.state(), "拒绝必须以墓碑保留，不能只返回错误");
         assertEquals("DECLINED", repository.results.get(secondOperation).outcome());
+
+        assertEquals(2, journal.operations.size(), "两次命令各留一条操作记录");
+        assertEquals("REJECTED", journal.operations.get(1).outcome(), "被拒命令也要留下操作记录");
+        assertTrue(journal.events.isEmpty(), "拒绝不应发出任何事件");
     }
 
     @Test
@@ -199,6 +207,13 @@ class SourceClaimCoordinatorTest {
                 "维修期间的整室批准必须被系统取消");
         assertEquals(ClaimState.ACTIVE,
                 repository.claims.get(key(SourceType.REPAIR, OTHER_SOURCE)).state());
+
+        // 一条 E01（失效的整室批准）+ 一条 E02（维修影响汇总）
+        assertEquals(2, journal.events.size(), "维修必须同时发出失效事件与影响汇总");
+        assertEquals("ClaimInvalidated", journal.events.get(0).eventType());
+        assertEquals("MaintenanceImpactApplied", journal.events.get(1).eventType());
+        assertTrue(journal.events.get(1).payload().contains("\"affectedWholeCount\":1"),
+                "影响汇总里的整室数量必须与实际失效数一致");
     }
 
     @Test
@@ -211,6 +226,23 @@ class SourceClaimCoordinatorTest {
 
     private static String key(SourceType type, UUID sourceId) {
         return type + ":" + sourceId;
+    }
+
+    /** 记录协调器写出的操作与事件，不落库；用于断言"记账与业务同批发生"。 */
+    private static final class RecordingJournal implements TransactionJournal {
+
+        private final List<OperationRecord> operations = new ArrayList<>();
+        private final List<OutboxDraft> events = new ArrayList<>();
+
+        @Override
+        public void recordOperation(OperationRecord record) {
+            operations.add(record);
+        }
+
+        @Override
+        public void enqueue(OutboxDraft draft) {
+            events.add(draft);
+        }
     }
 
     /**

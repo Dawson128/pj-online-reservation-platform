@@ -50,6 +50,10 @@ const JAVA_FILES = [
     repo,
     "services/reservation/modules/g4/src/main/java/cn/edu/campus/reservation/g4/persistence/JdbcResourceWriteRepository.java",
   ),
+  path.join(
+    repo,
+    "services/reservation/modules/g4/src/main/java/cn/edu/campus/reservation/g4/persistence/JdbcTransactionJournal.java",
+  ),
 ];
 
 const dataDir = path.join(os.tmpdir(), `g4-query-pgdata-${process.pid}-${Date.now()}`);
@@ -263,7 +267,7 @@ if (failed.length) {
   failed.forEach((r) => console.log("  - " + r.name));
   process.exit(1);
 }
-if (queries.length < 21) {
-  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 21 条：新增查询可能未被本脚本覆盖。`);
+if (queries.length < 27) {
+  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 27 条：新增查询可能未被本脚本覆盖。`);
   process.exit(1);
 }
