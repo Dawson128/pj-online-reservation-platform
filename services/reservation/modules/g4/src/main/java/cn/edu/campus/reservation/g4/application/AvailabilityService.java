@@ -127,8 +127,11 @@ public class AvailabilityService implements AvailabilityPort {
      *
      * <p>开放规则缺失按"从不开放"处理：新建房间未配置开放时间时，任何时段都不可约，
      * 这比默认"全天开放"安全——后者会让管理员还没想清楚规则就先放出了教室。
+     *
+     * <p>包级可见：管理端座位列表（G4-P04）带区间时也要走同一段装配与判定，
+     * 否则"学生看到的不可用原因"与"管理员看到的原因"会分叉。
      */
-    private AvailabilityResult evaluateRoom(RoomRow room, Instant start, Instant end, UUID userDepartmentId) {
+    AvailabilityResult evaluateRoom(RoomRow room, Instant start, Instant end, UUID userDepartmentId) {
         RoomSnapshot snapshot = new RoomSnapshot(
                 room.id(), room.code(), room.enabled(), room.schoolWide(), room.departmentId(), room.capacity());
 

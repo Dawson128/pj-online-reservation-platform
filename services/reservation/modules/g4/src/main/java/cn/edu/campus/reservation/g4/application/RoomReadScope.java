@@ -44,14 +44,25 @@ public final class RoomReadScope {
      *                               把授权问题伪装成数据问题。
      */
     public static ResourceScope resolve(CampusPrincipal principal) {
+        return resolve(principal, ROOM_READ);
+    }
+
+    /**
+     * 按指定动作解析范围。
+     *
+     * <p>管理端用 {@code room:manage}，学生端用 {@code room:read}；两者范围语义相同，
+     * 只是要求的动作不同。合并成一个实现，避免两套范围规则漂移。
+     */
+    public static ResourceScope resolve(CampusPrincipal principal, String requiredAction) {
         Objects.requireNonNull(principal, "principal 不能为空");
+        Objects.requireNonNull(requiredAction, "requiredAction 不能为空");
 
         boolean hasAny = false;
         List<UUID> departments = new ArrayList<>();
         List<UUID> rooms = new ArrayList<>();
 
         for (CampusPrincipal.Grant grant : principal.grants()) {
-            if (!ROOM_READ.equals(grant.action())) {
+            if (!requiredAction.equals(grant.action())) {
                 continue;
             }
             hasAny = true;
@@ -98,5 +109,57 @@ public final class RoomReadScope {
         // 只有 SCHOOL 授权但主体没有院系：只能看到全校开放房间。
         // 用"限定到一个不存在院系"的方式表达，SQL 中 school_wide 分支仍然成立。
         return ResourceScope.department(null);
+    }
+
+    /**
+     * 单个房间是否落在范围之内。
+     *
+     * <p>为什么需要：列表走 SQL 的 {@code scopeParams} 一次过滤；但按 ID 读单个房间时
+     * SQL 只按主键查，<b>范围条件不在 SQL 里</b>。少了这一层判断，任何拿到 ID 的人
+     * 都能读到别人的房间——这是越权读的典型入口。
+     *
+     * <p>{@code scope.departmentId() == null} 且非全校范围时（主体只有 SCHOOL 授权
+     * 却没有院系），只允许全校开放房间，与 {@link #resolve} 的退化处理保持一致。
+     */
+    public static boolean covers(ResourceScope scope, UUID roomId, boolean schoolWide, UUID roomDepartmentId) {
+        Objects.requireNonNull(scope, "scope 不能为空");
+        Objects.requireNonNull(roomId, "roomId 不能为空");
+        if (scope.allRooms()) {
+            return true;
+        }
+        if (scope.roomId() != null) {
+            return scope.roomId().equals(roomId);
+        }
+        if (schoolWide) {
+            return true;
+        }
+        return scope.departmentId() != null && scope.departmentId().equals(roomDepartmentId);
+    }
+
+    /**
+     * 按"任一动作即可"的语义解析范围。
+     *
+     * <p>用于资源追溯：契约 G4-P14/P15 要求 {@code resource:trace} <b>或</b>
+     * {@code audit:read}，两个动作的范围语义相同，但只要有其中一个就能进。
+     *
+     * <p>按传入顺序取<b>第一个</b>确实持有的动作——顺序由调用方决定，等价于
+     * "优先用更窄的那个权限"。不合并两个动作的范围：合并会把"审计人员只看本部门"
+     * 和"资源管理员看全校"叠成更大范围，那是权限放大。
+     *
+     * @throws AccessDeniedException 一个都不持有
+     */
+    public static ResourceScope resolveAny(CampusPrincipal principal, String... candidateActions) {
+        Objects.requireNonNull(principal, "principal 不能为空");
+        Objects.requireNonNull(candidateActions, "candidateActions 不能为空");
+        for (String action : candidateActions) {
+            if (hasAction(principal, action)) {
+                return resolve(principal, action);
+            }
+        }
+        throw new AccessDeniedException("缺少所需授权：" + java.util.Arrays.toString(candidateActions));
+    }
+
+    private static boolean hasAction(CampusPrincipal principal, String action) {
+        return principal.grants().stream().anyMatch(grant -> action.equals(grant.action()));
     }
 }
