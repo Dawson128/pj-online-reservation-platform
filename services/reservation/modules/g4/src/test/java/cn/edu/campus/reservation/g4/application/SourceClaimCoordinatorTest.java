@@ -264,7 +264,7 @@ class SourceClaimCoordinatorTest {
                 return Optional.empty();
             }
             return Optional.of(new RoomRow(roomId, 1L, "R302", "302 自习室", "三教", "东区",
-                    "CLASSROOM", 40, true, null, true));
+                    "CLASSROOM", 40, true, null, true, NOW, NOW));
         }
 
         @Override

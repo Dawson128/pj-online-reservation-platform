@@ -67,6 +67,19 @@ public interface ResourceQueryRepository {
     PageSlice<SeatRow> searchSeats(ResourceScope scope, AvailabilityQuery query);
 
     /**
+     * 管理端房间列表（G4-P01）。
+     *
+     * <p>与 {@link #searchRooms} 的区别：管理端<b>不套用可用性筛选</b>，
+     * 要能看到停用房间，并支持编号/名称/地点关键字、启停状态、院系与类型筛选。
+     *
+     * @param enabled      为 null 表示不筛启停
+     * @param departmentId 为 null 表示不筛院系
+     * @param roomType     为 null 表示不筛类型
+     */
+    PageSlice<RoomRow> searchAdminRooms(ResourceScope scope, String keyword, Boolean enabled,
+                                        UUID departmentId, String roomType, cn.edu.campus.reservation.g4.api.PageRequest page);
+
+    /**
      * 取房间当前生效的开放规则。
      *
      * <p>例外只加载 {@code fromDate..toDate} 区间——判定窗口之外的例外不需要，

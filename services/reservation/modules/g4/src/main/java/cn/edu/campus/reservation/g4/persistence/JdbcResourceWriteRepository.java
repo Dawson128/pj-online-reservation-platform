@@ -200,7 +200,9 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
             rs.getInt("capacity"),
             rs.getBoolean("school_wide"),
             rs.getObject("dept_id", UUID.class),
-            rs.getBoolean("enabled"));
+            rs.getBoolean("enabled"),
+            toInstant(rs.getObject("created_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("updated_at", OffsetDateTime.class)));
 
     private static final RowMapper<ClaimRecord> CLAIM_MAPPER = (rs, rowNum) -> new ClaimRecord(
             rs.getObject("id", UUID.class),

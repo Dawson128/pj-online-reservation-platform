@@ -44,14 +44,25 @@ public final class RoomReadScope {
      *                               把授权问题伪装成数据问题。
      */
     public static ResourceScope resolve(CampusPrincipal principal) {
+        return resolve(principal, ROOM_READ);
+    }
+
+    /**
+     * 按指定动作解析范围。
+     *
+     * <p>管理端用 {@code room:manage}，学生端用 {@code room:read}；两者范围语义相同，
+     * 只是要求的动作不同。合并成一个实现，避免两套范围规则漂移。
+     */
+    public static ResourceScope resolve(CampusPrincipal principal, String requiredAction) {
         Objects.requireNonNull(principal, "principal 不能为空");
+        Objects.requireNonNull(requiredAction, "requiredAction 不能为空");
 
         boolean hasAny = false;
         List<UUID> departments = new ArrayList<>();
         List<UUID> rooms = new ArrayList<>();
 
         for (CampusPrincipal.Grant grant : principal.grants()) {
-            if (!ROOM_READ.equals(grant.action())) {
+            if (!requiredAction.equals(grant.action())) {
                 continue;
             }
             hasAny = true;

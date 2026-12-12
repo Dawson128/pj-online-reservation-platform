@@ -38,7 +38,9 @@ public final class ResourceRows {
             int capacity,
             boolean schoolWide,
             UUID departmentId,
-            boolean enabled) {
+            boolean enabled,
+            Instant createdAt,
+            Instant updatedAt) {
     }
 
     /**
@@ -115,12 +117,16 @@ public final class ResourceRows {
      * @param exceptions 指定日期例外；键存在但值为空列表表示"该日整日关闭"
      */
     public record OpeningData(
+            long version,
             List<OpeningCalendar.WeeklyRule> weekly,
             Map<LocalDate, List<OpeningCalendar.MinuteRange>> exceptions) {
 
         public OpeningData {
             Objects.requireNonNull(weekly, "weekly 不能为空");
             Objects.requireNonNull(exceptions, "exceptions 不能为空");
+            if (version <= 0) {
+                throw new IllegalArgumentException("version 必须大于 0");
+            }
         }
 
         public OpeningCalendar toCalendar() {

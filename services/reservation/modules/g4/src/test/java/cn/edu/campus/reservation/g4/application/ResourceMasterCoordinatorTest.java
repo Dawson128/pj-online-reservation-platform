@@ -47,7 +47,7 @@ class ResourceMasterCoordinatorTest {
     void setUp() {
         repository = new FakeMasterRepository();
         repository.room = new RoomRow(ROOM, 3L, "R302", "302 自习室", "三教", "东区",
-                "CLASSROOM", 40, true, null, true);
+                "CLASSROOM", 40, true, null, true, NOW, NOW);
         coordinator = new ResourceMasterCoordinator(repository, new ObjectMapper());
     }
 
@@ -163,7 +163,7 @@ class ResourceMasterCoordinatorTest {
             }
             room = new RoomRow(room.id(), room.version() + 1, room.code(), room.name(), room.location(),
                     room.area(), room.roomType(), room.capacity(), room.schoolWide(),
-                    room.departmentId(), room.enabled());
+                    room.departmentId(), room.enabled(), room.createdAt(), room.updatedAt());
             return 1;
         }
 

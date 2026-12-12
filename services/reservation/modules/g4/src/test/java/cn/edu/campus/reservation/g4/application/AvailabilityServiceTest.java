@@ -85,7 +85,7 @@ class AvailabilityServiceTest {
 
     private static RoomRow room(boolean schoolWide, UUID departmentId) {
         return new RoomRow(ROOM, 3L, "R302", "302 自习室", "三教", "东区",
-                "CLASSROOM", 40, schoolWide, departmentId, true);
+                "CLASSROOM", 40, schoolWide, departmentId, true, WINDOW_START, WINDOW_START);
     }
 
     private static SeatRow seat(UUID id, String code) {
@@ -94,7 +94,7 @@ class AvailabilityServiceTest {
 
     /** 每天 08:00—22:00 开放。 */
     private static OpeningData openAllDay() {
-        return new OpeningData(
+        return new OpeningData(1L,
                 List.of(new OpeningCalendar.WeeklyRule(1, 480, 1320),
                         new OpeningCalendar.WeeklyRule(2, 480, 1320),
                         new OpeningCalendar.WeeklyRule(3, 480, 1320),
@@ -150,7 +150,7 @@ class AvailabilityServiceTest {
         repo.rooms.add(room(true, null));
         repo.seats.add(seat(SEAT_1, "A01"));
         // 周规则说每天开放，但当天整日关闭（模拟国庆闭馆）
-        repo.opening = Optional.of(new OpeningData(openAllDay().weekly(),
+        repo.opening = Optional.of(new OpeningData(1L, openAllDay().weekly(),
                 Map.of(DAY, List.of())));
 
         RoomAvailabilityView view = ((AvailabilityPage.Rooms) new AvailabilityService(repo)
@@ -296,6 +296,10 @@ class AvailabilityServiceTest {
         }
 
         @Override
+        public PageSlice<RoomRow> searchAdminRooms(ResourceScope scope, String keyword, Boolean enabled,
+                                                   UUID departmentId, String roomType, PageRequest page) {
+            throw new UnsupportedOperationException("可用性测试不使用管理端筛选");
+        }        @Override
         public List<ClaimRow> findActiveClaims(UUID roomId, Instant from, Instant to) {
             return claims.stream()
                     .filter(claim -> claim.state().active())

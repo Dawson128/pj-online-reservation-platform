@@ -60,7 +60,7 @@ public class ResourceMasterCoordinator {
         UUID roomId = UUID.randomUUID();
         repository.insertRoom(new RoomWriteRecord(
                 roomId, request.code(), request.name(), request.location(), request.area(),
-                request.roomType(), request.capacity(), request.schoolWide(), request.deptId(), true));
+                request.type(), request.capacity(), request.schoolWide(), request.deptId(), true));
 
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("code", request.code());

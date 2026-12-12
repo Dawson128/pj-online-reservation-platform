@@ -56,7 +56,7 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     /** 房间通用字段，搜索与按 ID 查询共用，避免两处 SELECT 列表漂移。 */
     private static final String ROOM_COLUMNS = """
             r.id, r.version, r.code, r.name, r.location, r.area, r.room_type,
-            r.capacity, r.school_wide, r.dept_id, r.enabled
+            r.capacity, r.school_wide, r.dept_id, r.enabled, r.created_at, r.updated_at
             """;
 
     /** 房间范围谓词，三处复用（搜索、计数、座位搜索）。 */
@@ -123,6 +123,36 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
                    OR s.socket_type = ANY (string_to_array(CAST(:socketCsv AS varchar), ',')))
             """.formatted(ROOM_SCOPE_PREDICATE);
 
+    static final String SQL_ADMIN_ROOMS = """
+            SELECT %s
+            FROM room r
+            WHERE (CAST(:allRooms AS boolean) OR r.school_wide OR r.dept_id = CAST(:deptId AS uuid))
+              AND (CAST(:scopeRoomId AS uuid) IS NULL OR r.id = CAST(:scopeRoomId AS uuid))
+              AND (CAST(:enabled AS boolean) IS NULL OR r.enabled = CAST(:enabled AS boolean))
+              AND (CAST(:departmentId AS uuid) IS NULL OR r.dept_id = CAST(:departmentId AS uuid))
+              AND (CAST(:roomType AS varchar) IS NULL OR r.room_type = CAST(:roomType AS varchar))
+              AND (CAST(:keyword AS varchar) IS NULL
+                   OR r.code ILIKE '%%' || CAST(:keyword AS varchar) || '%%'
+                   OR r.name ILIKE '%%' || CAST(:keyword AS varchar) || '%%'
+                   OR r.location ILIKE '%%' || CAST(:keyword AS varchar) || '%%')
+            ORDER BY r.code
+            LIMIT :limit OFFSET :offset
+            """.formatted(ROOM_COLUMNS);
+
+    static final String SQL_COUNT_ADMIN_ROOMS = """
+            SELECT count(*)
+            FROM room r
+            WHERE (CAST(:allRooms AS boolean) OR r.school_wide OR r.dept_id = CAST(:deptId AS uuid))
+              AND (CAST(:scopeRoomId AS uuid) IS NULL OR r.id = CAST(:scopeRoomId AS uuid))
+              AND (CAST(:enabled AS boolean) IS NULL OR r.enabled = CAST(:enabled AS boolean))
+              AND (CAST(:departmentId AS uuid) IS NULL OR r.dept_id = CAST(:departmentId AS uuid))
+              AND (CAST(:roomType AS varchar) IS NULL OR r.room_type = CAST(:roomType AS varchar))
+              AND (CAST(:keyword AS varchar) IS NULL
+                   OR r.code ILIKE '%%' || CAST(:keyword AS varchar) || '%%'
+                   OR r.name ILIKE '%%' || CAST(:keyword AS varchar) || '%%'
+                   OR r.location ILIKE '%%' || CAST(:keyword AS varchar) || '%%')
+            """.formatted();
+
     static final String SQL_FIND_OPENING_RULE = """
             SELECT o.id, o.version
             FROM opening_rule o
@@ -167,7 +197,9 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             rs.getInt("capacity"),
             rs.getBoolean("school_wide"),
             rs.getObject("dept_id", UUID.class),
-            rs.getBoolean("enabled"));
+            rs.getBoolean("enabled"),
+            toInstant(rs.getObject("created_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("updated_at", OffsetDateTime.class)));
 
     /** 按房间加载时不查 {@code room.name}，此映射器只读 5 列。 */
     private static final RowMapper<SeatRow> SEAT_MAPPER = (rs, rowNum) -> new SeatRow(
@@ -234,13 +266,30 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     }
 
     @Override
-    public PageSlice<SeatRow> searchSeats(ResourceScope scope, AvailabilityQuery query) {
-        Map<String, Object> params = scopeParams(scope, query);
+    public PageSlice<SeatRow> searchSeats(ResourceScope scope, AvailabilityQuery query) {        Map<String, Object> params = scopeParams(scope, query);
         params.put("limit", query.page().pageSize());
         params.put("offset", query.page().offset());
         List<SeatRow> rows = jdbc.sql(SQL_SEARCH_SEATS).params(params).query(SEAT_WITH_ROOM_MAPPER).list();
         long total = count(SQL_COUNT_SEATS, params);
         return new PageSlice<>(rows, total);
+    }
+
+    @Override
+    public PageSlice<RoomRow> searchAdminRooms(ResourceScope scope, String keyword, Boolean enabled,
+                                               UUID departmentId, String roomType,
+                                               cn.edu.campus.reservation.g4.api.PageRequest page) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("allRooms", scope.allRooms());
+        params.put("deptId", scope.departmentId());
+        params.put("scopeRoomId", scope.roomId());
+        params.put("enabled", enabled);
+        params.put("departmentId", departmentId);
+        params.put("roomType", roomType);
+        params.put("keyword", keyword);
+        params.put("limit", page.pageSize());
+        params.put("offset", page.offset());
+        List<RoomRow> rows = jdbc.sql(SQL_ADMIN_ROOMS).params(params).query(ROOM_MAPPER).list();
+        return new PageSlice<>(rows, count(SQL_COUNT_ADMIN_ROOMS, params));
     }
 
     @Override
@@ -292,7 +341,7 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
         // 例外"有记录但没有任何开放段"= 整日关闭，由上面的 is_closed 行显式表达。
         Map<LocalDate, List<OpeningCalendar.MinuteRange>> immutable = new LinkedHashMap<>();
         exceptions.forEach((date, ranges) -> immutable.put(date, List.copyOf(ranges)));
-        return Optional.of(new OpeningData(weekly, Map.copyOf(immutable)));
+        return Optional.of(new OpeningData(rule.get().version(), weekly, Map.copyOf(immutable)));
     }
 
     @Override

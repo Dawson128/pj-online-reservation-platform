@@ -267,7 +267,7 @@ if (failed.length) {
   failed.forEach((r) => console.log("  - " + r.name));
   process.exit(1);
 }
-if (queries.length < 33) {
-  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 33 条：新增查询可能未被本脚本覆盖。`);
+if (queries.length < 35) {
+  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 35 条：新增查询可能未被本脚本覆盖。`);
   process.exit(1);
 }

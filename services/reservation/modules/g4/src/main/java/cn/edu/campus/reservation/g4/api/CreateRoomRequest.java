@@ -19,7 +19,7 @@ public record CreateRoomRequest(
         String name,
         String location,
         String area,
-        String roomType,
+        String type,
         int capacity,
         boolean schoolWide,
         UUID deptId) {
@@ -31,8 +31,8 @@ public record CreateRoomRequest(
         name = required(name, "name", 100);
         location = required(location, "location", 200);
         area = required(area, "area", 100);
-        Objects.requireNonNull(roomType, "roomType 不能为空");
-        if (!ROOM_TYPES.contains(roomType)) {
+        Objects.requireNonNull(type, "type 不能为空");
+        if (!ROOM_TYPES.contains(type)) {
             throw new IllegalArgumentException("roomType 必须是 CLASSROOM / LIBRARY / OTHER");
         }
         if (capacity < 1 || capacity > 10_000) {
