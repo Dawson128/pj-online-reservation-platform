@@ -257,4 +257,46 @@ public final class ResourceRows {
             Instant createdAt,
             Instant updatedAt) {
     }
+
+    /**
+     * 完整台账行 + 审计时间戳。
+     *
+     * <p>为什么不直接扩展 {@link ClaimRecord}：那是写入路径的行类型，构造点遍布协调器与
+     * 测试，加两个字段会让每次写入都得凭空造时间戳。这里只在<b>读</b>路径用，
+     * 时间戳由数据库给。
+     *
+     * <p>{@code history} 不在这个类型里：它是每行独立的集合，由调用方按需批量加载，
+     * 免得在行对象里塞一个"可能为空也可能 100 条"的集合。
+     */
+    public record ClaimDetail(
+            UUID id,
+            long version,
+            UUID roomId,
+            UUID seatId,
+            SourceType sourceType,
+            UUID sourceId,
+            Instant startAt,
+            Instant endAt,
+            ClaimState state,
+            Instant effectiveAt,
+            Instant releasedAt,
+            String reason,
+            String releaseReason,
+            long sourceVersion,
+            UUID operationId,
+            Instant createdAt,
+            Instant updatedAt) {
+    }
+
+    /** {@code claim_history} 行。只追加，不可修改或删除。 */
+    public record HistoryRow(
+            UUID eventId,
+            ClaimState state,
+            Instant effectiveAt,
+            Instant processedAt,
+            String reason,
+            UUID operationId,
+            UUID auditEventId,
+            long sourceVersion) {
+    }
 }

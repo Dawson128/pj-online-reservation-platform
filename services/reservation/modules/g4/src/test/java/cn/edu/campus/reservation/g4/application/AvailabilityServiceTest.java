@@ -345,5 +345,27 @@ class AvailabilityServiceTest {
             }
             return scope.departmentId() != null && scope.departmentId().equals(room.departmentId());
         }
+
+        @Override
+        public PageSlice<ResourceRows.ClaimDetail> searchClaims(UUID roomId, Instant start, Instant end,
+                UUID seatId, SourceType sourceType, ClaimState state, PageRequest page) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public Optional<ResourceRows.ClaimDetail> findClaimDetail(UUID claimId) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public PageSlice<ResourceRows.HistoryRow> readHistory(UUID claimId, PageRequest page) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public Map<UUID, List<ResourceRows.HistoryRow>> readRecentHistory(List<UUID> claimIds, int limitPerClaim) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
     }
 }

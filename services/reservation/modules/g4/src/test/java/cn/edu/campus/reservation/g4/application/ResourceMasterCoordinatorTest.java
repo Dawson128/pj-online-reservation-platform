@@ -223,5 +223,11 @@ class ResourceMasterCoordinatorTest {
         public void insertOperationResult(OperationResultRow row) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public Optional<ClaimRecord> findClaimById(UUID claimId) {
+            throw new UnsupportedOperationException("本测试不涉及按台账主键查询");
+        }
+
     }
 }

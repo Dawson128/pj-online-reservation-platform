@@ -51,6 +51,15 @@ public interface ResourceWriteRepository {
     /** 取一次命令的持久裁决，用于重放。 */
     Optional<OperationResultRow> findOperationResult(UUID operationId);
 
+    /**
+     * 按台账主键取记录。
+     *
+     * <p>为什么需要它：其它入口都是"按来源定位"（{@code sourceType + sourceId}），
+     * 而 G4-P13 解除停用的入参是 <b>claimId</b>——管理员在界面上看到的是台账条目，
+     * 不是来源单据。没有这个方法就只能先查全部再内存过滤。
+     */
+    Optional<ClaimRecord> findClaimById(UUID claimId);
+
     void insertClaim(ClaimRecord record);
 
     /**

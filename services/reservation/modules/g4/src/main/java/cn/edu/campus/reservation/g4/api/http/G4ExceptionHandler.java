@@ -1,7 +1,9 @@
 package cn.edu.campus.reservation.g4.api.http;
 
+import cn.edu.campus.reservation.g4.application.ClaimNotFoundException;
 import cn.edu.campus.reservation.g4.application.DuplicateResourceCodeException;
 import cn.edu.campus.reservation.g4.application.PreviewNotFoundException;
+import cn.edu.campus.reservation.g4.application.RestrictionNotReleasableException;
 import cn.edu.campus.reservation.g4.application.RoomNotFoundException;
 import cn.edu.campus.reservation.g4.application.SeatNotFoundException;
 import cn.edu.campus.reservation.g4.application.StaleResourceVersionException;
@@ -89,6 +91,30 @@ public class G4ExceptionHandler {
     public ResponseEntity<HttpViews.ApiError> stale(StaleResourceVersionException failure,
                                                     HttpServletRequest request) {
         return error(HttpStatus.CONFLICT, "CONFLICT_WITH_VERSION", "数据已被其他请求修改，请刷新后重试", request);
+    }
+
+    /**
+     * 台账条目不存在，或其房间不在可管理范围。
+     *
+     * <p>与座位/预览同一口径：越权不单独返回 403，避免用状态码枚举台账 ID。
+     */
+    @ExceptionHandler(ClaimNotFoundException.class)
+    public ResponseEntity<HttpViews.ApiError> claimNotFound(ClaimNotFoundException failure,
+                                                            HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "台账条目不存在", request);
+    }
+
+    /**
+     * 试图解除非 ADMIN 来源的限制（G4-P13）。
+     *
+     * <p>这里用 403 而不是 404：条目对操作者可见（追溯页看得到），
+     * 假装不存在会让人以为数据丢了。差别是"你看到了但不能动"。
+     */
+    @ExceptionHandler(RestrictionNotReleasableException.class)
+    public ResponseEntity<HttpViews.ApiError> notReleasable(RestrictionNotReleasableException failure,
+                                                             HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, "SOURCE_NOT_RELEASABLE",
+                "只能解除管理员停用建立的限制", request);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

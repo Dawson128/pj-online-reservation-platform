@@ -8,6 +8,8 @@ import cn.edu.campus.reservation.g4.persistence.ImpactPreviewRepository;
 import cn.edu.campus.reservation.g4.persistence.ImpactRows.ItemRow;
 import cn.edu.campus.reservation.g4.persistence.ImpactRows.PreviewRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimDetail;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.HistoryRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
@@ -286,5 +288,27 @@ class ImpactPreviewServiceTest {
         public Optional<SeatDetailRow> findSeatDetail(UUID seatId) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public PageSlice<ClaimDetail> searchClaims(UUID roomId, Instant start, Instant end,
+                UUID seatId, SourceType sourceType, ClaimState state, PageRequest page) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public Optional<ClaimDetail> findClaimDetail(UUID claimId) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public PageSlice<HistoryRow> readHistory(UUID claimId, PageRequest page) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
+        @Override
+        public Map<UUID, List<HistoryRow>> readRecentHistory(List<UUID> claimIds, int limitPerClaim) {
+            throw new UnsupportedOperationException("本测试不涉及追溯查询");
+        }
+
     }
 }

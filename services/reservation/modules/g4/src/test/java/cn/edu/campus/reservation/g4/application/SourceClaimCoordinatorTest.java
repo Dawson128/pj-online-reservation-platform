@@ -380,5 +380,11 @@ class SourceClaimCoordinatorTest {
                                          String beforeState, String afterState, UUID actorId, Instant changedAt) {
             throw new UnsupportedOperationException("本测试不涉及主数据");
         }
+
+        @Override
+        public Optional<ClaimRecord> findClaimById(UUID claimId) {
+            throw new UnsupportedOperationException("本测试不涉及按台账主键查询");
+        }
+
     }
 }

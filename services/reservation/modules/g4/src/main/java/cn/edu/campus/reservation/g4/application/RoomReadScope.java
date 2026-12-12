@@ -135,4 +135,31 @@ public final class RoomReadScope {
         }
         return scope.departmentId() != null && scope.departmentId().equals(roomDepartmentId);
     }
+
+    /**
+     * 按"任一动作即可"的语义解析范围。
+     *
+     * <p>用于资源追溯：契约 G4-P14/P15 要求 {@code resource:trace} <b>或</b>
+     * {@code audit:read}，两个动作的范围语义相同，但只要有其中一个就能进。
+     *
+     * <p>按传入顺序取<b>第一个</b>确实持有的动作——顺序由调用方决定，等价于
+     * "优先用更窄的那个权限"。不合并两个动作的范围：合并会把"审计人员只看本部门"
+     * 和"资源管理员看全校"叠成更大范围，那是权限放大。
+     *
+     * @throws AccessDeniedException 一个都不持有
+     */
+    public static ResourceScope resolveAny(CampusPrincipal principal, String... candidateActions) {
+        Objects.requireNonNull(principal, "principal 不能为空");
+        Objects.requireNonNull(candidateActions, "candidateActions 不能为空");
+        for (String action : candidateActions) {
+            if (hasAction(principal, action)) {
+                return resolve(principal, action);
+            }
+        }
+        throw new AccessDeniedException("缺少所需授权：" + java.util.Arrays.toString(candidateActions));
+    }
+
+    private static boolean hasAction(CampusPrincipal principal, String action) {
+        return principal.grants().stream().anyMatch(grant -> action.equals(grant.action()));
+    }
 }

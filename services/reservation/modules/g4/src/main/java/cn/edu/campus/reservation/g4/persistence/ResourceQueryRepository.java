@@ -2,8 +2,12 @@ package cn.edu.campus.reservation.g4.persistence;
 
 import cn.edu.campus.reservation.g4.api.AvailabilityQuery;
 import cn.edu.campus.reservation.g4.api.PageRequest;
+import cn.edu.campus.reservation.g4.domain.model.ClaimState;
+import cn.edu.campus.reservation.g4.domain.model.SourceType;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimDetail;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.HistoryRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.PageSlice;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
@@ -13,6 +17,7 @@ import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatRow;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -131,4 +136,36 @@ public interface ResourceQueryRepository {
 
     /** 管理端座位详情（G4-P05）；不过滤启用状态，停用座位也要能看到。 */
     Optional<SeatDetailRow> findSeatDetail(UUID seatId);
+
+    /**
+     * 按房间追溯占用来源（G4-P14）。
+     *
+     * <p>与 {@link #findActiveClaims} 的差别是<b>面向追溯而不是判定</b>：
+     * 必须包含终态记录（已释放、已失效、被拒、过期），否则"这个座位历史上被谁占过"
+     * 这道问题永远答不全。因此这里不过滤 {@code state}。
+     *
+     * @param start      必填；按<b>区间交集</b>过滤，不是"完全落在其中"
+     * @param end        必填
+     * @param seatId     为 null 表示不限座位
+     * @param sourceType 为 null 表示不限来源；非 null 时只允许四种资源来源
+     * @param state      为 null 表示不限状态
+     */
+    PageSlice<ClaimDetail> searchClaims(UUID roomId, Instant start, Instant end, UUID seatId,
+                                        SourceType sourceType, ClaimState state, PageRequest page);
+
+    /** 按 ID 取台账详情；不存在返回空。 */
+    Optional<ClaimDetail> findClaimDetail(UUID claimId);
+
+    /** 分页读取单条台账的历史（G4-P15），按处理时刻升序。 */
+    PageSlice<HistoryRow> readHistory(UUID claimId, PageRequest page);
+
+    /**
+     * 批量读取多条台账的<b>最近 N 条</b>历史。
+     *
+     * <p>为什么批量：G4-P14 的一页可能含 20 条台账，逐条查历史就是 20 次往返。
+     * 用窗口函数一次取回，按 {@code claimId} 分组即可。
+     *
+     * @param limitPerClaim 每条最多返回的条数；契约 {@code Claim.history} 上限 100
+     */
+    Map<UUID, List<HistoryRow>> readRecentHistory(List<UUID> claimIds, int limitPerClaim);
 }

@@ -56,6 +56,14 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
               AND c.source_id = CAST(:sourceId AS uuid)
             """;
 
+    static final String SQL_FIND_CLAIM_BY_ID = """
+            SELECT c.id, c.version, c.room_id, c.seat_id, c.source_type, c.source_id,
+                   c.start_at, c.end_at, c.state, c.effective_at, c.released_at,
+                   c.reason, c.release_reason, c.source_version, c.operation_id
+            FROM resource_claim c
+            WHERE c.id = CAST(:claimId AS uuid)
+            """;
+
     static final String SQL_FIND_CURSOR = """
             SELECT s.source_type, s.source_id, s.room_id, s.max_version
             FROM source_cursor s
@@ -260,6 +268,13 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
         params.put("sourceType", sourceType.name());
         params.put("sourceId", sourceId);
         return jdbc.sql(SQL_FIND_CLAIM).params(params).query(CLAIM_MAPPER).optional();
+    }
+
+    @Override
+    public Optional<ClaimRecord> findClaimById(UUID claimId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("claimId", claimId);
+        return jdbc.sql(SQL_FIND_CLAIM_BY_ID).params(params).query(CLAIM_MAPPER).optional();
     }
 
     @Override

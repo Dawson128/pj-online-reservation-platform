@@ -103,4 +103,45 @@ public final class HttpViews {
             Instant expiresAt,
             PageView<ImpactView> impacts) {
     }
+
+    /**
+     * 台账条目视图（G4-P13 / P14）。
+     *
+     * <p>{@code history} 必填且至少 1 条：台账不是凭空出现的，至少有一条"建立"历史。
+     * 只给主体不给历史，前端就得再发一次请求，而两次之间数据可能已经变了。
+     *
+     * @param version       G4 账本版本（十进制字符串）；与 {@code sourceVersion} 不可混用
+     * @param sourceVersion 来源自身已处理到的最大版本
+     */
+    public record ClaimView(
+            UUID id,
+            String version,
+            Instant createdAt,
+            Instant updatedAt,
+            RefView source,
+            UUID roomId,
+            UUID seatId,
+            Instant start,
+            Instant end,
+            String state,
+            Instant effectiveAt,
+            Instant releasedAt,
+            String reason,
+            String releaseReason,
+            String sourceVersion,
+            UUID operationId,
+            List<ClaimHistoryView> history) {
+    }
+
+    /** 台账追加历史。只追加，不可修改或删除。 */
+    public record ClaimHistoryView(
+            UUID eventId,
+            String state,
+            Instant effectiveAt,
+            Instant processedAt,
+            String reason,
+            UUID operationId,
+            UUID auditEventId,
+            String sourceVersion) {
+    }
 }

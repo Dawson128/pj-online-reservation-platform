@@ -1,13 +1,16 @@
 package cn.edu.campus.reservation.g4.persistence;
 
 import cn.edu.campus.reservation.g4.api.AvailabilityQuery;
+import cn.edu.campus.reservation.g4.api.PageRequest;
 import cn.edu.campus.reservation.g4.domain.model.ClaimState;
 import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
 import cn.edu.campus.reservation.g4.domain.model.SocketType;
 import cn.edu.campus.reservation.g4.domain.model.SourceType;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimDetail;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ExceptionRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.HistoryRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningRuleRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.PageSlice;
@@ -234,6 +237,78 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             WHERE s.id = CAST(:seatId AS uuid)
             """;
 
+    /** 台账详情的列清单；追溯与单条查询共用，避免两处列名漂移。 */
+    static final String CLAIM_DETAIL_COLUMNS = """
+            c.id, c.version, c.room_id, c.seat_id, c.source_type, c.source_id,
+            c.start_at, c.end_at, c.state, c.effective_at, c.released_at,
+            c.reason, c.release_reason, c.source_version, c.operation_id,
+            c.created_at, c.updated_at
+            """;
+
+    static final String SQL_SEARCH_CLAIMS = """
+            SELECT %s
+            FROM resource_claim c
+            WHERE c.room_id = CAST(:roomId AS uuid)
+              AND c.start_at < CAST(:windowEnd AS timestamptz)
+              AND (c.end_at IS NULL OR c.end_at > CAST(:windowStart AS timestamptz))
+              AND (CAST(:seatId AS uuid) IS NULL OR c.seat_id = CAST(:seatId AS uuid))
+              AND (CAST(:sourceType AS varchar) IS NULL OR c.source_type = CAST(:sourceType AS varchar))
+              AND (CAST(:claimState AS varchar) IS NULL OR c.state = CAST(:claimState AS varchar))
+            ORDER BY c.start_at DESC, c.id
+            LIMIT :limit OFFSET :offset
+            """.formatted(CLAIM_DETAIL_COLUMNS);
+
+    static final String SQL_COUNT_CLAIMS = """
+            SELECT count(*)
+            FROM resource_claim c
+            WHERE c.room_id = CAST(:roomId AS uuid)
+              AND c.start_at < CAST(:windowEnd AS timestamptz)
+              AND (c.end_at IS NULL OR c.end_at > CAST(:windowStart AS timestamptz))
+              AND (CAST(:seatId AS uuid) IS NULL OR c.seat_id = CAST(:seatId AS uuid))
+              AND (CAST(:sourceType AS varchar) IS NULL OR c.source_type = CAST(:sourceType AS varchar))
+              AND (CAST(:claimState AS varchar) IS NULL OR c.state = CAST(:claimState AS varchar))
+            """;
+
+    static final String SQL_FIND_CLAIM_DETAIL = """
+            SELECT %s
+            FROM resource_claim c
+            WHERE c.id = CAST(:claimId AS uuid)
+            """.formatted(CLAIM_DETAIL_COLUMNS);
+
+    static final String SQL_READ_HISTORY = """
+            SELECT h.event_id, h.state, h.effective_at, h.processed_at, h.reason,
+                   h.operation_id, h.audit_event_id, h.source_version
+            FROM claim_history h
+            WHERE h.claim_id = CAST(:claimId AS uuid)
+            ORDER BY h.processed_at, h.id
+            LIMIT :limit OFFSET :offset
+            """;
+
+    static final String SQL_COUNT_HISTORY = """
+            SELECT count(*) FROM claim_history WHERE claim_id = CAST(:claimId AS uuid)
+            """;
+
+    /**
+     * 批量取每条台账的最近 N 条历史。
+     *
+     * <p>窗口函数 inner 按时间倒序取前 N，外层再按时间正序输出——审计阅读习惯是
+     * "从早到晚"，而"最近 N 条"必须从最新往回数，两个方向不能合并成一个排序。
+     */
+    static final String SQL_READ_RECENT_HISTORY = """
+            SELECT t.claim_id, t.event_id, t.state, t.effective_at, t.processed_at, t.reason,
+                   t.operation_id, t.audit_event_id, t.source_version
+            FROM (
+                SELECT h.claim_id, h.event_id, h.state, h.effective_at, h.processed_at, h.reason,
+                       h.operation_id, h.audit_event_id, h.source_version, h.id,
+                       row_number() OVER (PARTITION BY h.claim_id
+                                          ORDER BY h.processed_at DESC, h.id DESC) AS rn
+                FROM claim_history h
+                WHERE h.claim_id::text = ANY (string_to_array(CAST(:claimIds AS varchar), ','))
+            ) t
+            WHERE t.rn <= :limitPerClaim
+            ORDER BY t.claim_id, t.processed_at, t.event_id
+            """;
+
     private static final RowMapper<RoomRow> ROOM_MAPPER = (rs, rowNum) -> new RoomRow(
             rs.getObject("id", UUID.class),
             rs.getLong("version"),
@@ -269,6 +344,35 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             rs.getBoolean("enabled"),
             toInstant(rs.getObject("created_at", OffsetDateTime.class)),
             toInstant(rs.getObject("updated_at", OffsetDateTime.class)));
+
+    private static final RowMapper<ClaimDetail> CLAIM_DETAIL_MAPPER = (rs, rowNum) -> new ClaimDetail(
+            rs.getObject("id", UUID.class),
+            rs.getLong("version"),
+            rs.getObject("room_id", UUID.class),
+            rs.getObject("seat_id", UUID.class),
+            SourceType.valueOf(rs.getString("source_type")),
+            rs.getObject("source_id", UUID.class),
+            toInstant(rs.getObject("start_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("end_at", OffsetDateTime.class)),
+            ClaimState.valueOf(rs.getString("state")),
+            toInstant(rs.getObject("effective_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("released_at", OffsetDateTime.class)),
+            rs.getString("reason"),
+            rs.getString("release_reason"),
+            rs.getLong("source_version"),
+            rs.getObject("operation_id", UUID.class),
+            toInstant(rs.getObject("created_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("updated_at", OffsetDateTime.class)));
+
+    private static final RowMapper<HistoryRow> HISTORY_MAPPER = (rs, rowNum) -> new HistoryRow(
+            rs.getObject("event_id", UUID.class),
+            ClaimState.valueOf(rs.getString("state")),
+            toInstant(rs.getObject("effective_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("processed_at", OffsetDateTime.class)),
+            rs.getString("reason"),
+            rs.getObject("operation_id", UUID.class),
+            rs.getObject("audit_event_id", UUID.class),
+            rs.getLong("source_version"));
 
     /** 跨房间搜索时 JOIN 出房间名，用于列表直接展示。 */
     private static final RowMapper<SeatRow> SEAT_WITH_ROOM_MAPPER = (rs, rowNum) -> new SeatRow(
@@ -464,6 +568,61 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
         Map<String, Object> params = new HashMap<>();
         params.put("seatId", seatId);
         return jdbc.sql(SQL_FIND_SEAT_DETAIL).params(params).query(SEAT_DETAIL_MAPPER).optional();
+    }
+
+    @Override
+    public PageSlice<ClaimDetail> searchClaims(UUID roomId, Instant start, Instant end, UUID seatId,
+                                               SourceType sourceType, ClaimState state, PageRequest page) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("windowStart", OffsetDateTime.ofInstant(start, OpeningCalendar.ZONE));
+        params.put("windowEnd", OffsetDateTime.ofInstant(end, OpeningCalendar.ZONE));
+        params.put("seatId", seatId);
+        // 枚举不能直接绑到 varchar 参数上，先把 null 与字面量都归一成字符串
+        params.put("sourceType", sourceType == null ? null : sourceType.name());
+        params.put("claimState", state == null ? null : state.name());
+        params.put("limit", page.pageSize());
+        params.put("offset", page.offset());
+        List<ClaimDetail> rows = jdbc.sql(SQL_SEARCH_CLAIMS).params(params).query(CLAIM_DETAIL_MAPPER).list();
+        return new PageSlice<>(rows, count(SQL_COUNT_CLAIMS, params));
+    }
+
+    @Override
+    public Optional<ClaimDetail> findClaimDetail(UUID claimId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("claimId", claimId);
+        return jdbc.sql(SQL_FIND_CLAIM_DETAIL).params(params).query(CLAIM_DETAIL_MAPPER).optional();
+    }
+
+    @Override
+    public PageSlice<HistoryRow> readHistory(UUID claimId, PageRequest page) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("claimId", claimId);
+        params.put("limit", page.pageSize());
+        params.put("offset", page.offset());
+        List<HistoryRow> rows = jdbc.sql(SQL_READ_HISTORY).params(params).query(HISTORY_MAPPER).list();
+        return new PageSlice<>(rows, count(SQL_COUNT_HISTORY, params));
+    }
+
+    @Override
+    public Map<UUID, List<HistoryRow>> readRecentHistory(List<UUID> claimIds, int limitPerClaim) {
+        if (claimIds == null || claimIds.isEmpty()) {
+            return Map.of();
+        }
+        String csv = claimIds.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(","));
+        Map<String, Object> params = new HashMap<>();
+        params.put("claimIds", csv);
+        params.put("limitPerClaim", limitPerClaim);
+
+        Map<UUID, List<HistoryRow>> byClaim = new LinkedHashMap<>();
+        List<Map.Entry<UUID, HistoryRow>> pairs = jdbc.sql(SQL_READ_RECENT_HISTORY).params(params)
+                .query((rs, rowNum) -> Map.entry(rs.getObject("claim_id", UUID.class),
+                        HISTORY_MAPPER.mapRow(rs, rowNum)))
+                .list();
+        for (Map.Entry<UUID, HistoryRow> pair : pairs) {
+            byClaim.computeIfAbsent(pair.getKey(), key -> new ArrayList<>()).add(pair.getValue());
+        }
+        return byClaim;
     }
 
     private Map<String, Object> scopeParams(ResourceScope scope, AvailabilityQuery query) {
