@@ -41,10 +41,16 @@ const MIGRATIONS = [
   "V20261206_050600_4_004__G4_opening_exception_closed.sql",
 ];
 
-const JAVA = path.join(
-  repo,
-  "services/reservation/modules/g4/src/main/java/cn/edu/campus/reservation/g4/persistence/JdbcResourceQueryRepository.java",
-);
+const JAVA_FILES = [
+  path.join(
+    repo,
+    "services/reservation/modules/g4/src/main/java/cn/edu/campus/reservation/g4/persistence/JdbcResourceQueryRepository.java",
+  ),
+  path.join(
+    repo,
+    "services/reservation/modules/g4/src/main/java/cn/edu/campus/reservation/g4/persistence/JdbcResourceWriteRepository.java",
+  ),
+];
 
 const dataDir = path.join(os.tmpdir(), `g4-query-pgdata-${process.pid}-${Date.now()}`);
 const PORT = 55434;
@@ -58,11 +64,13 @@ const log = (ok, name, detail) => {
 // ---------------------------------------------------------------------------
 // 1. 从 Java 源码抽取 SQL 常量
 // ---------------------------------------------------------------------------
-const source = fs.readFileSync(JAVA, "utf8");
 const constants = new Map();
-const blocks = [...source.matchAll(/static final String (\w+)\s*=\s*"""([\s\S]*?)"""((?:\.formatted\(([^)]*)\))?)/g)];
-for (const [, name, body, , args] of blocks) {
-  constants.set(name, { body, args: args ? args.split(",").map((s) => s.trim()) : [] });
+for (const file of JAVA_FILES) {
+  const source = fs.readFileSync(file, "utf8");
+  const blocks = [...source.matchAll(/static final String (\w+)\s*=\s*"""([\s\S]*?)"""((?:\.formatted\(([^)]*)\))?)/g)];
+  for (const [, name, body, , args] of blocks) {
+    constants.set(name, { body, args: args ? args.split(",").map((s) => s.trim()) : [] });
+  }
 }
 
 function resolve(name) {
@@ -255,7 +263,7 @@ if (failed.length) {
   failed.forEach((r) => console.log("  - " + r.name));
   process.exit(1);
 }
-if (queries.length < 10) {
-  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 10 条：新增查询可能未被本脚本覆盖。`);
+if (queries.length < 21) {
+  console.log(`⚠ SQL 常量只有 ${queries.length} 条，少于预期的 21 条：新增查询可能未被本脚本覆盖。`);
   process.exit(1);
 }
