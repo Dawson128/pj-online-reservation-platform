@@ -5,6 +5,8 @@ import cn.edu.campus.reservation.g4.domain.model.SourceType;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OperationResultRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomWriteRecord;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatWriteRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.SourceCursorRow;
 
 import java.time.Instant;
@@ -74,4 +76,35 @@ public interface ResourceWriteRepository {
 
     /** 写入命令裁决结果。 */
     void insertOperationResult(OperationResultRow row);
+
+    // ------------------------------------------------------------------
+    // 主数据写入（G4-L09 / L10）
+    // ------------------------------------------------------------------
+
+    /** 房间编号是否已存在；用于在建房间前给出 409，而不是依赖数据库异常。 */
+    boolean roomCodeExists(String code);
+
+    /** 插入房间，版本固定为 1。 */
+    void insertRoom(RoomWriteRecord record);
+
+    /** 座位编号是否已存在（全局唯一）。 */
+    boolean seatCodeExists(String code);
+
+    /** 插入座位，版本固定为 1。 */
+    void insertSeat(SeatWriteRecord record);
+
+    /**
+     * 房内变更后递增房间版本。
+     *
+     * @return 受影响行数；0 表示版本已变或房间不存在
+     */
+    int bumpRoomVersion(UUID roomId, long expectedVersion);
+
+    /**
+     * 追加资源版本历史。
+     *
+     * @param seatId 为 null 表示房间级变更
+     */
+    void insertVersionHistory(UUID roomId, UUID seatId, long version, String action,
+                              String beforeState, String afterState, UUID actorId, Instant changedAt);
 }

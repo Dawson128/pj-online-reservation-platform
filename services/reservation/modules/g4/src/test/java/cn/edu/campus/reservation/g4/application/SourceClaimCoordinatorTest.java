@@ -348,5 +348,37 @@ class SourceClaimCoordinatorTest {
         public void insertOperationResult(OperationResultRow row) {
             results.put(row.operationId(), row);
         }
+
+        // 主数据写入与本测试无关，留空实现以满足接口；真正覆盖在 ResourceMasterCoordinatorTest
+        @Override
+        public boolean roomCodeExists(String code) {
+            return false;
+        }
+
+        @Override
+        public void insertRoom(cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomWriteRecord record) {
+            throw new UnsupportedOperationException("本测试不涉及主数据");
+        }
+
+        @Override
+        public boolean seatCodeExists(String code) {
+            return false;
+        }
+
+        @Override
+        public void insertSeat(cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatWriteRecord record) {
+            throw new UnsupportedOperationException("本测试不涉及主数据");
+        }
+
+        @Override
+        public int bumpRoomVersion(UUID roomId, long expectedVersion) {
+            return 0;
+        }
+
+        @Override
+        public void insertVersionHistory(UUID roomId, UUID seatId, long version, String action,
+                                         String beforeState, String afterState, UUID actorId, Instant changedAt) {
+            throw new UnsupportedOperationException("本测试不涉及主数据");
+        }
     }
 }

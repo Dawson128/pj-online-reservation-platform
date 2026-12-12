@@ -5,6 +5,8 @@ import cn.edu.campus.reservation.g4.domain.model.SourceType;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OperationResultRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomWriteRecord;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatWriteRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.SourceCursorRow;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
@@ -151,8 +153,44 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
                 :httpStatus, :rejectionCode, CAST(:rejectionBody AS jsonb))
             """;
 
-    private static final RowMapper<RoomRow> ROOM_MAPPER = (rs, rowNum) -> new RoomRow(
-            rs.getObject("id", UUID.class),
+    static final String SQL_ROOM_CODE_EXISTS = """
+            SELECT EXISTS (SELECT 1 FROM room r WHERE r.code = CAST(:code AS varchar))
+            """;
+
+    static final String SQL_INSERT_ROOM = """
+            INSERT INTO room (id, version, code, name, location, area, room_type,
+                              capacity, school_wide, dept_id, enabled)
+            VALUES (CAST(:id AS uuid), 1, :code, :name, :location, :area, :roomType,
+                    :capacity, :schoolWide, CAST(:deptId AS uuid), :enabled)
+            """;
+
+    static final String SQL_SEAT_CODE_EXISTS = """
+            SELECT EXISTS (SELECT 1 FROM seat s WHERE s.code = CAST(:code AS varchar))
+            """;
+
+    static final String SQL_INSERT_SEAT = """
+            INSERT INTO seat (id, version, room_id, code, socket_type, enabled)
+            VALUES (CAST(:id AS uuid), 1, CAST(:roomId AS uuid), :code,
+                    CAST(:socketType AS varchar), :enabled)
+            """;
+
+    static final String SQL_BUMP_ROOM_VERSION = """
+            UPDATE room
+            SET version = version + 1, updated_at = now()
+            WHERE id = CAST(:roomId AS uuid)
+              AND version = :expectedVersion
+            RETURNING version
+            """;
+
+    static final String SQL_INSERT_VERSION_HISTORY = """
+            INSERT INTO resource_version_history
+                (id, room_id, seat_id, version, changed_at, actor_id, action, before_state, after_state)
+            VALUES (CAST(:id AS uuid), CAST(:roomId AS uuid), CAST(:seatId AS uuid),
+                    :version, CAST(:changedAt AS timestamptz), CAST(:actorId AS uuid),
+                    :action, CAST(:beforeState AS jsonb), CAST(:afterState AS jsonb))
+            """;
+
+    private static final RowMapper<RoomRow> ROOM_MAPPER = (rs, rowNum) -> new RoomRow(            rs.getObject("id", UUID.class),
             rs.getLong("version"),
             rs.getString("code"),
             rs.getString("name"),
@@ -330,6 +368,73 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
         params.put("rejectionCode", row.rejectionCode());
         params.put("rejectionBody", row.rejectionBody());
         jdbc.sql(SQL_INSERT_OPERATION_RESULT).params(params).update();
+    }
+
+    @Override
+    public boolean roomCodeExists(String code) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("code", code);
+        Boolean exists = jdbc.sql(SQL_ROOM_CODE_EXISTS).params(params).query(Boolean.class).single();
+        return Boolean.TRUE.equals(exists);
+    }
+
+    @Override
+    public void insertRoom(RoomWriteRecord record) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", record.id());
+        params.put("code", record.code());
+        params.put("name", record.name());
+        params.put("location", record.location());
+        params.put("area", record.area());
+        params.put("roomType", record.roomType());
+        params.put("capacity", record.capacity());
+        params.put("schoolWide", record.schoolWide());
+        params.put("deptId", record.departmentId());
+        params.put("enabled", record.enabled());
+        jdbc.sql(SQL_INSERT_ROOM).params(params).update();
+    }
+
+    @Override
+    public boolean seatCodeExists(String code) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("code", code);
+        Boolean exists = jdbc.sql(SQL_SEAT_CODE_EXISTS).params(params).query(Boolean.class).single();
+        return Boolean.TRUE.equals(exists);
+    }
+
+    @Override
+    public void insertSeat(SeatWriteRecord record) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", record.id());
+        params.put("roomId", record.roomId());
+        params.put("code", record.code());
+        params.put("socketType", record.socketType().name());
+        params.put("enabled", record.enabled());
+        jdbc.sql(SQL_INSERT_SEAT).params(params).update();
+    }
+
+    @Override
+    public int bumpRoomVersion(UUID roomId, long expectedVersion) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("expectedVersion", expectedVersion);
+        return jdbc.sql(SQL_BUMP_ROOM_VERSION).params(params).query(Long.class).list().size();
+    }
+
+    @Override
+    public void insertVersionHistory(UUID roomId, UUID seatId, long version, String action,
+                                     String beforeState, String afterState, UUID actorId, Instant changedAt) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", UUID.randomUUID());
+        params.put("roomId", roomId);
+        params.put("seatId", seatId);
+        params.put("version", version);
+        params.put("changedAt", OffsetDateTime.ofInstant(changedAt, java.time.ZoneOffset.UTC));
+        params.put("actorId", actorId);
+        params.put("action", action);
+        params.put("beforeState", beforeState == null ? "{}" : beforeState);
+        params.put("afterState", afterState == null ? "{}" : afterState);
+        jdbc.sql(SQL_INSERT_VERSION_HISTORY).params(params).update();
     }
 
     private static Instant toInstant(OffsetDateTime value) {

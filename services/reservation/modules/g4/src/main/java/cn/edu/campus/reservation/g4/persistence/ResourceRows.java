@@ -207,4 +207,27 @@ public final class ResourceRows {
             String rejectionCode,
             String rejectionBody) {
     }
+
+    /** 新建房间的写入视图。版本恒为 1，启用状态由调用方决定。 */
+    public record RoomWriteRecord(
+            UUID id,
+            String code,
+            String name,
+            String location,
+            String area,
+            String roomType,
+            int capacity,
+            boolean schoolWide,
+            UUID departmentId,
+            boolean enabled) {
+    }
+
+    /** 新建座位的写入视图。所属房间已由协调器锁定，这里只带最终值。 */
+    public record SeatWriteRecord(
+            UUID id,
+            UUID roomId,
+            String code,
+            SocketType socketType,
+            boolean enabled) {
+    }
 }
