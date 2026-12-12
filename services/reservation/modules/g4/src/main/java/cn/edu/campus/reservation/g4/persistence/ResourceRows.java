@@ -143,4 +143,68 @@ public final class ResourceRows {
             rows = List.copyOf(rows);
         }
     }
+
+    /**
+     * {@code resource_claim} 的完整写入视图。
+     *
+     * <p>与 {@link ClaimRow} 的区别：{@code ClaimRow} 是"判定用的最小投影"，
+     * 本记录是"台账行本身"，写入与重放都需要完整字段。
+     *
+     * @param endAt          未释放的 REPAIR 为 {@code null}
+     * @param releasedAt     仅 RELEASED 必填；其他终态可为空
+     * @param releaseReason  释放原因，仅释放时有值
+     */
+    public record ClaimRecord(
+            UUID id,
+            long version,
+            UUID roomId,
+            UUID seatId,
+            SourceType sourceType,
+            UUID sourceId,
+            Instant startAt,
+            Instant endAt,
+            ClaimState state,
+            Instant effectiveAt,
+            Instant releasedAt,
+            String reason,
+            String releaseReason,
+            long sourceVersion,
+            UUID operationId) {
+
+        public Interval intervalForLedger() {
+            // 未释放的 REPAIR 没有结束时间；台账侧不构造区间，判定侧才按窗口收口
+            if (endAt == null) {
+                throw new IllegalStateException("该记录没有结束时间，不能直接构造区间");
+            }
+            return new Interval(startAt, endAt);
+        }
+    }
+
+    /** {@code source_cursor} 行：来源已处理到的最大版本。 */
+    public record SourceCursorRow(SourceType sourceType, UUID sourceId, UUID roomId, long maxVersion) {
+    }
+
+    /**
+     * {@code claim_operation_result} 行：一次命令的持久裁决。
+     *
+     * @param outcome         APPLIED / DECLINED / EXPIRED
+     * @param resultState     APPLIED 时的台账状态
+     * @param httpStatus      拒绝时映射的 HTTP 状态
+     * @param rejectionCode   拒绝原因码
+     * @param rejectionBody   完整错误体（JSON 文本），用于原样重放
+     */
+    public record OperationResultRow(
+            UUID operationId,
+            SourceType sourceType,
+            UUID sourceId,
+            UUID roomId,
+            String requestDigest,
+            String outcome,
+            ClaimState resultState,
+            Long resultVersion,
+            Instant effectiveAt,
+            Integer httpStatus,
+            String rejectionCode,
+            String rejectionBody) {
+    }
 }
