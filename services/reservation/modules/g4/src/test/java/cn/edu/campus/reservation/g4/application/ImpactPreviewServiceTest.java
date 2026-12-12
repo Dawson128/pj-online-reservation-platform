@@ -63,7 +63,7 @@ class ImpactPreviewServiceTest {
     void setUp() {
         queries = new FakeQueryRepository();
         previews = new FakePreviewRepository();
-        service = new ImpactPreviewService(queries, previews, JsonMapper.builder().build(), () -> NOW);
+        service = ImpactPreviewService.withClock(queries, previews, JsonMapper.builder().build(), () -> NOW);
 
         queries.room = new RoomRow(ROOM, 1L, "R302", "302 自习室", "三教", "东区",
                 "CLASSROOM", 40, false, DEPT, true, NOW, NOW);
@@ -135,7 +135,7 @@ class ImpactPreviewServiceTest {
         var result = service.preview(manager(DEPT), ROOM, 1L,
                 new ResourceChangeView.RoomUpdate(Map.of("enabled", false)));
 
-        ImpactPreviewService laterService = new ImpactPreviewService(queries, previews,
+        ImpactPreviewService laterService = ImpactPreviewService.withClock(queries, previews,
                 JsonMapper.builder().build(),
                 () -> NOW.plus(ImpactPreviewService.TOKEN_TTL).plusSeconds(1));
 

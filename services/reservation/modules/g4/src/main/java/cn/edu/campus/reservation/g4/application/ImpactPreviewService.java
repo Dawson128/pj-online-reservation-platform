@@ -77,11 +77,24 @@ public class ImpactPreviewService {
         this(queries, previews, mapper, Instant::now);
     }
 
-    /** 测试用：可注入固定时钟。包级可见，避免成为 Spring 的第二个候选构造器。 */
-    ImpactPreviewService(ResourceQueryRepository queries,
-                         ImpactPreviewRepository previews,
-                         ObjectMapper mapper,
-                         Supplier<Instant> clock) {
+    /**
+     * 测试用构造入口：可注入固定时钟。
+     *
+     * <p>刻意做成静态工厂而不是第二个构造器——Spring 一旦看到多个构造器又找不到
+     * 唯一可推断的那个，就会去找无参构造器，然后报 "No default constructor found"。
+     * 这个错误单测抓不到（测试直接 new），只会在容器启动时炸。
+     */
+    static ImpactPreviewService withClock(ResourceQueryRepository queries,
+                                         ImpactPreviewRepository previews,
+                                         ObjectMapper mapper,
+                                         Supplier<Instant> clock) {
+        return new ImpactPreviewService(queries, previews, mapper, clock);
+    }
+
+    private ImpactPreviewService(ResourceQueryRepository queries,
+                                 ImpactPreviewRepository previews,
+                                 ObjectMapper mapper,
+                                 Supplier<Instant> clock) {
         this.queries = Objects.requireNonNull(queries, "queries 不能为空");
         this.previews = Objects.requireNonNull(previews, "previews 不能为空");
         this.mapper = Objects.requireNonNull(mapper, "mapper 不能为空");
