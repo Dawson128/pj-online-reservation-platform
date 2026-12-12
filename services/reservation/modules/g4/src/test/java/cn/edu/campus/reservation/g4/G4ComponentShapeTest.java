@@ -27,15 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 这是典型的"单测绿、容器炸"——本机没有 Docker，等到 CI 的 compose 段才发现，
  * 代价是一整轮流水线。
  *
- * <p>规则只有一条：<b>每个 Spring 组件的 public 构造器恰好一个</b>。
+ * <p>规则只有一条：<b>每个 Spring 组件的构造器恰好一个（含 private）</b>。
  * 有了唯一候选，Spring 不需要 {@code @Autowired} 也不需要推断，永远不会选错。
- * 测试辅助用的第二个构造器请改成静态工厂（见 {@code ImpactPreviewService.withClock}）。
+ * 需要注入测试用的可变量（如时钟）请改成可注入的 bean，而不是第二个构造器或 setter。
  */
 class G4ComponentShapeTest {
 
     @Test
-    @DisplayName("每个 Spring 组件的 public 构造器恰好一个")
-    void everyComponentHasExactlyOnePublicConstructor() throws ClassNotFoundException {
+    @DisplayName("每个 Spring 组件只允许一个构造器（含非 public）")
+    void everyComponentHasExactlyOneDeclaredConstructor() throws ClassNotFoundException {
         List<Class<?>> components = loadComponents();
         // 空跑比失败更危险：路径写错时这条测试会"永远通过"
         assertTrue(components.size() > 10,
@@ -43,9 +43,11 @@ class G4ComponentShapeTest {
 
         List<String> offenders = new ArrayList<>();
         for (Class<?> type : components) {
-            int publicConstructors = type.getConstructors().length;
-            if (publicConstructors != 1) {
-                offenders.add(type.getSimpleName() + " 有 " + publicConstructors + " 个 public 构造器");
+            // Spring 判定候选构造器用的是 getDeclaredConstructors()：private 的也算。
+            // 只查 public 会漏掉"public 三参 + private 四参"这种最典型的坑。
+            int declared = type.getDeclaredConstructors().length;
+            if (declared != 1) {
+                offenders.add(type.getSimpleName() + " 有 " + declared + " 个构造器");
             }
         }
         assertEquals(List.of(), offenders,

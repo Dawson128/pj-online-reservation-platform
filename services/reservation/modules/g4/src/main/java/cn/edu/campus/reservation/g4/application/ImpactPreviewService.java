@@ -25,13 +25,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Supplier;
+import java.time.Clock;
 
 /**
  * 影响预览服务（G4-P06 / G4-P07）。
@@ -68,33 +69,22 @@ public class ImpactPreviewService {
     private final ResourceQueryRepository queries;
     private final ImpactPreviewRepository previews;
     private final ImpactCalculator calculator = new ImpactCalculator();
-    private final Supplier<Instant> clock;
+    private final Clock clock;
     private final ObjectMapper mapper;
 
+    /**
+     * 单一构造器。
+     *
+     * <p><b>必须只有一个构造器（含非 public）</b>：Spring 判定候选构造器用的是
+     * {@code getDeclaredConstructors()}，private 的也算在内。一旦有第二个构造器又没有
+     * {@code @Autowired} 标注，容器会退回去找无参构造器并报
+     * {@code No default constructor found}——这个错误单测抓不到（测试直接 new），
+     * 只在容器启动时炸。因此时钟做成可注入的 {@link Clock}，而不是第二个构造器或 setter。
+     */
     public ImpactPreviewService(ResourceQueryRepository queries,
                                 ImpactPreviewRepository previews,
-                                ObjectMapper mapper) {
-        this(queries, previews, mapper, Instant::now);
-    }
-
-    /**
-     * 测试用构造入口：可注入固定时钟。
-     *
-     * <p>刻意做成静态工厂而不是第二个构造器——Spring 一旦看到多个构造器又找不到
-     * 唯一可推断的那个，就会去找无参构造器，然后报 "No default constructor found"。
-     * 这个错误单测抓不到（测试直接 new），只会在容器启动时炸。
-     */
-    static ImpactPreviewService withClock(ResourceQueryRepository queries,
-                                         ImpactPreviewRepository previews,
-                                         ObjectMapper mapper,
-                                         Supplier<Instant> clock) {
-        return new ImpactPreviewService(queries, previews, mapper, clock);
-    }
-
-    private ImpactPreviewService(ResourceQueryRepository queries,
-                                 ImpactPreviewRepository previews,
-                                 ObjectMapper mapper,
-                                 Supplier<Instant> clock) {
+                                ObjectMapper mapper,
+                                Clock clock) {
         this.queries = Objects.requireNonNull(queries, "queries 不能为空");
         this.previews = Objects.requireNonNull(previews, "previews 不能为空");
         this.mapper = Objects.requireNonNull(mapper, "mapper 不能为空");
@@ -115,7 +105,7 @@ public class ImpactPreviewService {
         Objects.requireNonNull(roomId, "roomId 不能为空");
         Objects.requireNonNull(change, "change 不能为空");
 
-        Instant now = clock.get();
+        Instant now = clock.instant();
         ResourceScope scope = RoomReadScope.resolve(principal, ROOM_MANAGE);
 
         RoomRow room = queries.findRoom(roomId)
@@ -163,7 +153,7 @@ public class ImpactPreviewService {
         Objects.requireNonNull(previewId, "previewId 不能为空");
         Objects.requireNonNull(page, "page 不能为空");
 
-        Instant now = clock.get();
+        Instant now = clock.instant();
         PreviewRow header = previews.findPreview(previewId)
                 .filter(row -> row.actorId().equals(principal.userId()))
                 .filter(row -> !row.expiredAt(now))

@@ -25,7 +25,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -63,7 +65,7 @@ class ImpactPreviewServiceTest {
     void setUp() {
         queries = new FakeQueryRepository();
         previews = new FakePreviewRepository();
-        service = ImpactPreviewService.withClock(queries, previews, JsonMapper.builder().build(), () -> NOW);
+        service = new ImpactPreviewService(queries, previews, JsonMapper.builder().build(), fixedAt(NOW));
 
         queries.room = new RoomRow(ROOM, 1L, "R302", "302 自习室", "三教", "东区",
                 "CLASSROOM", 40, false, DEPT, true, NOW, NOW);
@@ -135,9 +137,9 @@ class ImpactPreviewServiceTest {
         var result = service.preview(manager(DEPT), ROOM, 1L,
                 new ResourceChangeView.RoomUpdate(Map.of("enabled", false)));
 
-        ImpactPreviewService laterService = ImpactPreviewService.withClock(queries, previews,
+        ImpactPreviewService laterService = new ImpactPreviewService(queries, previews,
                 JsonMapper.builder().build(),
-                () -> NOW.plus(ImpactPreviewService.TOKEN_TTL).plusSeconds(1));
+                fixedAt(NOW.plus(ImpactPreviewService.TOKEN_TTL).plusSeconds(1)));
 
         assertThrows(PreviewNotFoundException.class,
                 () -> laterService.readItems(manager(DEPT), result.token(), PageRequest.firstPage()));
@@ -168,6 +170,10 @@ class ImpactPreviewServiceTest {
     }
 
     // ------------------------------------------------------------------
+
+    private static Clock fixedAt(Instant instant) {
+        return Clock.fixed(instant, ZoneOffset.UTC);
+    }
 
     private static UUID uuid(int suffix) {
         return UUID.fromString("00000000-0000-4000-8000-" + String.format("%012d", suffix));
