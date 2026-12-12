@@ -65,4 +65,42 @@ public final class HttpViews {
 
     public record ExceptionDayView(LocalDate date, List<SegmentView> intervals) {
     }
+
+    /** 指向来源单据的引用。{@code id} 是来源自身 ID，不是 claimId。 */
+    public record RefView(String type, String id) {
+    }
+
+    /**
+     * 单条受影响记录。
+     *
+     * <p><b>不含他人姓名、用途</b>：管理员需要知道"会取消哪些时段"，不需要知道"是谁约的"。
+     * 要追到具体预约必须另据业务权限走 {@code source.id}，那是另一道门。
+     *
+     * @param effectiveAt 契约允许为 null
+     */
+    public record ImpactView(
+            RefView source,
+            UUID roomId,
+            UUID seatId,
+            String effect,
+            String reason,
+            Instant effectiveAt) {
+    }
+
+    /**
+     * 影响预览响应。
+     *
+     * @param token       提交时回传的凭证，五分钟有效
+     * @param roomVersion 生成预览时的房间版本，提交时比对
+     * @param digest      变更正文摘要，提交时比对
+     * @param impacts     第一页明细，最多 100 条；其余走 G4-P07 翻页
+     */
+    public record ImpactPreviewView(
+            String token,
+            String roomVersion,
+            int affectedCount,
+            String digest,
+            Instant expiresAt,
+            PageView<ImpactView> impacts) {
+    }
 }

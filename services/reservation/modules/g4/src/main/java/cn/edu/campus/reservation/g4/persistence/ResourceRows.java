@@ -236,4 +236,25 @@ public final class ResourceRows {
             SocketType socketType,
             boolean enabled) {
     }
+
+    /**
+     * 管理端座位视图（G4-P04 / P05）。
+     *
+     * <p>与 {@link SeatRow} 的区别：判定路径只需要"这个座位启不启用"，
+     * 管理端要展示版本号与 {@code roomVersion}——管理员改动座位时要拿
+     * {@code roomVersion} 去生成影响预览，缺了它前端就没法提交。
+     *
+     * @param roomVersion 所属房间的当前版本，由 JOIN {@code room} 取得
+     */
+    public record SeatDetailRow(
+            UUID id,
+            long version,
+            UUID roomId,
+            long roomVersion,
+            String code,
+            SocketType socketType,
+            boolean enabled,
+            Instant createdAt,
+            Instant updatedAt) {
+    }
 }

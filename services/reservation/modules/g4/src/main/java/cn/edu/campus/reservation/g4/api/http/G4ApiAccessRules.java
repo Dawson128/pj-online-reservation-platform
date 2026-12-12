@@ -35,4 +35,25 @@ public class G4ApiAccessRules {
     public ApiAccessRule g4RoomDetail() {
         return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/rooms/{id}", MANAGE);
     }
+
+    @Bean
+    public ApiAccessRule g4ListSeats() {
+        return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/seats", MANAGE);
+    }
+
+    @Bean
+    public ApiAccessRule g4SeatDetail() {
+        return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/seats/{id}", MANAGE);
+    }
+
+    /** P06 虽是 POST，语义为只读；仍要求 {@code room:manage}，因为它会暴露影响范围。 */
+    @Bean
+    public ApiAccessRule g4ImpactPreview() {
+        return new ApiAccessRule(MODULE, "POST", "/api/m1/admin/rooms/{id}/impact-preview", MANAGE);
+    }
+
+    @Bean
+    public ApiAccessRule g4ImpactItems() {
+        return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/impact-previews/{id}/items", MANAGE);
+    }
 }

@@ -6,11 +6,13 @@ import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
 import cn.edu.campus.reservation.g4.domain.model.SocketType;
 import cn.edu.campus.reservation.g4.domain.model.SourceType;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ExceptionRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningRuleRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.PageSlice;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatDetailRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.WeeklyRow;
 import org.springframework.context.annotation.Profile;
@@ -186,6 +188,52 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             ORDER BY c.start_at, c.id
             """;
 
+    static final String SQL_FIND_ALL_ACTIVE_CLAIMS = """
+            SELECT c.id, c.version, c.room_id, c.seat_id, c.source_type, c.source_id,
+                   c.start_at, c.end_at, c.state, c.effective_at, c.released_at,
+                   c.reason, c.release_reason, c.source_version, c.operation_id
+            FROM resource_claim c
+            WHERE c.room_id = CAST(:roomId AS uuid)
+              AND c.state = 'ACTIVE'
+            ORDER BY c.start_at, c.id
+            """;
+
+    static final String SQL_FIND_SEAT = """
+            SELECT s.id, s.room_id, s.code, s.socket_type, s.enabled
+            FROM seat s
+            WHERE s.id = CAST(:seatId AS uuid)
+            """;
+
+    static final String SQL_ADMIN_SEATS = """
+            SELECT s.id, s.version, s.room_id, r.version AS room_version, s.code,
+                   s.socket_type, s.enabled, s.created_at, s.updated_at
+            FROM seat s
+            JOIN room r ON r.id = s.room_id
+            WHERE s.room_id = CAST(:roomId AS uuid)
+              AND (CAST(:enabled AS boolean) IS NULL OR s.enabled = CAST(:enabled AS boolean))
+              AND (CAST(:seatCode AS varchar) IS NULL OR s.code = CAST(:seatCode AS varchar))
+              AND (CAST(:socketType AS varchar) IS NULL OR s.socket_type = CAST(:socketType AS varchar))
+            ORDER BY s.code, s.id
+            LIMIT :limit OFFSET :offset
+            """;
+
+    static final String SQL_COUNT_ADMIN_SEATS = """
+            SELECT count(*)
+            FROM seat s
+            WHERE s.room_id = CAST(:roomId AS uuid)
+              AND (CAST(:enabled AS boolean) IS NULL OR s.enabled = CAST(:enabled AS boolean))
+              AND (CAST(:seatCode AS varchar) IS NULL OR s.code = CAST(:seatCode AS varchar))
+              AND (CAST(:socketType AS varchar) IS NULL OR s.socket_type = CAST(:socketType AS varchar))
+            """;
+
+    static final String SQL_FIND_SEAT_DETAIL = """
+            SELECT s.id, s.version, s.room_id, r.version AS room_version, s.code,
+                   s.socket_type, s.enabled, s.created_at, s.updated_at
+            FROM seat s
+            JOIN room r ON r.id = s.room_id
+            WHERE s.id = CAST(:seatId AS uuid)
+            """;
+
     private static final RowMapper<RoomRow> ROOM_MAPPER = (rs, rowNum) -> new RoomRow(
             rs.getObject("id", UUID.class),
             rs.getLong("version"),
@@ -210,6 +258,18 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             rs.getBoolean("enabled"),
             null);
 
+    /** 管理端座位行：带版本与 {@code room_version}，供前端生成影响预览。 */
+    private static final RowMapper<SeatDetailRow> SEAT_DETAIL_MAPPER = (rs, rowNum) -> new SeatDetailRow(
+            rs.getObject("id", UUID.class),
+            rs.getLong("version"),
+            rs.getObject("room_id", UUID.class),
+            rs.getLong("room_version"),
+            rs.getString("code"),
+            SocketType.fromDatabase(rs.getString("socket_type")),
+            rs.getBoolean("enabled"),
+            toInstant(rs.getObject("created_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("updated_at", OffsetDateTime.class)));
+
     /** 跨房间搜索时 JOIN 出房间名，用于列表直接展示。 */
     private static final RowMapper<SeatRow> SEAT_WITH_ROOM_MAPPER = (rs, rowNum) -> new SeatRow(
             rs.getObject("id", UUID.class),
@@ -225,6 +285,24 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             toInstant(rs.getObject("start_at", OffsetDateTime.class)),
             toInstant(rs.getObject("end_at", OffsetDateTime.class)),
             ClaimState.valueOf(rs.getString("state")));
+
+    /** 完整台账行，只读路径用：影响预览要 {@code claimId/version/sourceId}。 */
+    private static final RowMapper<ClaimRecord> CLAIM_RECORD_MAPPER = (rs, rowNum) -> new ClaimRecord(
+            rs.getObject("id", UUID.class),
+            rs.getLong("version"),
+            rs.getObject("room_id", UUID.class),
+            rs.getObject("seat_id", UUID.class),
+            SourceType.valueOf(rs.getString("source_type")),
+            rs.getObject("source_id", UUID.class),
+            toInstant(rs.getObject("start_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("end_at", OffsetDateTime.class)),
+            ClaimState.valueOf(rs.getString("state")),
+            toInstant(rs.getObject("effective_at", OffsetDateTime.class)),
+            toInstant(rs.getObject("released_at", OffsetDateTime.class)),
+            rs.getString("reason"),
+            rs.getString("release_reason"),
+            rs.getLong("source_version"),
+            rs.getObject("operation_id", UUID.class));
 
     private static final RowMapper<WeeklyRow> WEEKLY_MAPPER = (rs, rowNum) -> new WeeklyRow(
             rs.getInt("weekday"), rs.getInt("seq"), rs.getInt("start_minute"), rs.getInt("end_minute"));
@@ -353,6 +431,41 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
         return jdbc.sql(SQL_FIND_CLAIMS).params(params).query(CLAIM_MAPPER).list();
     }
 
+    @Override
+    public List<ClaimRecord> findAllActiveClaims(UUID roomId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("roomId", roomId);
+        return jdbc.sql(SQL_FIND_ALL_ACTIVE_CLAIMS).params(params).query(CLAIM_RECORD_MAPPER).list();
+    }
+
+    @Override
+    public Optional<SeatRow> findSeat(UUID seatId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("seatId", seatId);
+        return jdbc.sql(SQL_FIND_SEAT).params(params).query(SEAT_MAPPER).optional();
+    }
+
+    @Override
+    public PageSlice<SeatDetailRow> searchAdminSeats(UUID roomId, Boolean enabled, String seatCode,
+                                                     String socketType, cn.edu.campus.reservation.g4.api.PageRequest page) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("enabled", enabled);
+        params.put("seatCode", seatCode);
+        params.put("socketType", socketType);
+        params.put("limit", page.pageSize());
+        params.put("offset", page.offset());
+        List<SeatDetailRow> rows = jdbc.sql(SQL_ADMIN_SEATS).params(params).query(SEAT_DETAIL_MAPPER).list();
+        return new PageSlice<>(rows, count(SQL_COUNT_ADMIN_SEATS, params));
+    }
+
+    @Override
+    public Optional<SeatDetailRow> findSeatDetail(UUID seatId) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("seatId", seatId);
+        return jdbc.sql(SQL_FIND_SEAT_DETAIL).params(params).query(SEAT_DETAIL_MAPPER).optional();
+    }
+
     private Map<String, Object> scopeParams(ResourceScope scope, AvailabilityQuery query) {
         Map<String, Object> params = new HashMap<>();
         params.put("allRooms", scope.allRooms());
@@ -379,4 +492,5 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     private static Instant toInstant(OffsetDateTime value) {
         return value == null ? null : value.toInstant();
     }
+
 }

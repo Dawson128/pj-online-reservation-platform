@@ -1,10 +1,13 @@
 package cn.edu.campus.reservation.g4.persistence;
 
 import cn.edu.campus.reservation.g4.api.AvailabilityQuery;
+import cn.edu.campus.reservation.g4.api.PageRequest;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.PageSlice;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatDetailRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatRow;
 
 import java.time.Instant;
@@ -97,4 +100,35 @@ public interface ResourceQueryRepository {
      * 按窗口上界收口。
      */
     List<ClaimRow> findActiveClaims(UUID roomId, Instant from, Instant to);
+
+    /**
+     * 取房间内<b>全部</b>生效占用，不限时间窗口。
+     *
+     * <p>影响预览（G4-P06）需要它，而不是 {@link #findActiveClaims} 的窗口版本：
+     * 停用可以"无期限"，用一个假的上界去凑窗口，会把"到解除为止"变成"到某个具体日期"，
+     * 这个错误不会报错，只会在那天之后悄悄漏掉本该受影响的记录。
+     *
+     * <p>返回完整记录而非判定投影：影响明细要带 {@code claimId/version/sourceId}，
+     * 提交时还要用 {@code sourceVersion} 绑定摘要。
+     */
+    List<ClaimRecord> findAllActiveClaims(UUID roomId);
+
+    /** 按 ID 取座位；不存在返回空。不过滤启用状态。 */
+    Optional<SeatRow> findSeat(UUID seatId);
+
+    /**
+     * 管理端座位列表（G4-P04）。
+     *
+     * <p>{@code roomId} 必填：契约规定管理端按房间查座位，不提供"跨房间扫全部座位"，
+     * 那既没性能保证也没实际页面需求。
+     *
+     * @param enabled    为 null 表示不筛启停
+     * @param seatCode   为 null 表示不筛编号
+     * @param socketType 为 null 表示不筛插座
+     */
+    PageSlice<SeatDetailRow> searchAdminSeats(UUID roomId, Boolean enabled, String seatCode,
+                                              String socketType, PageRequest page);
+
+    /** 管理端座位详情（G4-P05）；不过滤启用状态，停用座位也要能看到。 */
+    Optional<SeatDetailRow> findSeatDetail(UUID seatId);
 }

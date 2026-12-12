@@ -13,6 +13,7 @@ import cn.edu.campus.reservation.g4.domain.model.SocketType;
 import cn.edu.campus.reservation.g4.domain.model.SourceType;
 import cn.edu.campus.reservation.g4.domain.model.UnavailableReason;
 import cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ExceptionRow;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
@@ -299,12 +300,36 @@ class AvailabilityServiceTest {
         public PageSlice<RoomRow> searchAdminRooms(ResourceScope scope, String keyword, Boolean enabled,
                                                    UUID departmentId, String roomType, PageRequest page) {
             throw new UnsupportedOperationException("可用性测试不使用管理端筛选");
-        }        @Override
+        }
+
+        @Override
         public List<ClaimRow> findActiveClaims(UUID roomId, Instant from, Instant to) {
             return claims.stream()
                     .filter(claim -> claim.state().active())
                     .filter(claim -> claim.endAt() == null || claim.endAt().isAfter(from))
                     .toList();
+        }
+
+        @Override
+        public List<ResourceRows.ClaimRecord> findAllActiveClaims(UUID roomId) {
+            throw new UnsupportedOperationException("可用性测试不使用影响预览");
+        }
+
+        @Override
+        public Optional<SeatRow> findSeat(UUID seatId) {
+            return seats.stream().filter(seat -> seat.id().equals(seatId)).findFirst();
+        }
+
+        @Override
+        public PageSlice<ResourceRows.SeatDetailRow> searchAdminSeats(UUID roomId, Boolean enabled,
+                                                                      String seatCode, String socketType,
+                                                                      PageRequest page) {
+            throw new UnsupportedOperationException("可用性测试不使用管理端座位列表");
+        }
+
+        @Override
+        public Optional<ResourceRows.SeatDetailRow> findSeatDetail(UUID seatId) {
+            throw new UnsupportedOperationException("可用性测试不使用管理端座位详情");
         }
 
         /** 与 SQL 的 ROOM_SCOPE_PREDICATE 保持同一语义：全校开放房间对所有范围可见。 */

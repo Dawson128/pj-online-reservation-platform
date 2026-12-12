@@ -110,4 +110,29 @@ public final class RoomReadScope {
         // 用"限定到一个不存在院系"的方式表达，SQL 中 school_wide 分支仍然成立。
         return ResourceScope.department(null);
     }
+
+    /**
+     * 单个房间是否落在范围之内。
+     *
+     * <p>为什么需要：列表走 SQL 的 {@code scopeParams} 一次过滤；但按 ID 读单个房间时
+     * SQL 只按主键查，<b>范围条件不在 SQL 里</b>。少了这一层判断，任何拿到 ID 的人
+     * 都能读到别人的房间——这是越权读的典型入口。
+     *
+     * <p>{@code scope.departmentId() == null} 且非全校范围时（主体只有 SCHOOL 授权
+     * 却没有院系），只允许全校开放房间，与 {@link #resolve} 的退化处理保持一致。
+     */
+    public static boolean covers(ResourceScope scope, UUID roomId, boolean schoolWide, UUID roomDepartmentId) {
+        Objects.requireNonNull(scope, "scope 不能为空");
+        Objects.requireNonNull(roomId, "roomId 不能为空");
+        if (scope.allRooms()) {
+            return true;
+        }
+        if (scope.roomId() != null) {
+            return scope.roomId().equals(roomId);
+        }
+        if (schoolWide) {
+            return true;
+        }
+        return scope.departmentId() != null && scope.departmentId().equals(roomDepartmentId);
+    }
 }

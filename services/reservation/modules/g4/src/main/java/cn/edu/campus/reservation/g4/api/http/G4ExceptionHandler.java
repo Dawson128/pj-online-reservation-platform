@@ -1,7 +1,9 @@
 package cn.edu.campus.reservation.g4.api.http;
 
 import cn.edu.campus.reservation.g4.application.DuplicateResourceCodeException;
+import cn.edu.campus.reservation.g4.application.PreviewNotFoundException;
 import cn.edu.campus.reservation.g4.application.RoomNotFoundException;
+import cn.edu.campus.reservation.g4.application.SeatNotFoundException;
 import cn.edu.campus.reservation.g4.application.StaleResourceVersionException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.annotation.Order;
@@ -52,6 +54,29 @@ public class G4ExceptionHandler {
     @ExceptionHandler(RoomNotFoundException.class)
     public ResponseEntity<HttpViews.ApiError> notFound(RoomNotFoundException failure, HttpServletRequest request) {
         return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "房间不存在", request);
+    }
+
+    /**
+     * 座位不存在或不在可管理范围内。
+     *
+     * <p>越权也走 404 而不是 403：403 与 404 的差别足以被用来枚举座位 ID。
+     */
+    @ExceptionHandler(SeatNotFoundException.class)
+    public ResponseEntity<HttpViews.ApiError> seatNotFound(SeatNotFoundException failure,
+                                                           HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "座位不存在", request);
+    }
+
+    /**
+     * 预览不存在、已过期或不属于当前操作者。
+     *
+     * <p>三种情况统一 404，理由同 {@link #seatNotFound}：令牌是凭证，
+     * 不该通过状态码泄露"它曾经存在过"。
+     */
+    @ExceptionHandler(PreviewNotFoundException.class)
+    public ResponseEntity<HttpViews.ApiError> previewNotFound(PreviewNotFoundException failure,
+                                                              HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "影响预览不可用或已过期", request);
     }
 
     @ExceptionHandler(DuplicateResourceCodeException.class)
