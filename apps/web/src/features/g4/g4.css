@@ -1,0 +1,370 @@
+/* G4 管理端的版式。只使用 theme.css 的全局变量与基础类，不覆写其他组的样式。 */
+
+.g4-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  padding: 20px 23px;
+  margin-bottom: 22px;
+}
+.g4-toolbar {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.g4-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--sub);
+}
+.g4-field--grow {
+  flex: 1 1 220px;
+}
+.g4-field > label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.g4-field input,
+.g4-field select {
+  min-height: 42px;
+  font-size: 13px;
+}
+.g4-field select {
+  width: 100%;
+  border: 1px solid #d6ded1;
+  border-radius: 7px;
+  padding: 11px 12px;
+  background: #f5f7ef;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.g4-field--error input,
+.g4-field--error select {
+  border-color: #c98b83;
+}
+.g4-field-error {
+  color: var(--danger);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.g4-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.g4-caption {
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.g4-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.g4-panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  background: #f2f5eb;
+}
+.g4-panel-heading h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.g4-panel-heading p {
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 4px;
+}
+.g4-panel-body {
+  padding: 20px 22px;
+}
+
+.g4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: left;
+}
+.g4-table th {
+  padding: 12px 18px;
+  background: #edf2e5;
+  color: #697d6d;
+  font-size: 11px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.g4-table td {
+  padding: 15px 18px;
+  border-bottom: 1px solid #edf3ef;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.g4-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.g4-table tbody tr:hover {
+  background: #fbfdfc;
+}
+.g4-table strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.g4-subline {
+  display: block;
+  font-size: 10px;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.g4-mono {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+
+.g4-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #39745a;
+}
+.g4-state i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.g4-state--muted {
+  color: #7b9081;
+}
+.g4-state--warn {
+  color: #8b6a2f;
+}
+.g4-state--danger {
+  color: var(--danger);
+}
+
+.g4-empty {
+  padding: 46px 24px;
+  text-align: center;
+  color: var(--sub);
+}
+.g4-empty h2 {
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.g4-empty p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.g4-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--sub);
+}
+.g4-pagination .button {
+  font-size: 11px;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.g4-dialog {
+  width: min(920px, calc(100% - 32px));
+  max-height: calc(100svh - 40px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fafbf5;
+  color: var(--ink);
+  overflow: auto;
+}
+.g4-dialog::backdrop {
+  background: #23442c66;
+}
+.g4-dialog-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: start;
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #f1f4e9;
+}
+.g4-dialog-heading h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.g4-dialog-heading p {
+  font-size: 11px;
+  color: var(--sub);
+  margin-top: 6px;
+}
+.g4-dialog-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--sub);
+  font-size: 20px;
+  line-height: 1;
+}
+.g4-dialog-close:hover {
+  background: var(--soft);
+}
+.g4-dialog-body {
+  padding: 22px 26px 26px;
+}
+.g4-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 18px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.g4-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.g4-facts > div {
+  min-width: 0;
+}
+.g4-facts dt {
+  font-size: 10px;
+  color: var(--sub);
+  margin-bottom: 3px;
+}
+.g4-facts dd {
+  margin: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.g4-weekly {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.g4-weekly li {
+  display: flex;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #e3e9dd;
+}
+.g4-weekly li:last-child {
+  border-bottom: 0;
+}
+.g4-weekly strong {
+  flex: none;
+  width: 120px;
+  font-weight: 500;
+}
+
+.g4-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px 18px;
+}
+.g4-form-grid .g4-field--full {
+  grid-column: 1 / -1;
+}
+.g4-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.g4-check input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.g4-note {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--sub);
+  margin-top: 14px;
+}
+.g4-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.g4-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.g4-section h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.g4-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--soft);
+  color: #4f775a;
+  font-size: 10px;
+  margin-right: 5px;
+}
+
+@media (max-width: 760px) {
+  .g4-panel-body { padding: 16px; }
+  .g4-table { display: block; }
+  .g4-table thead { display: none; }
+  .g4-table tr {
+    display: grid;
+    gap: 8px;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .g4-table td { padding: 0; border: 0; }
+  .g4-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10px;
+    color: var(--sub);
+    margin-bottom: 3px;
+  }
+  .g4-dialog-body { padding: 18px; }
+  .g4-dialog-heading { padding: 18px; }
+}
