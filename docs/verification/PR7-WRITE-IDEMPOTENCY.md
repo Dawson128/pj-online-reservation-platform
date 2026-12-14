@@ -33,6 +33,7 @@ reservation 新增必需配置 `G4_IDEMPOTENCY_HMAC_KEY`：独立、稳定、至
 - `.mvn/maven.config` 将下载线程设为 2，429/502/503/504 最多重试 5 次，遵循 Retry-After，重试等待上限 60 秒；不切换第三方镜像、不关闭 TLS/校验、不吞掉失败。
 - 同时设置 Resolver 1.x 的 connector.http 与新版 transport.http 参数，避免运行器升级后静默回退默认次数。数据库验收作业依赖 backend 成功并完成缓存保存后才启动，减少多个空缓存同时向 Central 下载。
 - 四个 Maven 作业使用相同的缓存输入：全部 POM、`.mvn/maven.config` 和 CI workflow。构建/缓存策略变化时产生新键，由完整 backend 首先填充，避免一直命中早期局部构建生成且无法覆盖的缺失依赖缓存。
+- 三个集成验收作业另加入 `.mvn/integration-cache-key`，与普通 backend 缓存区分。G4 在 backend 后先执行真实 PostgreSQL 验收、保存包含 Failsafe 及其运行时 provider 的缓存；认证和 G5 随后复用该精确缓存并行执行。没有新增空壳测试或跳过业务验收。
 - `python3 scripts/verify-maven-retry.py` 通过本机 HTTP 服务测试真实 Maven resolver：两次 429 后恢复，持续 429 有界失败。测试单独隔离 global/user settings，不修改用户配置、不访问 Central。
 
 配置依据：[Maven Resolver 1.9.24](https://maven.apache.org/resolver-archives/resolver-1.9.24/configuration.html)。
@@ -42,6 +43,7 @@ reservation 新增必需配置 `G4_IDEMPOTENCY_HMAC_KEY`：独立、稳定、至
 
 首次推送 f04077f 后，两轮 Compose 均验证成功；PR 轮 auth-integration 在业务测试前因 Central 持续 429 失败，push 轮同项成功。日志显示新版 Resolver 使用默认 3 次重试，促成本节版本兼容与缓存顺序修复；模拟测试也收紧为必须恰好 6 次请求后失败，避免默认次数误通过。最终 CI 以追加提交为准。
 追加 ef9c123 的 GitHub Maven 3.10.2 已通过精确 6 请求测试。后续认证作业仍从旧局部缓存缺少 exec-maven-plugin 3.5.0；backend 日志确认命中主键后不再保存已补齐的依赖，因而增加构建配置作为缓存键输入。没有以重跑测试或跳过插件掩盖该问题。
+9614b3e 的通用插件缺失已消除；push 轮在下载 Failsafe 3.5.4 时连续 6 次 429 后失败，PR 轮全部 15 项真实 HTTP 成功，两轮 PostgreSQL/Compose 成功。由于普通 backend 不加载 IT 插件，进一步区分并按真实 G4 验收先填充集成缓存。最终候选仍须等待两轮全部门禁。
 
 ## 验证
 

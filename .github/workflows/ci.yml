@@ -45,7 +45,7 @@ jobs:
           compression-level: 0
   g5-validation:
     runs-on: ubuntu-24.04
-    needs: [backend]
+    needs: [g4-scope-validation]
     timeout-minutes: 25
     services:
       postgres:
@@ -77,6 +77,7 @@ jobs:
             **/pom.xml
             .mvn/maven.config
             .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -99,7 +100,7 @@ jobs:
         run: npm run test:e2e --workspace apps/web
   auth-integration:
     runs-on: ubuntu-24.04
-    needs: [backend]
+    needs: [g4-scope-validation]
     timeout-minutes: 20
     services:
       postgres:
@@ -127,6 +128,7 @@ jobs:
             **/pom.xml
             .mvn/maven.config
             .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - run: python3 scripts/prepare-g6-auth-ci.py
       - name: Verify real G5 to reservation and maintenance authentication
         run: mvn -B -ntp -Pauth-it verify
@@ -163,6 +165,7 @@ jobs:
             **/pom.xml
             .mvn/maven.config
             .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - name: Verify G4 authorization with real PostgreSQL and production JDBC
         run: mvn -B -ntp -pl services/reservation -am -Pg4-scope-it verify
   compose:

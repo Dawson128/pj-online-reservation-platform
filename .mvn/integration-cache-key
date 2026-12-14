@@ -1,0 +1,4 @@
+integration-cache-v1
+G4 PostgreSQL acceptance populates Failsafe 3.5.4 and its runtime provider first.
+Authentication and G5 acceptance reuse that exact cache after G4 completes.
+This marker differentiates the integration cache from the plain backend cache.
