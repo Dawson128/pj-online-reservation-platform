@@ -54,13 +54,15 @@ public final class HttpViews {
      * <p>房间从未配置规则时返回 {@code version=1} 且 weekly 为空——语义是"从不开放"，
      * 与判定层 {@code OpeningCalendar.neverOpen()} 一致，不是"全天开放"。
      */
-    public record OpeningView(long version, List<WeeklyView> weekly, List<ExceptionDayView> exceptions) {
+    public record OpeningView(String version, List<WeeklyView> weekly, List<ExceptionDayView> exceptions) {
     }
 
-    public record WeeklyView(int weekday, int start, int end) {
+    /** {@code start/end} 是契约 {@code Minute}（{@code HH:mm}），不是分钟数。 */
+    public record WeeklyView(int weekday, String start, String end) {
     }
 
-    public record SegmentView(int start, int end) {
+    /** 当日例外的一段区间，同样使用 {@code HH:mm} 文本。 */
+    public record SegmentView(String start, String end) {
     }
 
     public record ExceptionDayView(LocalDate date, List<SegmentView> intervals) {

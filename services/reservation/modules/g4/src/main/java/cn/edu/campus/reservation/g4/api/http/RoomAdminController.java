@@ -133,7 +133,7 @@ public class RoomAdminController {
                 .loadOpening(room.id(), today, today.plusDays(OPENING_HORIZON_DAYS))
                 .map(RoomAdminController::openingView)
                 // 从未配置规则 = 从不开放；不能假装成"全天开放"
-                .orElseGet(() -> new HttpViews.OpeningView(1L, List.of(), List.of()));
+                .orElseGet(() -> new HttpViews.OpeningView("1", List.of(), List.of()));
 
         return new HttpViews.RoomView(
                 room.id(), Long.toString(room.version()), room.createdAt(), room.updatedAt(),
@@ -146,16 +146,18 @@ public class RoomAdminController {
         List<HttpViews.WeeklyView> weekly = data.weekly().stream()
                 .sorted(Comparator.comparingInt(OpeningCalendar.WeeklyRule::weekday)
                         .thenComparingInt(OpeningCalendar.WeeklyRule::startMinute))
-                .map(rule -> new HttpViews.WeeklyView(rule.weekday(), rule.startMinute(), rule.endMinute()))
+                .map(rule -> new HttpViews.WeeklyView(rule.weekday(),
+                        MinuteText.of(rule.startMinute()), MinuteText.of(rule.endMinute())))
                 .toList();
         List<HttpViews.ExceptionDayView> exceptions = data.exceptions().entrySet().stream()
                 .sorted(java.util.Map.Entry.comparingByKey())
                 .map(entry -> new HttpViews.ExceptionDayView(entry.getKey(),
                         entry.getValue().stream()
-                                .map(range -> new HttpViews.SegmentView(range.start(), range.end()))
+                                .map(range -> new HttpViews.SegmentView(
+                                        MinuteText.of(range.start()), MinuteText.of(range.end())))
                                 .toList()))
                 .toList();
-        return new HttpViews.OpeningView(data.version(), weekly, exceptions);
+        return new HttpViews.OpeningView(Long.toString(data.version()), weekly, exceptions);
     }
 
     /** 仅用于界面展示"当前可做什么"；后端每次仍独立校验，不信任前端。 */

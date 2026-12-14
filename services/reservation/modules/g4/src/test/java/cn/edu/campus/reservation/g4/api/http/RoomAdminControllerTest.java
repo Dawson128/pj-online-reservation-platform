@@ -3,7 +3,9 @@ package cn.edu.campus.reservation.g4.api.http;
 import cn.edu.campus.reservation.g4.api.CreateRoomRequest;
 import cn.edu.campus.reservation.g4.application.DuplicateResourceCodeException;
 import cn.edu.campus.reservation.g4.application.ResourceMasterCoordinator;
+import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
 import cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository;
+import cn.edu.campus.reservation.g4.persistence.ResourceRows.OpeningData;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.PageSlice;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
 import cn.edu.campus.security.CampusPrincipal;
@@ -18,6 +20,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -91,8 +94,30 @@ class RoomAdminControllerTest {
                 .andExpect(jsonPath("$.data.code").value("R302"))
                 .andExpect(jsonPath("$.data.version").value("3"))
                 .andExpect(jsonPath("$.data.enabled").value(true))
-                .andExpect(jsonPath("$.data.opening.version").value(1))
+                .andExpect(jsonPath("$.data.opening.version").value("1"))
                 .andExpect(jsonPath("$.traceId").isString());
+    }
+
+    @Test
+    void detailRendersOpeningMinutesAsContractText() throws Exception {
+        LocalDate closedDay = LocalDate.of(2026, 12, 25);
+        when(queries.findRoom(ROOM)).thenReturn(Optional.of(ROOM_ROW));
+        when(queries.loadOpening(any(), any(), any())).thenReturn(Optional.of(new OpeningData(
+                2L,
+                List.of(new OpeningCalendar.WeeklyRule(1, 8 * 60, 22 * 60),
+                        new OpeningCalendar.WeeklyRule(7, 0, 24 * 60)),
+                Map.of(closedDay, List.of()))));
+
+        mvc.perform(get("/api/m1/admin/rooms/{id}", ROOM).with(asManager()))
+                .andExpect(status().isOk())
+                // 契约 Minute 是 HH:mm 文本；补零与 24:00 的写法都必须对得上 pattern
+                .andExpect(jsonPath("$.data.opening.version").value("2"))
+                .andExpect(jsonPath("$.data.opening.weekly[0].weekday").value(1))
+                .andExpect(jsonPath("$.data.opening.weekly[0].start").value("08:00"))
+                .andExpect(jsonPath("$.data.opening.weekly[0].end").value("22:00"))
+                .andExpect(jsonPath("$.data.opening.weekly[1].end").value("24:00"))
+                .andExpect(jsonPath("$.data.opening.exceptions[0].date").value("2026-12-25"))
+                .andExpect(jsonPath("$.data.opening.exceptions[0].intervals.length()").value(0));
     }
 
     @Test
