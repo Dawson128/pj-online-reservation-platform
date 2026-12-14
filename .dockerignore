@@ -5,6 +5,12 @@
 .env*
 !.env.example
 artifacts
+!artifacts/
+artifacts/**
+!artifacts/services/
+!artifacts/services/*/
+!artifacts/services/*/target/
+!artifacts/services/*/target/*-service-*.jar
 github-team-workflow
 
 .local

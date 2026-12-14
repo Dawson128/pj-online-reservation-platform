@@ -39,4 +39,23 @@ PR #6/#8 已合入 main。本批以 `main@e6b75e7` 适配 PR #7：普通搜索�
 
 真实冲突原文已在工作区 `output/PR7-CONFLICT-HANDOFF` 留存。负责人在聊天明确授权 AI 代处理冲突，记录为 AI 经授权执行，不记作负责人本人手工编辑；不代签独立人工评审。
 
-尚未实现的 G1 个人预约协作、部分变更提交入口及严格幂等重放仍保留原缺口，不因编译和权限测试通过而视为完整业务交付。详见 `contracts/local/g4.md`。
+尚未实现的 G1 个人预约协作及部分变更提交入口仍保留原缺口，不因编译和权限测试通过而视为完整业务交付。详见 `contracts/local/g4.md`。
+
+## P02/P13 写接口修复
+
+新建房间按拟建归属校验 `room:manage` 的 SCHOOL/DEPARTMENT 范围，ROOM/SYSTEM 不能用于新建。
+两个已开放写接口均须提供单个 UUID `Idempotency-Key`，CSRF 与真实 G5 当前授权继续由原有门禁校验。
+
+P02 首次返回 201 与 `Idempotency-Replayed: false`；同键同正文在 24 小时内返回原信封、200 与 true。
+过期后使用既有 `g4_creation_intent` 返回原对象的当前可见状态，禁止再次创建。同键异正文返回 409。
+P13 同键重放原响应，不因当前版本已递增而报版本冲突，也不重复追加历史/操作；重放仍须通过当前对象范围校验。
+
+业务变更、历史、幂等响应及创建意图在同一数据库事务提交，复用已有表，无新增迁移。
+`JdbcIdempotentWritesIT` 使用真实 PostgreSQL、控制器、事务代理和 JDBC，纳入 `g4-scope-it`；三服务验收另覆盖真实会话、CSRF、撤权及两个实际写接口。
+
+启动 reservation 前设置独立、稳定、至少 32 字节的随机 `G4_IDEMPOTENCY_HMAC_KEY`。
+Compose 的 `init-env.ps1` 自动生成；已有 `.env` 执行 `-AddServiceTokens` 仅补缺失项。
+该密钥参与长期创建意图摘要，须与数据库一起备份并持续保留；直接更换会使旧键摘要无法匹配，轮换需另行设计迁移。
+P13 原响应保留至业务保留期；未来缓存清理不得直接删除其唯一持久结果。
+
+完整验收和 Maven 限流处理说明见 [本次修复记录](../../../../docs/verification/PR7-WRITE-IDEMPOTENCY.md)。

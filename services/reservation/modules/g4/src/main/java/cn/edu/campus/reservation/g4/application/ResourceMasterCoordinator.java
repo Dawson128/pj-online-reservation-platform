@@ -7,6 +7,7 @@ import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomWriteRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.SeatWriteRecord;
 import cn.edu.campus.reservation.g4.persistence.ResourceWriteRepository;
 import org.springframework.context.annotation.Profile;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -58,9 +59,14 @@ public class ResourceMasterCoordinator {
         }
 
         UUID roomId = UUID.randomUUID();
-        repository.insertRoom(new RoomWriteRecord(
-                roomId, request.code(), request.name(), request.location(), request.area(),
-                request.type(), request.capacity(), request.schoolWide(), request.deptId(), true));
+        try {
+            repository.insertRoom(new RoomWriteRecord(
+                    roomId, request.code(), request.name(), request.location(), request.area(),
+                    request.type(), request.capacity(), request.schoolWide(), request.deptId(), true));
+        } catch (DuplicateKeyException concurrentCreation) {
+            // The preflight lookup cannot serialize different idempotency keys racing on one code.
+            throw new DuplicateResourceCodeException(request.code());
+        }
 
         Map<String, Object> after = new LinkedHashMap<>();
         after.put("code", request.code());

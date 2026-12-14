@@ -3,6 +3,7 @@ package cn.edu.campus.reservation.g4.api.http;
 import cn.edu.campus.reservation.g4.api.CreateRoomRequest;
 import cn.edu.campus.reservation.g4.api.PageRequest;
 import cn.edu.campus.reservation.g4.application.ResourceMasterCoordinator;
+import cn.edu.campus.reservation.g4.application.IdempotentWriteExecutor;
 import cn.edu.campus.reservation.g4.application.RoomNotFoundException;
 import cn.edu.campus.reservation.g4.application.RoomReadScope;
 import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
@@ -14,7 +15,8 @@ import cn.edu.campus.reservation.g4.persistence.ResourceRows.RoomRow;
 import cn.edu.campus.security.CampusPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import tools.jackson.databind.JsonNode;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +25,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
@@ -52,10 +53,13 @@ public class RoomAdminController {
 
     private final ResourceQueryRepository queries;
     private final ResourceMasterCoordinator master;
+    private final IdempotentWriteExecutor idempotency;
 
-    public RoomAdminController(ResourceQueryRepository queries, ResourceMasterCoordinator master) {
+    public RoomAdminController(ResourceQueryRepository queries, ResourceMasterCoordinator master,
+                               IdempotentWriteExecutor idempotency) {
         this.queries = queries;
         this.master = master;
+        this.idempotency = idempotency;
     }
 
     @GetMapping("/rooms")
@@ -96,16 +100,22 @@ public class RoomAdminController {
     }
 
     @PostMapping("/rooms")
-    @ResponseStatus(HttpStatus.CREATED)
-    public HttpViews.OkResponse<HttpViews.RoomView> create(
+    public ResponseEntity<JsonNode> create(
             @AuthenticationPrincipal CampusPrincipal principal,
             @RequestBody CreateRoomRequest body,
             HttpServletRequest request) {
 
-        scopeOf(principal);
-        UUID id = master.createRoom(body, principal.userId(), Instant.now());
-        RoomRow created = queries.findRoom(id).orElseThrow(() -> new RoomNotFoundException(id));
-        return new HttpViews.OkResponse<>(view(created, principal), TraceIds.of(request));
+        UUID key = IdempotentResponses.key(request);
+        var result = idempotency.execute(principal.userId(), "/api/m1/admin/rooms", key, body, true,
+                () -> requireCreateScope(principal, body),
+                id -> visibleRoom(principal, id),
+                () -> {
+                    UUID id = master.createRoom(body, principal.userId(), Instant.now());
+                    return new IdempotentWriteExecutor.Outcome(201, id,
+                            new HttpViews.OkResponse<>(view(visibleRoom(principal, id), principal), TraceIds.of(request)));
+                },
+                id -> new HttpViews.OkResponse<>(view(visibleRoom(principal, id), principal), TraceIds.of(request)));
+        return IdempotentResponses.of(result);
     }
 
     // ------------------------------------------------------------------
@@ -115,6 +125,20 @@ public class RoomAdminController {
             throw new AccessDeniedException("缺少主体");
         }
         return RoomReadScope.resolve(principal, MANAGE);
+    }
+
+    private void requireCreateScope(CampusPrincipal principal, CreateRoomRequest body) {
+        ResourceScope scope = scopeOf(principal);
+        // A ROOM grant cannot authorize an object that does not exist yet.
+        if (!scope.allRooms() && (body.schoolWide() || !scope.departmentIds().contains(body.deptId()))) {
+            throw new AccessDeniedException("拟建房间不在可管理院系范围");
+        }
+    }
+
+    private RoomRow visibleRoom(CampusPrincipal principal, UUID id) {
+        ResourceScope scope = scopeOf(principal);
+        return queries.findRoom(id).filter(row -> inScope(scope, row))
+                .orElseThrow(() -> new RoomNotFoundException(id));
     }
 
     private boolean inScope(ResourceScope scope, RoomRow room) {

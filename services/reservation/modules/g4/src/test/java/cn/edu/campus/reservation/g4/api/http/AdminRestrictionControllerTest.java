@@ -50,7 +50,7 @@ class AdminRestrictionControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(AdminRestrictionService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new AdminRestrictionController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new AdminRestrictionController(service, IdempotencyHttpFixture.newWrite()))
                 .setControllerAdvice(new G4ExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
@@ -69,6 +69,7 @@ class AdminRestrictionControllerTest {
         when(service.release(any(), eq(CLAIM), anyLong(), any())).thenReturn(traced());
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"1","reason":"检修完成"}
@@ -89,6 +90,7 @@ class AdminRestrictionControllerTest {
                 .thenThrow(new RestrictionNotReleasableException(CLAIM, SourceType.REPAIR));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"1","reason":"想直接解除"}
@@ -104,6 +106,7 @@ class AdminRestrictionControllerTest {
                 .thenThrow(new StaleResourceVersionException(ROOM, 9L));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"9","reason":"x"}
@@ -119,6 +122,7 @@ class AdminRestrictionControllerTest {
                 .thenThrow(new ClaimNotFoundException(CLAIM));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"1","reason":"x"}
@@ -131,6 +135,7 @@ class AdminRestrictionControllerTest {
     @DisplayName("理由为空白映射 400")
     void blankReasonMapsTo400() throws Exception {
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"1","reason":"   "}
@@ -142,6 +147,7 @@ class AdminRestrictionControllerTest {
     @DisplayName("版本号不是十进制数字映射 400")
     void nonNumericVersionMapsTo400() throws Exception {
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"expectedVersion":"1.0","reason":"x"}

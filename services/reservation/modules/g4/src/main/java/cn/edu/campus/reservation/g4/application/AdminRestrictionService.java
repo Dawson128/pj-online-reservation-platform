@@ -38,9 +38,7 @@ import java.util.UUID;
  * </ul>
  *
  * <h2>关于幂等</h2>
- * 这里实现的是<b>天然幂等</b>：重复调用返回同一终态。契约要求的"重复原键返回原结果"
- * （连响应体里的 version 都一致）需要统一的幂等中间件，P02/P09/P12 同样需要，
- * 单给 P13 做会让"有的接口有、有的没有"更难排查。已在契约 §3.0.1 标注为未完成。
+ * 终态保留天然幂等；公网入口另由 {@link IdempotentWriteExecutor} 原子保存并重放原键响应。
  */
 @Service
 @Profile("!shell")
@@ -118,6 +116,19 @@ public class AdminRestrictionService {
                 "SUCCEEDED", "APPLIED", claim.version() + 1, ClaimState.RELEASED, null, claimId));
 
         return reload(claimId);
+    }
+
+    /** Replays must still pass current object and source authorization, without checking a stale expectedVersion. */
+    public void authorizeRelease(CampusPrincipal principal, UUID claimId) {
+        ResourceScope scope = RoomReadScope.resolve(principal, ROOM_MANAGE);
+        ClaimRecord claim = writes.findClaimById(claimId)
+                .orElseThrow(() -> new ClaimNotFoundException(claimId));
+        queries.findRoom(claim.roomId())
+                .filter(row -> RoomReadScope.covers(scope, row.id(), row.schoolWide(), row.departmentId()))
+                .orElseThrow(() -> new ClaimNotFoundException(claimId));
+        if (claim.sourceType() != SourceType.ADMIN) {
+            throw new RestrictionNotReleasableException(claimId, claim.sourceType());
+        }
     }
 
     private TracedClaim reload(UUID claimId) {

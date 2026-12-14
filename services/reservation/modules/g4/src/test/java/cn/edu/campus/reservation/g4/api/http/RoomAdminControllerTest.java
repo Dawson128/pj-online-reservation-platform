@@ -56,7 +56,7 @@ class RoomAdminControllerTest {
     void setUp() {
         queries = mock(ResourceQueryRepository.class);
         master = mock(ResourceMasterCoordinator.class);
-        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master))
+        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master, IdempotencyHttpFixture.newWrite()))
                 .setControllerAdvice(new G4ExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
@@ -129,6 +129,7 @@ class RoomAdminControllerTest {
                 """;
 
         mvc.perform(post("/api/m1/admin/rooms").with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").value(ROOM.toString()));
@@ -145,6 +146,7 @@ class RoomAdminControllerTest {
                 """;
 
         mvc.perform(post("/api/m1/admin/rooms").with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("DUPLICATE_CODE"));
@@ -160,6 +162,7 @@ class RoomAdminControllerTest {
                 """;
 
         mvc.perform(post("/api/m1/admin/rooms").with(asManager())
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest());
     }

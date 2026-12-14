@@ -2,6 +2,7 @@ package cn.edu.campus.reservation.g4.api.http;
 
 import cn.edu.campus.reservation.g4.application.ClaimNotFoundException;
 import cn.edu.campus.reservation.g4.application.DuplicateResourceCodeException;
+import cn.edu.campus.reservation.g4.application.IdempotencyConflictException;
 import cn.edu.campus.reservation.g4.application.PreviewNotFoundException;
 import cn.edu.campus.reservation.g4.application.RestrictionNotReleasableException;
 import cn.edu.campus.reservation.g4.application.RoomNotFoundException;
@@ -91,6 +92,12 @@ public class G4ExceptionHandler {
     public ResponseEntity<HttpViews.ApiError> stale(StaleResourceVersionException failure,
                                                     HttpServletRequest request) {
         return error(HttpStatus.CONFLICT, "CONFLICT_WITH_VERSION", "数据已被其他请求修改，请刷新后重试", request);
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<HttpViews.ApiError> idempotencyConflict(IdempotencyConflictException failure,
+                                                                  HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", failure.getMessage(), request);
     }
 
     /**

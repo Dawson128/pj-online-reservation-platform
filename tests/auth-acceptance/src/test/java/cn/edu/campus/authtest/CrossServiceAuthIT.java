@@ -75,6 +75,10 @@ class CrossServiceAuthIT {
                 "DATABASE_USERNAME",app,"DATABASE_PASSWORD",rolePasswords.get(app),"MIGRATION_USERNAME",migrate,"MIGRATION_PASSWORD",rolePasswords.get(migrate),
                 "SERVER_ADDRESS","127.0.0.1","G5_AUTH_BASE_URL","http://127.0.0.1:"+approvalPort));
         for(var credential:credentials.entrySet())env.put("G5_SERVICE_"+credential.getKey()+"_TOKEN",credential.getValue());
+        if (schema.equals("m1")) {
+            String secret=UUID.randomUUID().toString()+UUID.randomUUID();
+            secrets.add(secret);env.put("G4_IDEMPOTENCY_HMAC_KEY",secret);
+        }
         return env;
     }
     private int launchConsumer(String service,String schema,String group,int port) throws Exception {
@@ -106,9 +110,13 @@ class CrossServiceAuthIT {
     private Connection connection() throws SQLException {return DriverManager.getConnection(dbUrl,dbUser,dbPassword);}
     private static int freePort() throws IOException {try(ServerSocket socket=new ServerSocket(0,0,InetAddress.getLoopbackAddress())){return socket.getLocalPort();}}
     private HttpResponse<String> send(int port,String method,String path,Object body,Session session,String csrf) throws Exception {
+        return send(port,method,path,body,session,csrf,null);
+    }
+    private HttpResponse<String> send(int port,String method,String path,Object body,Session session,String csrf,UUID key) throws Exception {
         var request=HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+path)).timeout(Duration.ofSeconds(8));
         if(session!=null)request.header("Cookie","PJ_SESSION="+session.token());
         if(csrf!=null)request.header("X-CSRF-Token",csrf);
+        if(key!=null)request.header("Idempotency-Key",key.toString());
         if(body!=null)request.header("Content-Type","application/json");
         request.method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
         return http.send(request.build(),HttpResponse.BodyHandlers.ofString());
@@ -309,6 +317,49 @@ class CrossServiceAuthIT {
         assertEquals(200,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomB+window,null,auditOnly,null).statusCode());
         assertEquals(404,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomA+window,null,auditOnly,null).statusCode());
         assertEquals(403,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomA+window,null,login(),null).statusCode());
+    }
+    @Test @Order(14) void realG4WritesReplayOnlyForCurrentlyAuthorizedActorsWithCsrf() throws Exception {
+        ScopedSession fixture=scopedSession("room:manage");Session roomOnly=fixture.session();
+        String rooms="/api/m1/admin/rooms";UUID key=UUID.randomUUID();
+        Map<String,Object> body=Map.of("code","write-"+UUID.randomUUID().toString().replace("-",""),
+                "name","synthetic-write","location","test","area","test","type","CLASSROOM","capacity",10,"schoolWide",true);
+        assertEquals(403,send(reservationPort,"POST",rooms,body,roomOnly,roomOnly.csrf(),key).statusCode());
+        try(Connection conn=connection();PreparedStatement sql=conn.prepareStatement("UPDATE m2.role_grant SET scope_kind='SCHOOL',room_id=NULL WHERE role_id=?")) {
+            sql.setObject(1,fixture.roleId());assertEquals(1,sql.executeUpdate());
+        }
+        Session manager=login(fixture.account());
+        assertEquals(401,send(reservationPort,"POST",rooms,body,null,null,key).statusCode());
+        assertEquals(403,send(reservationPort,"POST",rooms,body,manager,null,key).statusCode());
+        assertEquals(400,send(reservationPort,"POST",rooms,body,manager,manager.csrf()).statusCode());
+        var first=send(reservationPort,"POST",rooms,body,manager,manager.csrf(),key);
+        assertEquals(201,first.statusCode(),first.body());assertEquals("false",first.headers().firstValue("Idempotency-Replayed").orElseThrow());
+        UUID room=UUID.fromString(json.readTree(first.body()).path("data").path("id").asText());
+        var replay=send(reservationPort,"POST",rooms,body,manager,manager.csrf(),key);
+        assertEquals(200,replay.statusCode());assertEquals("true",replay.headers().firstValue("Idempotency-Replayed").orElseThrow());
+        assertEquals(json.readTree(first.body()),json.readTree(replay.body()));
+        var changed=new HashMap<>(body);changed.put("capacity",20);
+        code(send(reservationPort,"POST",rooms,changed,manager,manager.csrf(),key),409,"IDEMPOTENCY_CONFLICT");
+        UUID claim=UUID.randomUUID();
+        try(Connection conn=connection();PreparedStatement sql=conn.prepareStatement("INSERT INTO m1.resource_claim(id,version,room_id,source_type,source_id,start_at,state,effective_at,reason,source_version,operation_id) VALUES (?,1,?,'ADMIN',?,'2026-12-14T00:00:00Z','ACTIVE','2026-12-14T00:00:00Z','synthetic fixture',1,?)")) {
+            sql.setObject(1,claim);sql.setObject(2,room);sql.setObject(3,UUID.randomUUID());sql.setObject(4,UUID.randomUUID());sql.executeUpdate();
+        }
+        String release="/api/m1/admin/restrictions/"+claim+"/release";
+        var reason=Map.of("expectedVersion","1","reason","synthetic completed");
+        var released=send(reservationPort,"POST",release,reason,manager,manager.csrf(),key);
+        assertEquals(200,released.statusCode(),released.body());
+        var repeated=send(reservationPort,"POST",release,reason,manager,manager.csrf(),key);
+        assertEquals(200,repeated.statusCode());assertEquals(json.readTree(released.body()),json.readTree(repeated.body()));
+        assertEquals("true",repeated.headers().firstValue("Idempotency-Replayed").orElseThrow());
+        try(Connection conn=connection()) {
+            conn.setAutoCommit(false);
+            try(PreparedStatement sql=conn.prepareStatement("DELETE FROM m2.role_grant WHERE role_id=?")){sql.setObject(1,fixture.roleId());sql.executeUpdate();}
+            try(PreparedStatement sql=conn.prepareStatement("UPDATE m2.account SET permission_version=permission_version+1 WHERE id=?")){sql.setObject(1,fixture.accountId());sql.executeUpdate();}
+            conn.commit();
+        }
+        assertEquals(401,send(reservationPort,"POST",rooms,body,manager,manager.csrf(),key).statusCode());
+        Session revoked=login(fixture.account());
+        assertEquals(403,send(reservationPort,"POST",rooms,body,revoked,revoked.csrf(),key).statusCode());
+        assertEquals(403,send(reservationPort,"POST",release,reason,revoked,revoked.csrf(),key).statusCode());
     }
     private void stop(Process process) throws Exception {if(process!=null&&process.isAlive()){process.destroy();if(!process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();}}}
     @AfterAll void cleanup() throws Exception {
