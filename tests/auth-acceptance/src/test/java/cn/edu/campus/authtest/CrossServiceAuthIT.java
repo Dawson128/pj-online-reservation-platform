@@ -69,7 +69,9 @@ class CrossServiceAuthIT {
     }
     private Map<String,String> environment(String schema) {
         String app=prefix+"app_"+schema,migrate=prefix+"migrate_"+schema;
-        Map<String,String> env=new HashMap<>(Map.of("DATABASE_URL",dbUrl,"MIGRATION_DATABASE_URL",dbUrl,
+        // Match Compose's per-service schema; G4 repositories intentionally use unqualified own tables.
+        String schemaUrl=dbUrl+(dbUrl.contains("?")?"&":"?")+"currentSchema="+schema;
+        Map<String,String> env=new HashMap<>(Map.of("DATABASE_URL",schemaUrl,"MIGRATION_DATABASE_URL",schemaUrl,
                 "DATABASE_USERNAME",app,"DATABASE_PASSWORD",rolePasswords.get(app),"MIGRATION_USERNAME",migrate,"MIGRATION_PASSWORD",rolePasswords.get(migrate),
                 "SERVER_ADDRESS","127.0.0.1","G5_AUTH_BASE_URL","http://127.0.0.1:"+approvalPort));
         for(var credential:credentials.entrySet())env.put("G5_SERVICE_"+credential.getKey()+"_TOKEN",credential.getValue());
@@ -112,7 +114,10 @@ class CrossServiceAuthIT {
         return http.send(request.build(),HttpResponse.BodyHandlers.ofString());
     }
     private Session login() throws Exception {
-        var response=send(approvalPort,"POST","/api/m2/auth/login",Map.of("account","g6-auth-admin","password",password),null,null);
+        return login("g6-auth-admin");
+    }
+    private Session login(String account) throws Exception {
+        var response=send(approvalPort,"POST","/api/m2/auth/login",Map.of("account",account,"password",password),null,null);
         assertEquals(200,response.statusCode(),"Real G5 login must succeed");JsonNode data=json.readTree(response.body()).path("data");
         String cookie=response.headers().firstValue("Set-Cookie").orElseThrow().split(";",2)[0].substring("PJ_SESSION=".length());
         Session session=new Session(cookie,data.path("csrfToken").asText(),data.path("principal").path("userId").asText());
@@ -197,6 +202,113 @@ class CrossServiceAuthIT {
             code(send(port,"GET",path(port,"read"),null,session,null),503,"AUTH_UNAVAILABLE");
             code(send(port,"POST",path(port,"write"),Map.of(),session,session.csrf()),503,"AUTH_UNAVAILABLE");
         }
+    }
+    private record ScopedSession(Session session,UUID accountId,UUID roleId,String account) { }
+
+    /** Synthetic fixture only. G5 login, session, introspection and CSRF all execute real production code. */
+    private ScopedSession scopedSession(String... actions) throws Exception {
+        Map<String,UUID> scopes=new LinkedHashMap<>();
+        for(String action:actions)scopes.put(action,UUID.fromString("00000000-0000-4000-8000-000000000011"));
+        return scopedSession(scopes);
+    }
+
+    private ScopedSession scopedSession(Map<String,UUID> scopes) throws Exception {
+        Session administrator=login();
+        UUID role=UUID.randomUUID(),user=UUID.randomUUID();
+        String account="or-"+UUID.randomUUID().toString().replace("-","");
+        try(Connection conn=connection()) {
+            conn.setAutoCommit(false);
+            try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m2.role(id,key,name,built_in) VALUES (?,?,?,false)")) {
+                sql.setObject(1,role);sql.setString(2,account);sql.setString(3,account);sql.executeUpdate();
+            }
+            try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m2.account(id,user_code,display_name,department_id,email,password_hash,must_change_password) SELECT ?,?,'synthetic OR fixture',department_id,'scope@example.invalid',password_hash,false FROM m2.account WHERE id=?")) {
+                sql.setObject(1,user);sql.setString(2,account);sql.setObject(3,UUID.fromString(administrator.userId()));assertEquals(1,sql.executeUpdate());
+            }
+            try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m2.role_binding(id,account_id,role_id) VALUES (?,?,?)")) {
+                sql.setObject(1,UUID.randomUUID());sql.setObject(2,user);sql.setObject(3,role);sql.executeUpdate();
+            }
+            for(var grant:scopes.entrySet())try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m2.role_grant(id,role_id,action,scope_kind,room_id) VALUES (?,?,?,'ROOM',?)")) {
+                sql.setObject(1,UUID.randomUUID());sql.setObject(2,role);sql.setString(3,grant.getKey());sql.setObject(4,grant.getValue());sql.executeUpdate();
+            }
+            conn.commit();
+        }
+        return new ScopedSession(login(account),user,role,account);
+    }
+
+    @Test @Order(10) void realAccountsCanUseEitherActionAndUnrelatedPermissionCannotEnter() throws Exception {
+        for(String[] actions:List.of(new String[]{"resource:trace"},new String[]{"audit:read"},
+                new String[]{"resource:trace","audit:read"},new String[]{"runtime:read"})) {
+            ScopedSession fixture=scopedSession(actions);
+            int expected=actions[0].equals("runtime:read")?403:200;
+            for(int port:List.of(reservationPort,maintenancePort)) {
+                assertEquals(expected,send(port,"GET",path(port,"any"),null,fixture.session(),null).statusCode());
+            }
+        }
+    }
+
+    @Test @Order(11) void anyActionWriteStillNeedsTheSameRealSessionCsrfAndMethod() throws Exception {
+        Session session=scopedSession("audit:read").session(),other=scopedSession("audit:read").session();
+        for(int port:List.of(reservationPort,maintenancePort)) {
+            code(send(port,"GET",path(port,"any"),null,null,null),401,"UNAUTHENTICATED");
+            code(send(port,"POST",path(port,"any"),Map.of(),session,null),403,"FORBIDDEN");
+            code(send(port,"POST",path(port,"any"),Map.of(),session,other.csrf()),403,"FORBIDDEN");
+            assertEquals(200,send(port,"POST",path(port,"any"),Map.of(),session,session.csrf()).statusCode());
+            code(send(port,"PUT",path(port,"any"),Map.of(),session,session.csrf()),401,"UNAUTHENTICATED");
+        }
+    }
+
+    @Test @Order(12) void permissionRevocationClosesAnyActionGateWithoutCachedAuthority() throws Exception {
+        ScopedSession fixture=scopedSession("audit:read");
+        for(int port:List.of(reservationPort,maintenancePort))assertEquals(200,send(port,"GET",path(port,"any"),null,fixture.session(),null).statusCode());
+        try(Connection conn=connection()) {
+            conn.setAutoCommit(false);
+            try(PreparedStatement sql=conn.prepareStatement("DELETE FROM m2.role_grant WHERE role_id=?")){sql.setObject(1,fixture.roleId());sql.executeUpdate();}
+            try(PreparedStatement sql=conn.prepareStatement("UPDATE m2.account SET permission_version=permission_version+1 WHERE id=?")){sql.setObject(1,fixture.accountId());sql.executeUpdate();}
+            conn.commit();
+        }
+        for(int port:List.of(reservationPort,maintenancePort))code(send(port,"GET",path(port,"any"),null,fixture.session(),null),401,"UNAUTHENTICATED");
+        Session fresh=login(fixture.account());
+        for(int port:List.of(reservationPort,maintenancePort))code(send(port,"GET",path(port,"any"),null,fresh,null),403,"FORBIDDEN");
+    }
+
+    @Test @Order(13) void realG4TraceEndpointsEnforceEachAlternativeActionsRoomScope() throws Exception {
+        UUID roomA=UUID.fromString("00000000-0000-4000-8000-000000000011");
+        UUID roomB=UUID.fromString("00000000-0000-4000-8000-000000000012");
+        UUID roomC=UUID.fromString("00000000-0000-4000-8000-000000000013");
+        Map<UUID,UUID> claims=new HashMap<>();
+        try(Connection conn=connection()) {
+            conn.setAutoCommit(false);
+            for(UUID room:List.of(roomA,roomB,roomC)) {
+                try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m1.room(id,version,code,name,location,area,room_type,capacity,school_wide,dept_id,enabled) VALUES (?,1,?,'synthetic room','test','test','CLASSROOM',10,false,?,true)")) {
+                    sql.setObject(1,room);sql.setString(2,"s-"+room.toString().replace("-",""));sql.setObject(3,UUID.randomUUID());sql.executeUpdate();
+                }
+                UUID claim=UUID.randomUUID();claims.put(room,claim);
+                try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m1.resource_claim(id,version,room_id,source_type,source_id,start_at,end_at,state,effective_at,reason,source_version,operation_id) VALUES (?,1,?,'ADMIN',?,'2026-12-20T00:00:00Z','2026-12-20T01:00:00Z','ACTIVE','2026-12-20T00:00:00Z','synthetic scope fixture',1,?)")) {
+                    sql.setObject(1,claim);sql.setObject(2,room);sql.setObject(3,UUID.randomUUID());sql.setObject(4,UUID.randomUUID());sql.executeUpdate();
+                }
+                try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m1.claim_history(id,claim_id,event_id,state,effective_at,processed_at,reason,operation_id,source_version) SELECT ?,?,?,'ACTIVE',effective_at,effective_at,'synthetic history',operation_id,source_version FROM m1.resource_claim WHERE id=?")) {
+                    sql.setObject(1,UUID.randomUUID());sql.setObject(2,claim);sql.setObject(3,UUID.randomUUID());sql.setObject(4,claim);assertEquals(1,sql.executeUpdate());
+                }
+            }
+            conn.commit();
+        }
+        Session both=scopedSession(Map.of("resource:trace",roomA,"audit:read",roomB)).session();
+        String window="/claims?start=2026-12-20T00:00:00Z&end=2026-12-21T00:00:00Z";
+        for(UUID room:List.of(roomA,roomB)) {
+            var response=send(reservationPort,"GET","/api/m1/admin/rooms/"+room+window,null,both,null);
+            assertEquals(200,response.statusCode());
+            assertEquals(1,json.readTree(response.body()).path("data").path("total").asInt());
+            assertEquals(1,json.readTree(response.body()).path("data").path("items").get(0).path("history").size());
+            var history=send(reservationPort,"GET","/api/m1/admin/claims/"+claims.get(room)+"/history",null,both,null);
+            assertEquals(200,history.statusCode());
+            assertEquals(1,json.readTree(history.body()).path("data").path("total").asInt());
+        }
+        assertEquals(404,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomC+window,null,both,null).statusCode());
+        assertEquals(404,send(reservationPort,"GET","/api/m1/admin/claims/"+claims.get(roomC)+"/history",null,both,null).statusCode());
+        Session auditOnly=scopedSession(Map.of("audit:read",roomB)).session();
+        assertEquals(200,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomB+window,null,auditOnly,null).statusCode());
+        assertEquals(404,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomA+window,null,auditOnly,null).statusCode());
+        assertEquals(403,send(reservationPort,"GET","/api/m1/admin/rooms/"+roomA+window,null,login(),null).statusCode());
     }
     private void stop(Process process) throws Exception {if(process!=null&&process.isAlive()){process.destroy();if(!process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();}}}
     @AfterAll void cleanup() throws Exception {

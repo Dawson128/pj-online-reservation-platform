@@ -12,7 +12,7 @@
  *   - 列名不存在 / 表名写错
  *   - JOIN 条件缺失导致的歧义列
  *   - 参数类型无法推断
- * 但 PREPARE **不执行**，所以不验证业务语义；语义由 Java 单测覆盖。
+ * 但 PREPARE **不执行**；完整授权并集、普通访问、分页语义由真实 JDBC 的 JdbcResourceScopeIT 覆盖。
  *
  * 额外作用：SQL 常量数量与名称会与脚本预期比对，新增查询却不更新脚本会直接失败，
  * 防止"新写的 SQL 没被验证过"悄悄合入。
@@ -207,7 +207,7 @@ console.log(`\n=== 4. 真实数据语义冒烟 ===`);
 
 // 4.1 D1 用户看到的房间：全校 + 本院系，不含 D2
 const roomRows = (await client.query(bind(resolve("SQL_SEARCH_ROOMS"), {
-  allRooms: "false", deptId: `'${D1}'`, scopeRoomId: "NULL", roomId: "NULL",
+  allRooms: "true", accessDepartmentId: `'${D1}'`, departmentCsv: "''", roomCsv: "''", roomId: "NULL",
   area: "NULL", limit: "50", offset: "0",
 }))).rows.map((r) => r.code).sort();
 check("范围过滤：D1 只见全校 + 本院系", JSON.stringify(roomRows) === JSON.stringify(["R-A", "R-B"]),
@@ -215,26 +215,26 @@ check("范围过滤：D1 只见全校 + 本院系", JSON.stringify(roomRows) ===
 
 // 4.2 计数与列表同集合
 const roomCount = (await client.query(bind(resolve("SQL_COUNT_ROOMS"), {
-  allRooms: "false", deptId: `'${D1}'`, scopeRoomId: "NULL", roomId: "NULL", area: "NULL",
+  allRooms: "true", accessDepartmentId: `'${D1}'`, departmentCsv: "''", roomCsv: "''", roomId: "NULL", area: "NULL",
 }))).rows[0].count;
 check("计数与列表同集合", Number(roomCount) === 2, `count=${roomCount}`);
 
 // 4.3 面积筛选生效
 const westRows = (await client.query(bind(resolve("SQL_SEARCH_ROOMS"), {
-  allRooms: "true", deptId: "NULL", scopeRoomId: "NULL", roomId: "NULL",
+  allRooms: "true", accessDepartmentId: `'${D2}'`, departmentCsv: "''", roomCsv: "''", roomId: "NULL",
   area: "'西区'", limit: "50", offset: "0",
 }))).rows.map((r) => r.code);
 check("面积筛选只返回西区", JSON.stringify(westRows) === JSON.stringify(["R-C"]), `实际 ${westRows.join(",")}`);
 
 // 4.4 座位按插座筛选
 const railSeats = (await client.query(bind(resolve("SQL_SEARCH_SEATS"), {
-  allRooms: "true", deptId: "NULL", scopeRoomId: "NULL", roomId: "NULL", seatCode: "NULL",
+  allRooms: "true", accessDepartmentId: `'${D2}'`, departmentCsv: "''", roomCsv: "''", roomId: "NULL", seatCode: "NULL",
   area: "NULL", socketCsv: "'FIXED'", limit: "50", offset: "0",
 }))).rows;
 check("插座筛选：FIXED 不应命中 RAIL 座位", railSeats.length === 0, `命中 ${railSeats.length} 条`);
 
 const railSeats2 = (await client.query(bind(resolve("SQL_SEARCH_SEATS"), {
-  allRooms: "true", deptId: "NULL", scopeRoomId: "NULL", roomId: "NULL", seatCode: "NULL",
+  allRooms: "true", accessDepartmentId: `'${D2}'`, departmentCsv: "''", roomCsv: "''", roomId: "NULL", seatCode: "NULL",
   area: "NULL", socketCsv: "'RAIL'", limit: "50", offset: "0",
 }))).rows;
 check("插座筛选：RAIL 命中 1 条", railSeats2.length === 1, `命中 ${railSeats2.length} 条`);

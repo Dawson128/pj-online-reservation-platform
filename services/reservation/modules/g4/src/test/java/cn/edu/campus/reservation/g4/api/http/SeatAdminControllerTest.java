@@ -122,7 +122,7 @@ class SeatAdminControllerTest {
 
     private static CampusPrincipal manager() {
         return new CampusPrincipal(ACTOR, "管理员", null, "1", "1",
-                List.of(new CampusPrincipal.Grant("room:manage", Map.of("kind", "SYSTEM"))),
+                List.of(new CampusPrincipal.Grant("room:manage", Map.of("kind", "SCHOOL"))),
                 false, "2030-01-01T00:00:00Z");
     }
 

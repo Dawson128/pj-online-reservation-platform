@@ -32,33 +32,29 @@ import java.util.UUID;
 public interface ResourceQueryRepository {
 
     /**
-     * 房间范围：由调用方按主体授权算出，仓储只负责套用，不解释权限。
-     *
-     * @param allRooms     是否不限范围（系统级授权）
-     * @param departmentId 限定院系；{@code allRooms=false} 时仍会包含全校开放房间
-     * @param roomId       限定单个房间（房间级授权）
+     * room:read 授权并集及独立的普通访问条件（技术 §4.2）。
+     * allRooms 只表示 SCHOOL grant；普通搜索另检查本人院系/全校开放。
+     * 空集合是空授权，不是全校；SYSTEM 不进入房间授权集合。
      */
-    record ResourceScope(boolean allRooms, UUID departmentId, UUID roomId) {
-
+    record ResourceScope(boolean allRooms, java.util.Set<UUID> departmentIds,
+                         java.util.Set<UUID> roomIds, UUID accessDepartmentId, boolean ordinaryAccess) {
+        /** Keep main's ordinary-search constructor compatible. Management explicitly passes false. */
+        public ResourceScope(boolean allRooms, java.util.Set<UUID> departmentIds,
+                             java.util.Set<UUID> roomIds, UUID accessDepartmentId) {
+            this(allRooms, departmentIds, roomIds, accessDepartmentId, true);
+        }
         public ResourceScope {
-            if (allRooms && (departmentId != null || roomId != null)) {
-                throw new IllegalArgumentException("allRooms=true 时不应再指定院系或房间");
-            }
-            if (departmentId != null && roomId != null) {
-                throw new IllegalArgumentException("院系范围与房间范围不能同时指定");
-            }
+            departmentIds = java.util.Set.copyOf(departmentIds);
+            roomIds = java.util.Set.copyOf(roomIds);
         }
 
-        public static ResourceScope all() {
-            return new ResourceScope(true, null, null);
-        }
-
-        public static ResourceScope department(UUID departmentId) {
-            return new ResourceScope(false, departmentId, null);
-        }
-
-        public static ResourceScope room(UUID roomId) {
-            return new ResourceScope(false, null, roomId);
+        /** Same object predicate as the JDBC list/count filters; SYSTEM is never a room grant. */
+        public boolean covers(UUID roomId, boolean schoolWide, UUID roomDepartmentId) {
+            boolean granted = allRooms || roomIds.contains(roomId)
+                    || (!schoolWide && roomDepartmentId != null && departmentIds.contains(roomDepartmentId));
+            boolean accessible = !ordinaryAccess || schoolWide
+                    || (accessDepartmentId != null && accessDepartmentId.equals(roomDepartmentId));
+            return granted && accessible;
         }
     }
 

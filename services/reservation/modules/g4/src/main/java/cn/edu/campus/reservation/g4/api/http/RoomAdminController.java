@@ -118,13 +118,7 @@ public class RoomAdminController {
     }
 
     private boolean inScope(ResourceScope scope, RoomRow room) {
-        if (scope.roomId() != null) {
-            return scope.roomId().equals(room.id());
-        }
-        if (scope.allRooms() || room.schoolWide()) {
-            return true;
-        }
-        return scope.departmentId() != null && scope.departmentId().equals(room.departmentId());
+        return scope.covers(room.id(), room.schoolWide(), room.departmentId());
     }
 
     private HttpViews.RoomView view(RoomRow room, CampusPrincipal principal) {

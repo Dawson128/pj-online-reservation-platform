@@ -142,7 +142,7 @@ class ClaimTraceControllerTest {
 
     private static CampusPrincipal tracer() {
         return new CampusPrincipal(ACTOR, "追溯员", null, "1", "1",
-                List.of(new CampusPrincipal.Grant("resource:trace", Map.of("kind", "SYSTEM"))),
+                List.of(new CampusPrincipal.Grant("resource:trace", Map.of("kind", "SCHOOL"))),
                 false, "2030-01-01T00:00:00Z");
     }
 

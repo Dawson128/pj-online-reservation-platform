@@ -66,23 +66,16 @@ public class G4ApiAccessRules {
     /**
      * 追溯读：契约允许 {@code resource:trace} <b>或</b> {@code audit:read}。
      *
-     * <p><b>已知偏差（如实记录）</b>：门禁只能声明一个动作——{@code ApiAccessRule} 的
-     * {@code action} 是单个字符串，且同一 {@code method + path} 注册两条会被
-     * {@code CampusHttpSecurity} 判定为重复并直接抛错。因此本接口当前只放行
-     * {@code resource:trace}；只持 {@code audit:read} 的主体进不来。
-     *
-     * <p>这需要 G6 扩展门禁（支持多动作，或让 {@code audit:read} 在 G5 侧蕴含
-     * {@code resource:trace}）。已在契约 §3.0.1 与 PR 中登记，不当作已完成。
-     * 应用层仍按"任一动作"解析范围（{@code RoomReadScope.resolveAny}），
-     * 门禁放开后无需再改业务代码。
+     * <p>只登记一个 OR 门禁；应用层仍须逐对象检查相应动作的真实范围。
+     * 不把 audit:read 推导成 resource:trace，也不重复登记同一方法和路径。
      */
     @Bean
     public ApiAccessRule g4RoomClaims() {
-        return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/rooms/{id}/claims", TRACE);
+        return ApiAccessRule.anyOf(MODULE, "GET", "/api/m1/admin/rooms/{id}/claims", TRACE, "audit:read");
     }
 
     @Bean
     public ApiAccessRule g4ClaimHistory() {
-        return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/claims/{id}/history", TRACE);
+        return ApiAccessRule.anyOf(MODULE, "GET", "/api/m1/admin/claims/{id}/history", TRACE, "audit:read");
     }
 }

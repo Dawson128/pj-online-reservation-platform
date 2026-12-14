@@ -29,6 +29,9 @@ class RemoteAuthenticationTest {
     static final String TOKEN="s".repeat(43);
     static final AtomicInteger calls=new AtomicInteger();
     static final AtomicReference<String> requestBody=new AtomicReference<>();
+    static final String DEFAULT_GRANTS="[{\"action\":\"system:manage\",\"scope\":{\"kind\":\"SYSTEM\"}}]";
+    static final AtomicReference<String> responseGrants=new AtomicReference<>(DEFAULT_GRANTS);
+    @BeforeEach void resetIdentity(){responseGrants.set(DEFAULT_GRANTS);}
     static HttpServer server;
     static {
         try {
@@ -36,8 +39,8 @@ class RemoteAuthenticationTest {
             server.createContext("/internal/auth/introspect",exchange->{
                 calls.incrementAndGet();requestBody.set(new String(exchange.getRequestBody().readAllBytes(),StandardCharsets.UTF_8));
                 byte[] body="""
-                    {"data":{"userId":"00000000-0000-4000-8000-000000000001","displayName":"测试用户","deptId":"00000000-0000-4000-8000-000000000002","accountVersion":"1","permissionVersion":"1","grants":[{"action":"system:manage","scope":{"kind":"SYSTEM"}}],"mustChangePassword":false,"expiresAt":"2030-01-01T08:00:00+08:00"},"traceId":"00000000-0000-4000-8000-000000000004"}
-                    """.getBytes(StandardCharsets.UTF_8);
+                    {"data":{"userId":"00000000-0000-4000-8000-000000000001","displayName":"测试用户","deptId":"00000000-0000-4000-8000-000000000002","accountVersion":"1","permissionVersion":"1","grants":%s,"mustChangePassword":false,"expiresAt":"2030-01-01T08:00:00+08:00"},"traceId":"00000000-0000-4000-8000-000000000004"}
+                    """.formatted(responseGrants.get()).getBytes(StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(200,body.length);exchange.getResponseBody().write(body);exchange.close();
             });server.start();
         }catch(Exception failure){throw new ExceptionInInitializerError(failure);}
@@ -78,15 +81,28 @@ class RemoteAuthenticationTest {
         mvc.perform(get("/api/m1/__auth_test/unregistered").cookie(new Cookie("PJ_SESSION",TOKEN)))
             .andExpect(status().isUnauthorized());
     }
+    @Test void eitherActionIsSufficientAndUnrelatedActionIsDenied() throws Exception {
+        for(String action:List.of("resource:trace","audit:read")) {
+            responseGrants.set("[{\"action\":\""+action+"\",\"scope\":{\"kind\":\"ROOM\",\"roomId\":\"00000000-0000-4000-8000-000000000011\"}}]");
+            mvc.perform(get("/api/m1/__auth_test/any").cookie(new Cookie("PJ_SESSION",TOKEN))).andExpect(status().isOk());
+        }
+        responseGrants.set(DEFAULT_GRANTS);
+        mvc.perform(get("/api/m1/__auth_test/any").cookie(new Cookie("PJ_SESSION",TOKEN))).andExpect(status().isForbidden());
+    }
+    @Test void anyActionDoesNotAuthenticateAUserOrOpenOtherMethods() throws Exception {
+        mvc.perform(get("/api/m1/__auth_test/any")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/m1/__auth_test/any").cookie(new Cookie("PJ_SESSION",TOKEN))).andExpect(status().isUnauthorized());
+    }
     @TestConfiguration(proxyBeanMethods=false)
     static class ProbeConfiguration {
         @Bean Probe probe(){return new Probe();}
+        @Bean ApiAccessRule anyRule(){return ApiAccessRule.anyOf("G4","GET","/api/m1/__auth_test/any","resource:trace","audit:read");}
         @Bean ApiAccessRule readRule(){return new ApiAccessRule("G4","GET","/api/m1/__auth_test/read","system:manage");}
         @Bean ApiAccessRule writeRule(){return new ApiAccessRule("G4","POST","/api/m1/__auth_test/write","system:manage");}
         @Bean ApiAccessRule deniedRule(){return new ApiAccessRule("G4","GET","/api/m1/__auth_test/denied","room:manage");}
     }
     @RestController static class Probe {
-        @GetMapping({"/api/m1/__auth_test/read","/api/m1/__auth_test/denied","/api/m1/__auth_test/unregistered"})
+        @GetMapping({"/api/m1/__auth_test/any","/api/m1/__auth_test/read","/api/m1/__auth_test/denied","/api/m1/__auth_test/unregistered"})
         Map<String,Object> read(@AuthenticationPrincipal CampusPrincipal principal){return Map.of("userId",principal.userId().toString());}
         @PostMapping("/api/m1/__auth_test/write") Map<String,Object> write(){return Map.of("written",true);}
     }

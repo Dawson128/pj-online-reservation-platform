@@ -72,13 +72,26 @@ class RoomAdminControllerTest {
 
     private static CampusPrincipal manager() {
         return new CampusPrincipal(ACTOR, "管理员", null, "1", "1",
-                List.of(new CampusPrincipal.Grant("room:manage", Map.of("kind", "SYSTEM"))),
+                List.of(new CampusPrincipal.Grant("room:manage", Map.of("kind", "SCHOOL"))),
                 false, "2030-01-01T00:00:00Z");
     }
 
     private static RequestPostProcessor asManager() {
         CampusPrincipal principal = manager();
         return authentication(new UsernamePasswordAuthenticationToken(principal, null, List.of()));
+    }
+
+    @Test
+    void systemScopeDoesNotGrantRoomBusinessAccess() throws Exception {
+        for (String action : List.of("system:manage", "room:manage")) {
+            CampusPrincipal principal = new CampusPrincipal(ACTOR, "system fixture", null, "1", "1",
+                    List.of(new CampusPrincipal.Grant(action, Map.of("kind", "SYSTEM"))), false,
+                    "2030-01-01T00:00:00Z");
+            SecurityContextHolder.getContext().setAuthentication(
+                    new UsernamePasswordAuthenticationToken(principal, null, List.of()));
+            mvc.perform(get("/api/m1/admin/rooms/{id}", ROOM)).andExpect(status().isForbidden());
+        }
+        org.mockito.Mockito.verify(queries, org.mockito.Mockito.never()).findRoom(any());
     }
 
     @Test

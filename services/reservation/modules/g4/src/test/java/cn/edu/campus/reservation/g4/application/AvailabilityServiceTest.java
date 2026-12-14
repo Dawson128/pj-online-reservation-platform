@@ -332,18 +332,14 @@ class AvailabilityServiceTest {
             throw new UnsupportedOperationException("可用性测试不使用管理端座位详情");
         }
 
-        /** 与 SQL 的 ROOM_SCOPE_PREDICATE 保持同一语义：全校开放房间对所有范围可见。 */
+        /** Test double only; real JDBC scope/count/page behaviour is covered by JdbcResourceScopeIT. */
         private static boolean visible(RoomRow room, ResourceScope scope) {
-            if (scope.roomId() != null) {
-                return room.id().equals(scope.roomId());
-            }
-            if (scope.allRooms()) {
-                return true;
-            }
-            if (room.schoolWide()) {
-                return true;
-            }
-            return scope.departmentId() != null && scope.departmentId().equals(room.departmentId());
+            boolean granted = scope.allRooms()
+                    || (!room.schoolWide() && scope.departmentIds().contains(room.departmentId()))
+                    || scope.roomIds().contains(room.id());
+            boolean accessible = room.schoolWide()
+                    || (scope.accessDepartmentId() != null && scope.accessDepartmentId().equals(room.departmentId()));
+            return room.enabled() && granted && accessible;
         }
 
         @Override
