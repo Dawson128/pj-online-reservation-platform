@@ -1,0 +1,146 @@
+package cn.edu.campus.reservation.g4.persistence;
+
+import cn.edu.campus.reservation.g4.domain.model.ClaimSnapshot;
+import cn.edu.campus.reservation.g4.domain.model.ClaimState;
+import cn.edu.campus.reservation.g4.domain.model.Interval;
+import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
+import cn.edu.campus.reservation.g4.domain.model.SocketType;
+import cn.edu.campus.reservation.g4.domain.model.SourceType;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * 数据库行到领域对象的中间表示。
+ *
+ * <p>为什么单独一层：仓储只负责"把列读出来"，<b>不做业务判断</b>；领域层只接受
+ * 已校验的快照。中间表示把"数据库列名"与"领域语义"解耦，转换规则集中在一处，
+ * 测试可以直接构造行对象，不必连库。
+ */
+public final class ResourceRows {
+
+    private ResourceRows() {
+    }
+
+    /** {@code room} 行。字段与建表脚本一一对应，不增不减。 */
+    public record RoomRow(
+            UUID id,
+            long version,
+            String code,
+            String name,
+            String location,
+            String area,
+            String roomType,
+            int capacity,
+            boolean schoolWide,
+            UUID departmentId,
+            boolean enabled) {
+    }
+
+    /**
+     * {@code seat} 行。
+     *
+     * @param roomName 仅座位跨房间搜索时由 JOIN 填充；按房间加载时为 {@code null}，
+     *                 调用方应使用 {@link RoomRow#name()}，不要依赖此字段
+     */
+    public record SeatRow(
+            UUID id,
+            UUID roomId,
+            String code,
+            SocketType socketType,
+            boolean enabled,
+            String roomName) {
+    }
+
+    /**
+     * {@code resource_claim} 行。
+     *
+     * @param endAt 未释放的维护限制（REPAIR）在库中为 {@code null}，表示"持续封锁、无预计结束时间"。
+     *              领域层的区间必须有界，转换时用<b>本次判定窗口的上界</b>收口——
+     *              见 {@link #toSnapshot(Instant)} 的说明。
+     */
+    public record ClaimRow(
+            SourceType sourceType,
+            UUID seatId,
+            Instant startAt,
+            Instant endAt,
+            ClaimState state) {
+
+        /**
+         * 转成判定用的快照。
+         *
+         * <p><b>未释放的 REPAIR 的 {@code end_at} 为 NULL</b>。这里用判定窗口的上界作为区间终点，
+         * 而不是某个"很远的未来"常量：本次判定只关心窗口内是否被封锁，用窗口上界既正确，
+         * 也避免在别处误用这个快照时把"永久封锁"表达成一个具体日期。
+         *
+         * <p>反过来说，<b>任何跨窗口复用快照的代码都是错的</b>——快照与窗口绑定。
+         */
+        public ClaimSnapshot toSnapshot(Instant windowEnd) {
+            Objects.requireNonNull(windowEnd, "windowEnd 不能为空");
+            Instant effectiveEnd = endAt != null ? endAt : windowEnd;
+            if (!startAt.isBefore(effectiveEnd)) {
+                // 查询已按 start_at < windowEnd 过滤；走到这里说明台账有脏数据（如 end <= start）
+                throw new IllegalStateException(
+                        "占用区间非法：start=" + startAt + " end=" + effectiveEnd + " sourceType=" + sourceType);
+            }
+            return new ClaimSnapshot(sourceType, seatId, new Interval(startAt, effectiveEnd), state);
+        }
+    }
+
+    /** {@code opening_rule} 行，只需要 ID，用于取下面的周规则与例外。 */
+    public record OpeningRuleRow(UUID ruleId, long version) {
+    }
+
+    /** {@code opening_weekly} 行。{@code seq} 只用于排序，不进入领域模型。 */
+    public record WeeklyRow(int weekday, int seq, int startMinute, int endMinute) {
+    }
+
+    /**
+     * {@code opening_exception} 行。
+     *
+     * @param closed 为 true 表示该日<b>整日关闭</b>，此时 {@code startMinute/endMinute} 无意义；
+     *               数据库约束保证关闭日的区间列为 NULL
+     */
+    public record ExceptionRow(LocalDate businessDate, int seq, boolean closed, int startMinute, int endMinute) {
+    }
+
+    /**
+     * 一个房间的完整开放规则。
+     *
+     * @param weekly     周规则
+     * @param exceptions 指定日期例外；键存在但值为空列表表示"该日整日关闭"
+     */
+    public record OpeningData(
+            List<OpeningCalendar.WeeklyRule> weekly,
+            Map<LocalDate, List<OpeningCalendar.MinuteRange>> exceptions) {
+
+        public OpeningData {
+            Objects.requireNonNull(weekly, "weekly 不能为空");
+            Objects.requireNonNull(exceptions, "exceptions 不能为空");
+        }
+
+        public OpeningCalendar toCalendar() {
+            return new OpeningCalendar(weekly, exceptions);
+        }
+    }
+
+    /**
+     * 一页原始数据：条目 + 满足条件的总数。
+     *
+     * <p>仓储不返回 {@code PageResult}，是因为分页参数校验属于 API 层；
+     * 仓储只回答"这一页有哪几行、总共有多少行"。
+     */
+    public record PageSlice<T>(List<T> rows, long total) {
+        public PageSlice {
+            Objects.requireNonNull(rows, "rows 不能为空");
+            if (total < 0) {
+                throw new IllegalArgumentException("total 不能为负");
+            }
+            rows = List.copyOf(rows);
+        }
+    }
+}
