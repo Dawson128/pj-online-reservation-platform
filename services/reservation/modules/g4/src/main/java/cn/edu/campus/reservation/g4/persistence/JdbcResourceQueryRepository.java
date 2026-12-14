@@ -62,8 +62,10 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     /** 房间范围谓词，三处复用（搜索、计数、座位搜索）。 */
     private static final String ROOM_SCOPE_PREDICATE = """
             r.enabled = TRUE
-              AND (CAST(:allRooms AS boolean) OR r.school_wide OR r.dept_id = CAST(:deptId AS uuid))
-              AND (CAST(:scopeRoomId AS uuid) IS NULL OR r.id = CAST(:scopeRoomId AS uuid))
+              AND (CAST(:allRooms AS boolean)
+                   OR (NOT r.school_wide AND r.dept_id = ANY (string_to_array(CAST(:departmentCsv AS text), ',')::uuid[]))
+                   OR r.id = ANY (string_to_array(CAST(:roomCsv AS text), ',')::uuid[]))
+              AND (r.school_wide OR r.dept_id = CAST(:accessDepartmentId AS uuid))
             """;
 
     static final String SQL_SEARCH_ROOMS = """
@@ -307,8 +309,9 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     private Map<String, Object> scopeParams(ResourceScope scope, AvailabilityQuery query) {
         Map<String, Object> params = new HashMap<>();
         params.put("allRooms", scope.allRooms());
-        params.put("deptId", scope.departmentId());
-        params.put("scopeRoomId", scope.roomId());
+        params.put("departmentCsv", uuidCsv(scope.departmentIds()));
+        params.put("roomCsv", uuidCsv(scope.roomIds()));
+        params.put("accessDepartmentId", scope.accessDepartmentId());
         params.put("roomId", query.roomId());
         params.put("area", query.area());
         params.put("seatCode", query.seatCode());
@@ -316,6 +319,11 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
                 ? query.socketTypes().stream().map(Enum::name).reduce((a, b) -> a + "," + b).orElse(null)
                 : null);
         return params;
+    }
+
+    // Only typed UUIDs enter these bound values; no user text or SQL interpolation.
+    private static String uuidCsv(Set<UUID> ids) {
+        return ids.stream().map(UUID::toString).sorted().collect(java.util.stream.Collectors.joining(","));
     }
 
     private long count(String sql, Map<String, Object> params) {
