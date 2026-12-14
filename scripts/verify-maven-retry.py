@@ -58,7 +58,7 @@ def verify(permanent):
                 server.shutdown()
                 thread.join()
             if permanent:
-                assert result.returncode != 0 and 3 <= len(attempts) <= 6, result.stdout + result.stderr
+                assert result.returncode != 0 and len(attempts) == 6, result.stdout + result.stderr
             else:
                 assert result.returncode == 0 and len(attempts) == 3, result.stdout + result.stderr
             print(f"Maven real HTTP resolver: {'persistent 429 fails within limit' if permanent else 'two 429s recover'}; requests={len(attempts)}")

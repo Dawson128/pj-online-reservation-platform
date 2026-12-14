@@ -31,11 +31,15 @@ reservation 新增必需配置 `G4_IDEMPOTENCY_HMAC_KEY`：独立、稳定、至
 - prebuilt 阶段只复制指定服务 JAR，没有 Maven 指令；缺制品时构建失败，不回退到未验证源码。既有三个服务、私网边界、数据库验证及健康检查保留。
 - 本地默认源码构建保留；BuildKit 使用共享且加锁的 Maven 缓存。
 - `.mvn/maven.config` 将下载线程设为 2，429/502/503/504 最多重试 5 次，遵循 Retry-After，重试等待上限 60 秒；不切换第三方镜像、不关闭 TLS/校验、不吞掉失败。
+- 同时设置 Resolver 1.x 的 connector.http 与新版 transport.http 参数，避免运行器升级后静默回退默认次数。数据库验收作业依赖 backend 成功并完成缓存保存后才启动，减少多个空缓存同时向 Central 下载。
 - `python3 scripts/verify-maven-retry.py` 通过本机 HTTP 服务测试真实 Maven resolver：两次 429 后恢复，持续 429 有界失败。测试单独隔离 global/user settings，不修改用户配置、不访问 Central。
 
 配置依据：[Maven Resolver 1.9.24](https://maven.apache.org/resolver-archives/resolver-1.9.24/configuration.html)。
+新版名称依据：[Maven Resolver 当前配置](https://maven.apache.org/resolver/configuration.html)。
 制品参数依据：[upload-artifact](https://github.com/actions/upload-artifact)、[download-artifact](https://github.com/actions/download-artifact)。Actions 均固定到核实过的 v4 提交。
 这些措施减少重复下载并缓解瞬时限流，不能保证上游永不返回 429；耗尽重试后仍阻断 CI。
+
+首次推送 f04077f 后，两轮 Compose 均验证成功；PR 轮 auth-integration 在业务测试前因 Central 持续 429 失败，push 轮同项成功。日志显示新版 Resolver 使用默认 3 次重试，促成本节版本兼容与缓存顺序修复；模拟测试也收紧为必须恰好 6 次请求后失败，避免默认次数误通过。最终 CI 以追加提交为准。
 
 ## 验证
 

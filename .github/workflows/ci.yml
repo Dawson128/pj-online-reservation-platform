@@ -27,6 +27,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - run: mvn --version
       - name: Verify bounded Maven 429 recovery against local HTTP fixture
         run: python3 scripts/verify-maven-retry.py
       - run: mvn -B -ntp verify
@@ -40,6 +41,7 @@ jobs:
           compression-level: 0
   g5-validation:
     runs-on: ubuntu-24.04
+    needs: [backend]
     timeout-minutes: 25
     services:
       postgres:
@@ -89,6 +91,7 @@ jobs:
         run: npm run test:e2e --workspace apps/web
   auth-integration:
     runs-on: ubuntu-24.04
+    needs: [backend]
     timeout-minutes: 20
     services:
       postgres:
@@ -120,6 +123,7 @@ jobs:
         run: cat tests/auth-acceptance/target/auth-it-logs/*.log
   g4-scope-validation:
     runs-on: ubuntu-24.04
+    needs: [backend]
     timeout-minutes: 15
     services:
       postgres:
