@@ -4,6 +4,7 @@ import cn.edu.campus.reservation.g4.api.CreateRoomRequest;
 import cn.edu.campus.reservation.g4.api.PageRequest;
 import cn.edu.campus.reservation.g4.application.ResourceMasterCoordinator;
 import cn.edu.campus.reservation.g4.application.IdempotentWriteExecutor;
+import cn.edu.campus.reservation.g4.application.G5DepartmentClient;
 import cn.edu.campus.reservation.g4.application.RoomNotFoundException;
 import cn.edu.campus.reservation.g4.application.RoomReadScope;
 import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
@@ -54,12 +55,14 @@ public class RoomAdminController {
     private final ResourceQueryRepository queries;
     private final ResourceMasterCoordinator master;
     private final IdempotentWriteExecutor idempotency;
+    private final G5DepartmentClient departments;
 
     public RoomAdminController(ResourceQueryRepository queries, ResourceMasterCoordinator master,
-                               IdempotentWriteExecutor idempotency) {
+                               IdempotentWriteExecutor idempotency, G5DepartmentClient departments) {
         this.queries = queries;
         this.master = master;
         this.idempotency = idempotency;
+        this.departments = departments;
     }
 
     @GetMapping("/rooms")
@@ -106,6 +109,10 @@ public class RoomAdminController {
             HttpServletRequest request) {
 
         UUID key = IdempotentResponses.key(request);
+        requireCreateScope(principal, body);
+        if (body.deptId() != null && !idempotency.hasAcceptedCreation(principal.userId(), "/api/m1/admin/rooms", key, body)) {
+            departments.requireActive(body.deptId());
+        }
         var result = idempotency.execute(principal.userId(), "/api/m1/admin/rooms", key, body, true,
                 () -> requireCreateScope(principal, body),
                 id -> visibleRoom(principal, id),

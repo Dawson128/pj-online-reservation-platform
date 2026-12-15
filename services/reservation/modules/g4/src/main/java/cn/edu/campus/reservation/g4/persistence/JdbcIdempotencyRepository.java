@@ -20,6 +20,11 @@ public class JdbcIdempotencyRepository {
     public record Cached(String digest, Integer status, String body, Instant expiresAt) { }
     public record Intent(String digest, UUID objectId) { }
 
+    public Optional<String> acceptedDigest(String scope, UUID key) {
+        return jdbc.sql("SELECT request_digest FROM g4_idempotency WHERE scope_key=? AND idem_key=? AND response_status IS NOT NULL")
+                .params(scope, key).query(String.class).optional();
+    }
+
     public Cached lock(String scope, UUID key, String digest, Instant now) {
         jdbc.sql("""
                 INSERT INTO g4_idempotency(id,scope_key,idem_key,request_digest,expires_at)

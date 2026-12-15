@@ -361,6 +361,27 @@ class CrossServiceAuthIT {
         assertEquals(403,send(reservationPort,"POST",rooms,body,revoked,revoked.csrf(),key).statusCode());
         assertEquals(403,send(reservationPort,"POST",release,reason,revoked,revoked.csrf(),key).statusCode());
     }
+    @Test @Order(15) void realG5DepartmentFactsRejectNewInvalidBindingsButPermitAcceptedReplay() throws Exception {
+        ScopedSession fixture=scopedSession("room:manage");
+        UUID department=UUID.randomUUID();
+        try(Connection conn=connection()) {
+            try(PreparedStatement sql=conn.prepareStatement("UPDATE m2.role_grant SET scope_kind='SCHOOL',room_id=NULL WHERE role_id=?")){sql.setObject(1,fixture.roleId());assertEquals(1,sql.executeUpdate());}
+            try(PreparedStatement sql=conn.prepareStatement("INSERT INTO m2.department(id,code,name,enabled) VALUES (?,?,'synthetic department',true)")){sql.setObject(1,department);sql.setString(2,"dept-"+department.toString().replace("-",""));sql.executeUpdate();}
+        }
+        Session manager=login(fixture.account());UUID key=UUID.randomUUID();
+        String path="/api/m1/admin/rooms";
+        var body=new HashMap<String,Object>(Map.of("code","dept-"+UUID.randomUUID().toString().replace("-",""),"name","synthetic","location","test","area","test","type","CLASSROOM","capacity",10,"schoolWide",false,"deptId",UUID.randomUUID().toString()));
+        code(send(reservationPort,"POST",path,body,manager,manager.csrf(),key),400,"VALIDATION_ERROR");
+        body.put("deptId",department.toString());
+        try(Connection conn=connection();PreparedStatement sql=conn.prepareStatement("UPDATE m2.department SET enabled=false WHERE id=?")){sql.setObject(1,department);sql.executeUpdate();}
+        code(send(reservationPort,"POST",path,body,manager,manager.csrf(),key),400,"VALIDATION_ERROR");
+        try(Connection conn=connection();PreparedStatement sql=conn.prepareStatement("UPDATE m2.department SET enabled=true WHERE id=?")){sql.setObject(1,department);sql.executeUpdate();}
+        var first=send(reservationPort,"POST",path,body,manager,manager.csrf(),key);assertEquals(201,first.statusCode(),first.body());
+        try(Connection conn=connection();PreparedStatement sql=conn.prepareStatement("UPDATE m2.department SET enabled=false WHERE id=?")){sql.setObject(1,department);sql.executeUpdate();}
+        var retry=send(reservationPort,"POST",path,body,manager,manager.csrf(),key);
+        assertEquals(200,retry.statusCode(),retry.body());assertEquals("true",retry.headers().firstValue("Idempotency-Replayed").orElseThrow());
+        assertEquals(json.readTree(first.body()),json.readTree(retry.body()));
+    }
     private void stop(Process process) throws Exception {if(process!=null&&process.isAlive()){process.destroy();if(!process.waitFor(10,java.util.concurrent.TimeUnit.SECONDS)){process.destroyForcibly();process.waitFor();}}}
     @AfterAll void cleanup() throws Exception {
         for(Process process:processes)stop(process);

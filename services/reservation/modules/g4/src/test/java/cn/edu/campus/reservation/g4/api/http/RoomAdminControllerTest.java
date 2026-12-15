@@ -56,7 +56,8 @@ class RoomAdminControllerTest {
     void setUp() {
         queries = mock(ResourceQueryRepository.class);
         master = mock(ResourceMasterCoordinator.class);
-        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master, IdempotencyHttpFixture.newWrite()))
+        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master, IdempotencyHttpFixture.newWrite(),
+                        mock(cn.edu.campus.reservation.g4.application.G5DepartmentClient.class)))
                 .setControllerAdvice(new G4ExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();

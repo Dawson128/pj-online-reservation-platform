@@ -36,6 +36,13 @@ import java.util.UUID;
 @Order(20)
 public class G4ExceptionHandler {
 
+    @ExceptionHandler(cn.edu.campus.reservation.g4.application.DepartmentFactException.class)
+    public ResponseEntity<HttpViews.ApiError> departmentFact(
+            cn.edu.campus.reservation.g4.application.DepartmentFactException failure, HttpServletRequest request) {
+        return error(HttpStatus.valueOf(failure.status()), failure.status()==400 ? "VALIDATION_ERROR" : "DEPENDENCY_UNAVAILABLE",
+                failure.getMessage(), request);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<HttpViews.ApiError> validation(IllegalArgumentException failure, HttpServletRequest request) {
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", failure.getMessage(), request);

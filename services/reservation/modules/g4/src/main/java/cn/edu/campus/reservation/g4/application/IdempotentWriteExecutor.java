@@ -41,6 +41,16 @@ public class IdempotentWriteExecutor {
     public record Outcome(int status, UUID objectId, Object body) { }
     public record Result(int status, boolean replayed, JsonNode body) { }
 
+    /** Advisory, unlocked probe only; execute still rechecks the durable key under its transaction. */
+    public boolean hasAcceptedCreation(UUID actor, String path, UUID key, Object body) {
+        String digest = digest(json.writeValueAsString(body));
+        var cached = repository.acceptedDigest(actor + "|POST|" + path, key);
+        if (cached.isPresent()) { checkDigest(digest, cached.get()); return true; }
+        var intent = repository.intent(actor, path, key);
+        if (intent.isPresent()) { checkDigest(digest, intent.get().digest()); return true; }
+        return false;
+    }
+
     /** Current authorization runs before looking up accepted results; expectedVersion is checked only on a new write. */
     @Transactional
     public Result execute(UUID actor, String path, UUID key, Object requestBody, boolean createsObject,

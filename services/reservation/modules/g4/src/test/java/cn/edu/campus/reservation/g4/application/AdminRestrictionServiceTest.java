@@ -63,6 +63,7 @@ class AdminRestrictionServiceTest {
 
         queries.room = new RoomRow(ROOM, 1L, "R302", "302 自习室", "三教", "东区",
                 "CLASSROOM", 40, false, DEPT, true, NOW, NOW);
+        writes.room = queries.room;
     }
 
     @Test
@@ -201,6 +202,7 @@ class AdminRestrictionServiceTest {
         final Map<UUID, ClaimRecord> claims = new LinkedHashMap<>();
         final Map<UUID, List<HistoryRow>> histories = new LinkedHashMap<>();
         int findClaimCalls;
+        RoomRow room;
 
         @Override
         public Optional<ClaimRecord> findClaimById(UUID claimId) {
@@ -251,7 +253,7 @@ class AdminRestrictionServiceTest {
 
         @Override
         public Optional<ResourceRows.RoomRow> lockRoom(UUID roomId) {
-            throw new UnsupportedOperationException();
+            return Optional.ofNullable(room);
         }
 
         @Override
@@ -296,7 +298,10 @@ class AdminRestrictionServiceTest {
 
         @Override
         public int bumpRoomVersion(UUID roomId, long expectedVersion) {
-            throw new UnsupportedOperationException();
+            if (room.version()!=expectedVersion) return 0;
+            room=new RoomRow(room.id(),room.version()+1,room.code(),room.name(),room.location(),room.area(),
+                    room.roomType(),room.capacity(),room.schoolWide(),room.departmentId(),room.enabled(),room.createdAt(),NOW);
+            return 1;
         }
 
         @Override

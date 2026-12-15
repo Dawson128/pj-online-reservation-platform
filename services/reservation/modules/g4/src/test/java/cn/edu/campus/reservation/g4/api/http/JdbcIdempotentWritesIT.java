@@ -31,6 +31,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 /** Production controllers, transaction advice, business services and JDBC; only authentication is supplied by the fixture. */
 class JdbcIdempotentWritesIT {
+    private static com.sun.net.httpserver.HttpServer g5;
+    private static volatile int g5Status=200;
+    private static volatile boolean g5Enabled=true;
+    private static javax.sql.DataSource database;
+    private static final java.util.concurrent.atomic.AtomicInteger g5Calls=new java.util.concurrent.atomic.AtomicInteger();
     private static final UUID ACTOR = UUID.randomUUID(), D1 = UUID.randomUUID(), D2 = UUID.randomUUID();
     private static final String ROOMS = "/api/m1/admin/rooms";
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -55,6 +60,7 @@ class JdbcIdempotentWritesIT {
             }
         }
         ds.setUrl(url + "?currentSchema=" + schema);
+        database=ds;
         jdbc = JdbcClient.create(ds);
         var writes = new JdbcResourceWriteRepository(jdbc);
         var queries = new JdbcResourceQueryRepository(jdbc);
@@ -66,18 +72,37 @@ class JdbcIdempotentWritesIT {
         executor = (IdempotentWriteExecutor) factory.getProxy();
         var master = new ResourceMasterCoordinator(writes, JSON);
         var release = new AdminRestrictionService(writes, queries, new JdbcTransactionJournal(jdbc), CLOCK);
-        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master, executor),
-                        new AdminRestrictionController(release, executor))
+        g5=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+        g5.createContext("/internal/departments/",exchange->{
+            g5Calls.incrementAndGet();
+            String value=exchange.getRequestURI().getPath().substring("/internal/departments/".length());
+            int status=g5Status;
+            if(!"Bearer fixture-g4-service-token-123456789012345".equals(exchange.getRequestHeaders().getFirst("Authorization")))status=403;
+            if(status==200&&!Set.of(D1.toString(),D2.toString()).contains(value))status=404;
+            String response=JSON.writeValueAsString(status==200 ? Map.of("data",Map.of("id",value,"version","1","enabled",g5Enabled),"traceId",UUID.randomUUID())
+                    : Map.of("code",status==404?"NOT_FOUND":"DEPENDENCY_UNAVAILABLE","traceId",UUID.randomUUID()));
+            byte[] bytes=response.getBytes(java.nio.charset.StandardCharsets.UTF_8);exchange.sendResponseHeaders(status,bytes.length);
+            try(var output=exchange.getResponseBody()){output.write(bytes);}
+        });
+        g5.start();
+        var environment=new org.springframework.mock.env.MockEnvironment()
+                .withProperty("G5_AUTH_BASE_URL","http://127.0.0.1:"+g5.getAddress().getPort())
+                .withProperty("G5_SERVICE_G4_TOKEN","fixture-g4-service-token-123456789012345");
+        mvc = MockMvcBuilders.standaloneSetup(new RoomAdminController(queries, master, executor,new G5DepartmentClient(environment)),
+                        new AdminRestrictionController(release, executor),
+                        new ImpactPreviewController(new ImpactPreviewService(queries,new JdbcImpactPreviewRepository(jdbc,JSON),JSON,CLOCK)))
                 .setControllerAdvice(new G4ExceptionHandler())
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver()).build();
     }
 
     @BeforeEach void reset() {
+        g5Status=200;g5Enabled=true;g5Calls.set(0);
         // Only this test's randomly named schema; the connection's search_path never includes m1.
         jdbc.sql("TRUNCATE room,g4_idempotency,g4_creation_intent,g4_operation CASCADE").update();
         CLOCK.now.set(Instant.parse("2026-12-14T04:00:00Z"));
     }
     @AfterEach void clearPrincipal() { SecurityContextHolder.clearContext(); }
+    @AfterAll static void stopG5(){if(g5!=null)g5.stop(0);}
 
     private static CampusPrincipal principal(UUID actor, String kind, UUID id) {
         Map<String,Object> scope = new HashMap<>();scope.put("kind", kind);
@@ -156,6 +181,28 @@ class JdbcIdempotentWritesIT {
         }
     }
 
+    @Test void unknownDepartmentAndFactFailureLeaveNoBusinessOrIdempotencyWrites() throws Exception {
+        UUID key=UUID.randomUUID();String request=body("facts",UUID.randomUUID());
+        assertEquals(400,request(school(),ROOMS,key,request).getResponse().getStatus());
+        g5Enabled=false;
+        assertEquals(400,request(school(),ROOMS,key,body("facts",D1)).getResponse().getStatus());
+        g5Enabled=true;
+        g5Status=503;
+        assertEquals(503,request(school(),ROOMS,key,body("facts",D1)).getResponse().getStatus());
+        assertEquals(0,count("room"));assertEquals(0,count("g4_idempotency"));assertEquals(0,count("g4_creation_intent"));
+        g5Status=200;
+        assertEquals(201,request(school(),ROOMS,key,body("facts",D1)).getResponse().getStatus());
+    }
+
+    @Test void acceptedPrivateCreationReplaysWithoutFetchingNewDepartmentFacts() throws Exception {
+        UUID key=UUID.randomUUID();String body=body("replay-facts",D1);
+        var first=request(school(),ROOMS,key,body);assertEquals(201,first.getResponse().getStatus());assertEquals(1,g5Calls.get());
+        g5Status=503;
+        assertEquals(data(first),data(request(school(),ROOMS,key,body)));
+        CLOCK.now.set(CLOCK.instant().plusSeconds(86401));jdbc.sql("DELETE FROM g4_idempotency").update();
+        assertEquals(id(first),id(request(school(),ROOMS,key,body)));assertEquals(1,g5Calls.get());
+    }
+
     @Test void invalidKeysAndDuplicateHeadersDoNotWrite() throws Exception {
         assertEquals(400,request(school(),ROOMS,null,body("missing",null)).getResponse().getStatus());
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(school(),null,List.of()));
@@ -224,18 +271,68 @@ class JdbcIdempotentWritesIT {
                 VALUES (?,1,?,'ADMIN',?,'2026-12-14T00:00:00Z','ACTIVE','2026-12-14T00:00:00Z','fixture',1,?)
                 """).params(claim,room,UUID.randomUUID(),UUID.randomUUID()).update();
         String path="/api/m1/admin/restrictions/"+claim+"/release", body="{\"expectedVersion\":\"1\",\"reason\":\"finished\"}";
+        String preview="/api/m1/admin/rooms/"+room+"/impact-preview";
+        String previewBody="{\"expectedVersion\":\"1\",\"change\":{\"kind\":\"ROOM_UPDATE\",\"values\":{\"name\":\"new name\"}}}";
+        assertEquals(200,request(school(),preview,null,previewBody).getResponse().getStatus());
         var first=request(school(),path,key,body);
         assertEquals(200,first.getResponse().getStatus(),first.getResponse().getContentAsString());
         assertEquals("false",first.getResponse().getHeader("Idempotency-Replayed"));
         assertEquals("2",data(first).path("data").path("version").asString());
+        assertEquals(2L,jdbc.sql("SELECT version FROM room WHERE id=?").param(room).query(Long.class).single());
+        assertEquals(409,request(school(),preview,null,previewBody).getResponse().getStatus());
         CLOCK.now.set(CLOCK.instant().plusSeconds(86401));
         var replay=request(school(),path,key,body);
         assertEquals(200,replay.getResponse().getStatus());assertEquals("true",replay.getResponse().getHeader("Idempotency-Replayed"));
         assertEquals(data(first),data(replay));assertEquals(1,count("claim_history"));assertEquals(1,count("g4_operation"));
+        assertEquals(2L,jdbc.sql("SELECT version FROM room WHERE id=?").param(room).query(Long.class).single());
         assertEquals(409,request(school(),path,key,body.replace("finished","different")).getResponse().getStatus());
         assertEquals(404,request(principal(ACTOR,"DEPARTMENT",D2),path,key,body).getResponse().getStatus());
         // Reusing the same UUID at another canonical path is a separate operation.
         assertEquals(201,request(school(),ROOMS,key,body("same-key-other-path",null)).getResponse().getStatus());
+    }
+
+    private static UUID restriction(UUID room) {
+        UUID claim=UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO resource_claim(id,version,room_id,source_type,source_id,start_at,state,effective_at,reason,source_version,operation_id)
+                VALUES (?,1,?,'ADMIN',?,'2026-12-14T00:00:00Z','ACTIVE','2026-12-14T00:00:00Z','fixture',1,?)
+                """).params(claim,room,UUID.randomUUID(),UUID.randomUUID()).update();
+        return claim;
+    }
+
+    @Test void concurrentDifferentReleaseKeysChangeRoomVersionAndHistoryOnce() throws Exception {
+        UUID room=id(request(school(),ROOMS,UUID.randomUUID(),body("concurrent-release",null)));
+        UUID claim=restriction(room);String path="/api/m1/admin/restrictions/"+claim+"/release";
+        String body="{\"expectedVersion\":\"1\",\"reason\":\"finished\"}";
+        try(var pool=Executors.newFixedThreadPool(4)) {
+            var start=new CountDownLatch(1);var futures=new ArrayList<Future<MvcResult>>();
+            for(int i=0;i<4;i++)futures.add(pool.submit(()->{start.await();return request(school(),path,UUID.randomUUID(),body);}));
+            start.countDown();for(var result:futures)assertEquals(200,result.get(30,TimeUnit.SECONDS).getResponse().getStatus());
+        }
+        assertEquals(2L,jdbc.sql("SELECT version FROM room WHERE id=?").param(room).query(Long.class).single());
+        assertEquals(1,count("claim_history"));assertEquals(1,count("g4_operation"));
+    }
+
+    @Test void releaseWaitsForRoomLockAndFailedRoomVersionWriteRollsBackClaim() throws Exception {
+        UUID room=id(request(school(),ROOMS,UUID.randomUUID(),body("locked-release",null)));
+        UUID claim=restriction(room);String path="/api/m1/admin/restrictions/"+claim+"/release";
+        String body="{\"expectedVersion\":\"1\",\"reason\":\"finished\"}";
+        try(var connection=database.getConnection();var pool=Executors.newSingleThreadExecutor()) {
+            connection.setAutoCommit(false);
+            try(var statement=connection.prepareStatement("SELECT id FROM room WHERE id=? FOR UPDATE")){statement.setObject(1,room);statement.executeQuery();}
+            var started=new CountDownLatch(1);
+            var pending=pool.submit(()->{started.countDown();return request(school(),path,UUID.randomUUID(),body);});
+            try {assertTrue(started.await(2,TimeUnit.SECONDS));assertThrows(TimeoutException.class,()->pending.get(300,TimeUnit.MILLISECONDS));}
+            finally {connection.rollback();}
+            assertEquals(200,pending.get(10,TimeUnit.SECONDS).getResponse().getStatus());
+        }
+        UUID second=restriction(room),key=UUID.randomUUID();
+        jdbc.sql("ALTER TABLE room ADD CONSTRAINT fixture_version_failure CHECK(version<=2)").update();
+        try {assertEquals(500,request(school(),"/api/m1/admin/restrictions/"+second+"/release",key,body).getResponse().getStatus());}
+        finally {jdbc.sql("ALTER TABLE room DROP CONSTRAINT fixture_version_failure").update();}
+        assertEquals("ACTIVE",jdbc.sql("SELECT state FROM resource_claim WHERE id=?").param(second).query(String.class).single());
+        assertEquals(1,count("claim_history"));assertEquals(1,count("g4_operation"));
+        assertEquals(0L,jdbc.sql("SELECT count(*) FROM g4_idempotency WHERE idem_key=?").param(key).query(Long.class).single());
     }
 
     private static class MutableClock extends Clock {

@@ -41,7 +41,7 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
 
     static final String SQL_LOCK_ROOM = """
             SELECT r.id, r.version, r.code, r.name, r.location, r.area, r.room_type,
-                   r.capacity, r.school_wide, r.dept_id, r.enabled
+                   r.capacity, r.school_wide, r.dept_id, r.enabled, r.created_at, r.updated_at
             FROM room r
             WHERE r.id = CAST(:roomId AS uuid)
             FOR UPDATE

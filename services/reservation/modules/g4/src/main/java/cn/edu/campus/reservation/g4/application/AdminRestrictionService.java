@@ -22,11 +22,8 @@ import java.util.UUID;
 /**
  * 解除管理员停用（G4-P13）。
  *
- * <h2>为什么不走协调器</h2>
- * 协调器（G4-L02）的存在目的是"统一锁序"，而本操作<b>不增加任何占用</b>：
- * 它只把一条 ADMIN 记录从 ACTIVE 改成 RELEASED。减少占用不会与任何建立操作冲突，
- * 用"版本条件更新"就足够——返回 0 行即表示并发改动，交给上层报 409。
- * 为它套一层房间锁，反而会让"维修释放"和"管理员停用"互相排队。
+ * <p>作为 G4-L11 的事务入口，先取得房间锁，再重读台账。
+ * 首次实际释放在同一事务递增房间版本；终态请求与原键重放不重复递增。
  *
  * <h2>三种结果</h2>
  * <ul>
@@ -75,16 +72,20 @@ public class AdminRestrictionService {
         Objects.requireNonNull(claimId, "claimId 不能为空");
         Objects.requireNonNull(reason, "reason 不能为空");
 
-        Instant now = clock.instant();
         ResourceScope scope = RoomReadScope.resolve(principal, ROOM_MANAGE);
 
         ClaimRecord claim = writes.findClaimById(claimId)
                 .orElseThrow(() -> new ClaimNotFoundException(claimId));
 
         // 房间范围决定"能不能看到并动这条记录"；越权与不存在同样返回 404
-        RoomRow room = queries.findRoom(claim.roomId())
+        RoomRow room = writes.lockRoom(claim.roomId())
                 .filter(row -> RoomReadScope.covers(scope, row.id(), row.schoolWide(), row.departmentId()))
                 .orElseThrow(() -> new ClaimNotFoundException(claimId));
+
+        // The first unlocked lookup only locates the immutable parent room.
+        claim = writes.findClaimById(claimId).filter(row -> row.roomId().equals(room.id()))
+                .orElseThrow(() -> new ClaimNotFoundException(claimId));
+        Instant now = clock.instant();
 
         if (claim.sourceType() != SourceType.ADMIN) {
             throw new RestrictionNotReleasableException(claimId, claim.sourceType());
@@ -103,6 +104,9 @@ public class AdminRestrictionService {
         if (updated == 0) {
             // 版本条件没命中：读与写之间被别人改了
             throw new StaleResourceVersionException(room.id(), expectedVersion);
+        }
+        if (writes.bumpRoomVersion(room.id(), room.version()) != 1) {
+            throw new StaleResourceVersionException(room.id(), room.version());
         }
 
         UUID operationId = UUID.randomUUID();
