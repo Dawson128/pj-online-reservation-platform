@@ -36,6 +36,7 @@ services:
       G5_AUTH_ALLOW_HTTP: 'true' # Local single-host development only; cross-host deployments use HTTPS.
       G5_SERVICE_G1_TOKEN: ${G5_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G5_SERVICE_G4_TOKEN: ${G5_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G4_IDEMPOTENCY_HMAC_KEY: ${G4_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
       DATABASE_URL: jdbc:postgresql://postgres:5432/campus?currentSchema=m1
       DATABASE_PASSWORD: ${APP_M1_PASSWORD:?Missing app password}
       MIGRATION_PASSWORD: ${MIGRATE_M1_PASSWORD:?Missing migration password}

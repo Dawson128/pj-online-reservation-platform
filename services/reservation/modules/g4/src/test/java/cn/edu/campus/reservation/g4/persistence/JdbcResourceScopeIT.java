@@ -145,4 +145,42 @@ class JdbcResourceScopeIT {
         assertEquals(0, repository.searchRooms(scope, query(1, 20, PRIVATE2)).total());
         assertEquals(0, repository.searchSeats(scope, query(1, 20, PRIVATE2)).total());
     }
+
+    private static CampusPrincipal.Grant managementGrant(String action,String kind,UUID id) {
+        var original=grant(kind,id);
+        return new CampusPrincipal.Grant(action,original.scope());
+    }
+
+    @Test void managementRoomGrantCrossesDepartmentWithoutOpeningOtherRooms() {
+        var scope=RoomReadScope.resolve(user(D1,managementGrant("room:manage","ROOM",PRIVATE2)),"room:manage");
+        var page=repository.searchAdminRooms(scope,null,true,null,null,new PageRequest(1,100));
+        assertEquals(List.of(PRIVATE2),page.rows().stream().map(ResourceRows.RoomRow::id).toList());
+        assertEquals(1,page.total());
+        assertTrue(scope.covers(PRIVATE2,false,D2));assertFalse(scope.covers(PRIVATE1,false,D1));
+    }
+
+    @Test void managementDepartmentUnionHasConsistentPagesAndNoPublicLeak() {
+        var scope=RoomReadScope.resolve(user(D1,managementGrant("room:manage","DEPARTMENT",D1),
+                managementGrant("room:manage","DEPARTMENT",D2)),"room:manage");
+        Set<UUID> found=new HashSet<>();
+        for(int page=1;page<=3;page++) {
+            var result=repository.searchAdminRooms(scope,null,true,null,null,new PageRequest(page,1));
+            assertEquals(2,result.total());assertEquals(page<=2?1:0,result.rows().size());
+            result.rows().forEach(room->assertTrue(found.add(room.id())));
+        }
+        assertEquals(Set.of(PRIVATE1,PRIVATE2),found);
+    }
+
+    @Test void traceOrAuditKeepsEachRoomScopeAndReturnsTheUnion() {
+        var scope=RoomReadScope.resolveAny(user(D1,managementGrant("resource:trace","ROOM",PUBLIC1),
+                managementGrant("audit:read","ROOM",PRIVATE2)),"resource:trace","audit:read");
+        var result=repository.searchAdminRooms(scope,null,true,null,null,new PageRequest(1,100));
+        assertEquals(Set.of(PUBLIC1,PRIVATE2),result.rows().stream().map(ResourceRows.RoomRow::id).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(2,result.total());
+    }
+
+    @Test void managementListRejectsAnOrdinarySearchScope() {
+        var scope=RoomReadScope.resolve(user(D1,grant("SCHOOL",null)));
+        assertThrows(IllegalArgumentException.class,()->repository.searchAdminRooms(scope,null,true,null,null,new PageRequest(1,20)));
+    }
 }

@@ -15,6 +15,17 @@ ApiAccessRule roomListAccess() {
 
 该规则只应与真实接口一同交付；本批没有添加这个房间接口。不同HTTP方法分别登记。方法与路径不能重复；方法/路径必须属于对应服务。公开的`/internal/**`与管理探针不会因登记业务规则而开放。
 
+接口允许多个动作择一时，在**同一条规则**中显式登记：
+
+```java
+return ApiAccessRule.anyOf("G4", "GET", "/api/m1/admin/rooms/{id}/claims",
+    "resource:trace", "audit:read");
+```
+
+`anyOf` 表示任一动作即可通过入口门禁；不修改 G5 权限，不把 audit:read 隐含转换为 resource:trace。动作集合非空、不可变，重复动作去重；同一方法和路径重复注册仍拒绝启动。原单字符串构造器保持可用，`actions()` 返回全部候选；旧 `action()` 只适用于单动作，遇多动作会拒绝，不能静默只取首项。
+
+通过入口后，应用层必须逐目标检查相应动作及其范围。例如 trace 仅覆盖房间甲、audit 仅覆盖乙时，允许甲或乙，不能因此访问丙。普通搜索的院系访问条件与管理动作的授权范围仍须分别处理。未登记路径、其他 HTTP 方法、无会话、无匹配动作仍拒绝；写请求照常使用 G5 会话绑定 CSRF，逐请求内省及撤权规则不变。
+
 控制器可通过 `@AuthenticationPrincipal CampusPrincipal principal` 获取本次真实身份，或读取请求属性`campus.principal`。`accountVersion`/`permissionVersion`保持字符串；grants/scope不可变。不要保存整个身份到会话、数据库或跨请求缓存。
 
 **动作门禁不等于对象授权。** 例如ROOM范围的room:read不允许浏览全校房间；列表必须按当前范围过滤，详情和写操作必须检查实际目标。按G5-I10及G4当前房间事实实现授权；本人归属、审批回避也仍由业务owner检查。未登记接口默认拒绝，不能用通配permitAll接入。

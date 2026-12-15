@@ -1,0 +1,11 @@
+# Only for the current workflow's verified backend artifact; missing JARs fail the build.
+services:
+  reservation:
+    build:
+      target: prebuilt
+  approval:
+    build:
+      target: prebuilt
+  maintenance:
+    build:
+      target: prebuilt

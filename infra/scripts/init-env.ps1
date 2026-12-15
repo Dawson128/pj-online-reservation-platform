@@ -4,7 +4,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $envPath = Join-Path $repoRoot '.env'
 $exists = Test-Path -LiteralPath $envPath
 if ($exists -and -not $AddServiceTokens) { throw '.env already exists; use -AddServiceTokens to append only missing service tokens.' }
-$serviceNames = @('G5_SERVICE_G1_TOKEN','G5_SERVICE_G3_TOKEN','G5_SERVICE_G4_TOKEN','G5_SERVICE_G6_TOKEN')
+$serviceNames = @('G5_SERVICE_G1_TOKEN','G5_SERVICE_G3_TOKEN','G5_SERVICE_G4_TOKEN','G5_SERVICE_G6_TOKEN','G4_IDEMPOTENCY_HMAC_KEY')
 $names = if ($exists) { $serviceNames } else { @('POSTGRES_PASSWORD','APP_M1_PASSWORD','MIGRATE_M1_PASSWORD','APP_M2_PASSWORD','MIGRATE_M2_PASSWORD','APP_M3_PASSWORD','MIGRATE_M3_PASSWORD') + $serviceNames }
 $existingNames = if ($exists) { @(Get-Content -LiteralPath $envPath | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=') { $Matches[1] } }) } else { @() }
 $names = @($names | Where-Object { $_ -notin $existingNames })

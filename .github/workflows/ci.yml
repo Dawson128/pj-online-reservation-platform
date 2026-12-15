@@ -27,9 +27,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+            .github/workflows/ci.yml
+      - run: mvn --version
+      - name: Verify bounded Maven 429 recovery against local HTTP fixture
+        run: python3 scripts/verify-maven-retry.py
       - run: mvn -B -ntp verify
+      - name: Save the tested service JARs for Compose
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: backend-jars
+          path: services/*/target/*-service-*.jar
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
   g5-validation:
     runs-on: ubuntu-24.04
+    needs: [g4-scope-validation]
     timeout-minutes: 25
     services:
       postgres:
@@ -57,6 +73,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+            .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -79,6 +100,7 @@ jobs:
         run: npm run test:e2e --workspace apps/web
   auth-integration:
     runs-on: ubuntu-24.04
+    needs: [g4-scope-validation]
     timeout-minutes: 20
     services:
       postgres:
@@ -102,6 +124,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+            .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - run: python3 scripts/prepare-g6-auth-ci.py
       - name: Verify real G5 to reservation and maintenance authentication
         run: mvn -B -ntp -Pauth-it verify
@@ -110,6 +137,7 @@ jobs:
         run: cat tests/auth-acceptance/target/auth-it-logs/*.log
   g4-scope-validation:
     runs-on: ubuntu-24.04
+    needs: [backend]
     timeout-minutes: 15
     services:
       postgres:
@@ -133,13 +161,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+            .github/workflows/ci.yml
+            .mvn/integration-cache-key
       - name: Verify G4 authorization with real PostgreSQL and production JDBC
         run: mvn -B -ntp -pl services/reservation -am -Pg4-scope-it verify
   compose:
     runs-on: ubuntu-24.04
     needs: [web, backend]
+    env:
+      COMPOSE_FILE: infra/compose.yaml:infra/compose.ci.yaml
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Restore this workflow's tested backend JARs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: backend-jars
+          path: artifacts/services
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
@@ -147,13 +187,13 @@ jobs:
         shell: pwsh
         run: ./infra/scripts/init-env.ps1
       - name: Validate Compose
-        run: docker compose --env-file .env -f infra/compose.yaml config --quiet
+        run: docker compose --env-file .env config --quiet
       - name: Build and start all four components
-        run: docker compose --env-file .env -f infra/compose.yaml up --build --wait --wait-timeout 240
+        run: docker compose --env-file .env up --build --wait --wait-timeout 240
       - run: node infra/scripts/smoke-compose.mjs
       - name: Verify migration histories and schema-role separation
         run: |
-          docker compose --env-file .env -f infra/compose.yaml exec -T postgres psql -U postgres -d campus -v ON_ERROR_STOP=1 <<'SQL'
+          docker compose --env-file .env exec -T postgres psql -U postgres -d campus -v ON_ERROR_STOP=1 <<'SQL'
           DO $$ BEGIN
             IF to_regclass('m1.flyway_schema_history') IS NULL OR to_regclass('m2.flyway_schema_history') IS NULL OR to_regclass('m3.flyway_schema_history') IS NULL THEN
               RAISE EXCEPTION 'Missing service migration history';
@@ -165,10 +205,10 @@ jobs:
           SQL
       - name: Capture failure diagnostics
         if: failure()
-        run: docker compose --env-file .env -f infra/compose.yaml logs --no-color --tail 150
+        run: docker compose --env-file .env logs --no-color --tail 150
       - name: Remove ephemeral CI resources
         if: always()
-        run: docker compose --env-file .env -f infra/compose.yaml down --volumes --remove-orphans
+        run: docker compose --env-file .env down --volumes --remove-orphans
   required:
     name: bootstrap-required
     if: always()

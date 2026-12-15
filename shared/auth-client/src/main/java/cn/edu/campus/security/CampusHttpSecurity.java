@@ -13,13 +13,22 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public final class CampusHttpSecurity {
     private CampusHttpSecurity() { }
     public static SecurityFilterChain build(HttpSecurity http,Environment environment,List<ApiAccessRule> rules,String prefix) throws Exception {
+        var routes=routes(rules,prefix);
+        var client=new G5IntrospectionClient(URI.create(environment.getProperty("G5_AUTH_BASE_URL","http://127.0.0.1:8082")),
+                environment.getProperty("G5_AUTH_ALLOW_HTTP",Boolean.class,false),group->environment.getProperty("G5_SERVICE_"+group+"_TOKEN"));
+        return chain(http,client,routes);
+    }
+
+    static List<RemoteSessionFilter.Route> routes(List<ApiAccessRule> rules,String prefix) {
         Set<String> seen=new HashSet<>();List<RemoteSessionFilter.Route> routes=new ArrayList<>();
         for(ApiAccessRule rule:rules) {
             if(!rule.path().startsWith(prefix)||!seen.add(rule.method()+" "+rule.path()))throw new IllegalArgumentException("Duplicate or foreign service API rule");
             routes.add(new RemoteSessionFilter.Route(rule,rule.matcher()));
         }
-        var client=new G5IntrospectionClient(URI.create(environment.getProperty("G5_AUTH_BASE_URL","http://127.0.0.1:8082")),
-                environment.getProperty("G5_AUTH_ALLOW_HTTP",Boolean.class,false),group->environment.getProperty("G5_SERVICE_"+group+"_TOKEN"));
+        return List.copyOf(routes);
+    }
+
+    private static SecurityFilterChain chain(HttpSecurity http,G5IntrospectionClient client,List<RemoteSessionFilter.Route> routes) throws Exception {
         return http.httpBasic(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable).logout(AbstractHttpConfigurer::disable)
             .csrf(AbstractHttpConfigurer::disable) // Registered unsafe requests are checked atomically by G5; all other paths stay denied.
             .requestCache(AbstractHttpConfigurer::disable)
@@ -27,7 +36,7 @@ public final class CampusHttpSecurity {
             .addFilterBefore(new RemoteSessionFilter(client,routes),UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth->{
                 auth.requestMatchers("/actuator/health/liveness").permitAll();
-                for(var route:routes)auth.requestMatchers(route.matcher()).hasAuthority(route.rule().action());
+                for(var route:routes)auth.requestMatchers(route.matcher()).hasAnyAuthority(route.rule().actions().toArray(String[]::new));
                 auth.anyRequest().denyAll();
             })
             .exceptionHandling(errors->errors
