@@ -1,0 +1,3 @@
+119f80a022a39d20421788f93c79cb9f90488e182a70d1417e653253b3f5a26e  services/reservation/modules/g1/src/main/java/cn/edu/campus/reservation/g1/domain/Reservation.java
+33d9c0f44de8febad421844f29dccc2d2ac88f4bc2d2610bc3fcb1607a8d5ba5  services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java
+29f39438c2e496d88cdab9492126cb25a74e19e224691233f74b5607847e8e8d  services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java

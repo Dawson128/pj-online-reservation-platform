@@ -1,0 +1,47 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+
+Failures (2):
+  JUnit Jupiter:ReservationLifecycleTest:repeatAfterEndAlsoSettles(String):TC-A-ACTION-19 repeat at 10:00
+    MethodSource [className = 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', methodName = 'repeatAfterEndAlsoSettles', methodParameterTypes = 'java.lang.String']
+    => org.opentest4j.AssertionFailedError: expected: <COMPLETED> but was: <CHECKED_IN>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+       cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest.repeatAfterEndAlsoSettles(ReservationLifecycleTest.java:161)
+       java.base/java.lang.reflect.Method.invoke(Method.java:580)
+       java.base/java.util.Optional.ifPresent(Optional.java:178)
+       java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+       [...]
+  JUnit Jupiter:ReservationLifecycleTest:repeatAfterEndAlsoSettles(String):TC-A-ACTION-19 repeat at 10:01
+    MethodSource [className = 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', methodName = 'repeatAfterEndAlsoSettles', methodParameterTypes = 'java.lang.String']
+    => org.opentest4j.AssertionFailedError: expected: <COMPLETED> but was: <CHECKED_IN>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+       cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest.repeatAfterEndAlsoSettles(ReservationLifecycleTest.java:161)
+       java.base/java.lang.reflect.Method.invoke(Method.java:580)
+       java.base/java.util.Optional.ifPresent(Optional.java:178)
+       java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+       [...]
+
+Test run finished after 109 ms
+[        15 containers found      ]
+[         0 containers skipped    ]
+[        15 containers started    ]
+[         0 containers aborted    ]
+[        15 containers successful ]
+[         0 containers failed     ]
+[        80 tests found           ]
+[         0 tests skipped         ]
+[        80 tests started         ]
+[         0 tests aborted         ]
+[        78 tests successful      ]
+[         2 tests failed          ]

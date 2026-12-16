@@ -1,0 +1,16 @@
+[INFO] Building campus-platform 0.1.0-SNAPSHOT                            [1/6]
+[INFO] Building auth-client 0.1.0-SNAPSHOT                                [2/6]
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building reservation-service 0.1.0-SNAPSHOT                        [3/6]
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Tests run: 254, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building approval-service 0.1.0-SNAPSHOT                           [4/6]
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building maintenance-service 0.1.0-SNAPSHOT                        [5/6]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building auth-acceptance 0.1.0-SNAPSHOT                            [6/6]
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-16T15:04:30+08:00

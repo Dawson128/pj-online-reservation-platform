@@ -1,0 +1,136 @@
+
+Thanks for using JUnit! Support its development at https://junit.org/sponsoring
+
+╷
+├─ JUnit Platform Suite ✔
+├─ JUnit Jupiter ✔
+│  ├─ ReservationCreationTest ✔
+│  │  ├─ invalidConfigIsNeverSilentlyReplaced(long, int, int) ✔
+│  │  │  ├─ [1] 0, 4, 7 ✔
+│  │  │  ├─ [2] 1, 0, 7 ✔
+│  │  │  ├─ [3] 1, 9, 7 ✔
+│  │  │  ├─ [4] 1, 4, 0 ✔
+│  │  │  └─ [5] 1, 4, 8 ✔
+│  │  ├─ checkedInStillBlocksAnotherRoom() ✔
+│  │  ├─ rejectionIdentifiesFieldAndReason(String, String, String, String) ✔
+│  │  │  ├─ [1] 24T09:30, 24T11:00, start, 整点 ✔
+│  │  │  ├─ [2] 24T09:00, 24T10:30, end, 整点 ✔
+│  │  │  ├─ [3] 24T08:00, 24T10:00, start, 晚于当前 ✔
+│  │  │  ├─ [4] 31T09:00, 31T10:00, start, 7 天 ✔
+│  │  │  ├─ [5] 24T09:00, 24T09:00, end, 至少为 1 小时 ✔
+│  │  │  └─ [6] 24T09:00, 24T14:00, end, 最多为 4 小时 ✔
+│  │  ├─ TC_A_CREATE_17_snapshotSurvivesConfigChange() ✔
+│  │  ├─ timeRules(String, String, String, int, int, String, String) ✔
+│  │  │  ├─ TC-A-CREATE-01 ✔
+│  │  │  ├─ TC-A-CREATE-02 ✔
+│  │  │  ├─ TC-A-CREATE-03 ✔
+│  │  │  ├─ TC-A-CREATE-04 ✔
+│  │  │  ├─ TC-A-CREATE-05 ✔
+│  │  │  ├─ TC-A-CREATE-06 ✔
+│  │  │  ├─ TC-A-CREATE-07 ✔
+│  │  │  ├─ TC-A-CREATE-08 ✔
+│  │  │  ├─ TC-A-CREATE-09 ✔
+│  │  │  ├─ TC-A-CREATE-10 ✔
+│  │  │  ├─ TC-A-CREATE-11 ✔
+│  │  │  ├─ TC-A-CREATE-12 ✔
+│  │  │  ├─ TC-A-CREATE-13 ✔
+│  │  │  ├─ TC-A-CREATE-14 ✔
+│  │  │  ├─ TC-A-CREATE-15 ✔
+│  │  │  ├─ TC-A-CREATE-16 ✔
+│  │  │  ├─ TC-A-CREATE-20 ✔
+│  │  │  ├─ CROSS_DAY_TOO_LONG ✔
+│  │  │  ├─ START_MINUTE ✔
+│  │  │  ├─ START_SECOND ✔
+│  │  │  ├─ START_MILLI ✔
+│  │  │  └─ SUB_SECOND ✔
+│  │  ├─ sameOwnerAcrossRooms(String, String, String, boolean) ✔
+│  │  │  ├─ TC-A-CREATE-18 ✔
+│  │  │  ├─ TC-A-CREATE-19 ✔
+│  │  │  ├─ LEFT_ADJACENT ✔
+│  │  │  └─ ENCLOSES ✔
+│  │  └─ cancelledOrDifferentOwnerDoesNotBlock() ✔
+│  └─ ReservationLifecycleTest ✔
+│     ├─ TC_A_MAINT_05_preserveTimeBeforeMaintenance() ✔
+│     ├─ maintenanceCutoff(String, String, Status, String, boolean) ✔
+│     │  ├─ TC-A-MAINT-01 ✔
+│     │  ├─ TC-A-MAINT-02 ✔
+│     │  └─ TC-A-MAINT-03 ✔
+│     ├─ midnight(String, String, String, boolean) ✔
+│     │  ├─ TC-A-ACTION-10 ✔
+│     │  ├─ TC-A-ACTION-11 ✔
+│     │  └─ TC-A-ACTION-12 ✔
+│     ├─ TC_A_ACTION_15_repeatKeepsFirstTimestamp() ✔
+│     ├─ noShow(String, String) ✔
+│     │  ├─ TC-A-ACTION-16 ✔
+│     │  └─ TC-A-ACTION-17 ✔
+│     ├─ TC_A_MAINT_09_liftingRestrictionNeverRestoresReservation() ✔
+│     ├─ window(String, String, Status) ✔
+│     │  ├─ TC-A-ACTION-05 ✔
+│     │  ├─ TC-A-ACTION-06 ✔
+│     │  ├─ TC-A-ACTION-07 ✔
+│     │  ├─ TC-A-ACTION-08 ✘ expected: <CANCELLED_NO_SHOW> but was: <CHECKED_IN>
+│     │  ├─ TC-A-ACTION-09 ✔
+│     │  └─ LOCK_WAIT ✔
+│     ├─ TC_A_ACTION_13_wrongRoomOrInvalidCode() ✔
+│     ├─ TC_A_ACTION_14_noCheckInAfterMaintenance() ✔
+│     ├─ TC_A_ACTION_26_noReminderAfterCancel() ✔
+│     ├─ TC_A_MAINT_07_noOverwriteOfTerminalState() ✔
+│     ├─ TC_A_ACTION_01_cancelBeforeStart() ✔
+│     ├─ TC_A_MAINT_06_endWinsTie() ✔
+│     ├─ TC_A_ACTION_04_newCancelCannotReleaseTwice() ✔
+│     ├─ knownImpactAndDelayedScanAgree(String) ✔
+│     │  ├─ TC-A-MAINT-04 09:14:30 ✔
+│     │  ├─ TC-A-MAINT-04 09:15 ✔
+│     │  └─ TC-A-MAINT-04 09:15:30 ✔
+│     ├─ TC_A_ACTION_19_completionAtEnd() ✔
+│     ├─ TC_A_MAINT_08_confirmationIsEffectiveImmediately() ✔
+│     ├─ TC_A_ACTION_02_atStartIsTooLateToCancel() ✔
+│     ├─ reminders(String, String, String, Reminder, boolean) ✔
+│     │  ├─ TC-A-ACTION-21 ✔
+│     │  ├─ EARLY_DELAY ✔
+│     │  ├─ BEFORE_DEADLINE ✔
+│     │  ├─ TC-A-ACTION-22 ✔
+│     │  ├─ TC-A-ACTION-23 ✔
+│     │  ├─ TC-A-ACTION-24 ✔
+│     │  ├─ BEFORE_EARLY ✔
+│     │  ├─ EXPIRED_EARLY ✔
+│     │  ├─ BEFORE_LATE ✔
+│     │  └─ LATE_BOOKING ✔
+│     ├─ TC_A_ACTION_20_noEarlyCompletion() ✔
+│     ├─ TC_A_ACTION_03_noCancelAfterCheckIn() ✔
+│     ├─ TC_A_ACTION_25_noReminderAfterCheckIn() ✔
+│     ├─ repeatAfterEndAlsoSettles(String) ✔
+│     │  ├─ TC-A-ACTION-19 repeat at 10:00 ✔
+│     │  └─ TC-A-ACTION-19 repeat at 10:01 ✔
+│     └─ TC_A_ACTION_18_noRepeatedViolation() ✔
+└─ JUnit Vintage ✔
+
+Failures (1):
+  JUnit Jupiter:ReservationLifecycleTest:window(String, String, Status):TC-A-ACTION-08
+    MethodSource [className = 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', methodName = 'window', methodParameterTypes = 'java.lang.String, java.lang.String, cn.edu.campus.reservation.g1.domain.Reservation$Status']
+    => org.opentest4j.AssertionFailedError: expected: <CANCELLED_NO_SHOW> but was: <CHECKED_IN>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+       cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest.window(ReservationLifecycleTest.java:85)
+       java.base/java.lang.reflect.Method.invoke(Method.java:580)
+       java.base/java.util.Optional.ifPresent(Optional.java:178)
+       java.base/java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:184)
+       [...]
+
+Test run finished after 106 ms
+[        16 containers found      ]
+[         0 containers skipped    ]
+[        16 containers started    ]
+[         0 containers aborted    ]
+[        16 containers successful ]
+[         0 containers failed     ]
+[        86 tests found           ]
+[         0 tests skipped         ]
+[        86 tests started         ]
+[         0 tests aborted         ]
+[        85 tests successful      ]
+[         1 tests failed          ]

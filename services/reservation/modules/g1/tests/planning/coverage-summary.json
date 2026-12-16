@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "baseline_id": "G1-A-domain-6fd6166",
+  "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+  "structurally_valid": true,
+  "gate": "passed",
+  "gate_met": true,
+  "semantic_reviews_complete": true,
+  "requirements": 3,
+  "obligations": 55,
+  "applicable": 55,
+  "na": 0,
+  "cases": 55,
+  "counts": {
+    "designed": 55,
+    "executed": 55,
+    "passed": 55
+  },
+  "percent": {
+    "designed": 100.0,
+    "executed": 100.0,
+    "passed": 100.0
+  },
+  "gaps": [],
+  "limits": "结构与哈希校验不证明原文拆分完备、断言有效或执行记录真实；须阅读来源与证据。"
+}
