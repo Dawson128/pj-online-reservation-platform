@@ -25,16 +25,16 @@ import java.util.UUID;
 /**
  * G4-L02 的写路径：M2（整室批准）与 M3（维修）写台账的唯一入口。
  *
- * <p><b>本批范围</b>：只实现 {@code WHOLE} / {@code REPAIR} 两类来源的建立、释放与拒绝落痕。
- * 个人预约（{@code PERSONAL}）与管理端主数据变更尚未接入——它们各自有不同的锁序
- * （个人创建要先取用户锁），不能与这条路径混在一个命令联合里草率实现。
+ * <p>只受理 {@code WHOLE} / {@code REPAIR} 两类来源命令。涉及本室个人预约的到期结算
+ * 和维修取消由 G1 在同一事务处理，G4 同步台账。
  *
  * <p><b>执行的固定顺序</b>（技术 §7.1—§7.3）：
  * <ol>
  *   <li>幂等重放：先按 {@code operationId} 查持久裁决，命中即返回，<b>不再取锁</b>；</li>
- *   <li>取房间行锁：{@code SELECT ... FOR UPDATE}，本路径唯一的锁；</li>
+ *   <li>取房间行锁：{@code SELECT ... FOR UPDATE}，之后才可按预约 ID 顺序锁定本室记录，禁止再取用户锁；</li>
  *   <li>旧版本拒绝：来源版本不高于已处理版本时直接拒绝，不写墓碑；</li>
  *   <li>终态保护：已有终态记录的来源不得复活；</li>
+ *   <li>整室批准先结算本室到期预约，再读取有效来源，业务拒绝仍保留结算事实；</li>
  *   <li>冲突裁决：整室批准与生效的整室占用/维修重叠即拒绝；维修允许建立并失效重叠的整室批准；</li>
  *   <li>写台账 + 历史 + 游标 + 裁决结果，一次提交。</li>
  * </ol>
@@ -42,9 +42,7 @@ import java.util.UUID;
  * <p><b>为什么先查重放再取锁</b>：重放请求不应排队等锁，也不应影响正在进行的写事务。
  * 顺序反过来会让一次网络重试把并发度拖垮。
  *
- * <p><b>未做（明确记录）</b>：受影响个人预约的系统取消由 G1 负责，本批未接，
- * 因此 E02 的 {@code affectedPersonalCount} 恒为 0；E01 目前只由维修失效整室批准触发，
- * 管理员停用（ADMIN）导致失效的事件待主数据批次补。
+ * 维修在同一房间事务内结算个人预约并记录受影响数量。
  */
 @Service
 @Profile("!shell")
@@ -56,6 +54,9 @@ public class SourceClaimCoordinator {
     private final ResourceWriteRepository repository;
     private final TransactionJournal journal;
     private final G4EventFactory events;
+    @org.springframework.beans.factory.annotation.Autowired
+    private MaintenanceLink maintenance;
+
     private final ClaimPolicy policy = new ClaimPolicy();
 
     public SourceClaimCoordinator(ResourceWriteRepository repository,
@@ -76,6 +77,17 @@ public class SourceClaimCoordinator {
      */
     @Transactional
     public ClaimOutcome execute(SourceClaimCommand command) {
+        return execute(command,null,null);
+    }
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public ClaimOutcome executeLocked(SourceClaimCommand command,
+            cn.edu.campus.reservation.g1.api.ReservationTypes.TxContext context) {
+        if (!command.roomId().equals(context.roomId())) throw new IllegalArgumentException("房间上下文不一致");
+        return execute(command,context.lockedAt(),context.traceId());
+    }
+
+    private ClaimOutcome execute(SourceClaimCommand command,Instant lockedAt,UUID traceId) {
         Objects.requireNonNull(command, "command 不能为空");
 
         Optional<OperationResultRow> stored = repository.findOperationResult(command.operationId());
@@ -88,6 +100,8 @@ public class SourceClaimCoordinator {
             throw new RoomNotFoundException(command.roomId());
         }
 
+        stored = repository.findOperationResult(command.operationId());
+        if (stored.isPresent()) return replay(stored.get(), command);
         Optional<SourceCursorRow> cursor = repository.findCursor(command.sourceType(), command.sourceId());
         if (cursor.isPresent() && command.sourceVersion() <= cursor.get().maxVersion()) {
             // 旧命令：不写墓碑。重复投递不得产生新的台账事实。
@@ -97,7 +111,14 @@ public class SourceClaimCoordinator {
         }
 
         return switch (command) {
-            case SourceClaimCommand.Create create -> create(create);
+            case SourceClaimCommand.Create c -> {
+                if (c.sourceType()!=SourceType.REPAIR || maintenance==null) yield create(c, room.get());
+                // HTTP already owns the room lock. Direct calls must discard pre-lock timestamps.
+                Instant effective=lockedAt==null?maintenance.lockedTime():lockedAt;
+                yield create(new SourceClaimCommand.Create(c.sourceType(),c.sourceId(),c.roomId(),c.operationId(),
+                        c.requestDigest(),c.sourceVersion(),c.actorId(),effective,effective,c.endAt(),c.reason(),
+                        traceId == null ? c.traceId() : traceId), room.get());
+            }
             case SourceClaimCommand.Release release -> release(release);
         };
     }
@@ -106,7 +127,7 @@ public class SourceClaimCoordinator {
     // 建立
     // ------------------------------------------------------------------
 
-    private ClaimOutcome create(SourceClaimCommand.Create command) {
+    private ClaimOutcome create(SourceClaimCommand.Create command, RoomRow room) {
         Optional<ClaimRecord> existing = repository.findClaim(command.sourceType(), command.sourceId());
         if (existing.isPresent()) {
             ClaimRecord claim = existing.get();
@@ -117,6 +138,10 @@ public class SourceClaimCoordinator {
             }
             return new ClaimOutcome.Declined(ClaimRejectionCode.SOURCE_TERMINAL,
                     "来源已有终态记录（" + claim.state() + "），晚到的建立不得复活", false);
+        }
+
+        if (command.sourceType() == SourceType.WHOLE && maintenance != null) {
+            maintenance.settleBeforeWhole(room, command.operationId());
         }
 
         // 无结束时间的维修：查询不设上界，裁决用 OPEN_ENDED 表达"往后一直封锁"
@@ -133,7 +158,8 @@ public class SourceClaimCoordinator {
                 command.sourceType(), new Interval(command.startAt(),
                         command.endAt() == null ? OPEN_ENDED : command.endAt()), existingForPolicy);
 
-        if (!decision.allowed()) {
+        if (!decision.allowed() || (command.sourceType() == SourceType.WHOLE
+                && maintenance != null && maintenance.blocked(command))) {
             return declineWithTombstone(command, ClaimRejectionCode.RESOURCE_CONFLICT,
                     "该时段已被整室占用或维修封锁");
         }
@@ -150,7 +176,8 @@ public class SourceClaimCoordinator {
                 command.sourceVersion());
 
         // 维修优先：与之重叠的整室批准失效（系统取消）。
-        // 注意：受影响个人预约的系统取消由 G1 负责，本批未接；E01 事件也未发（见类注释）。
+        int personalCount = command.sourceType() == SourceType.REPAIR && maintenance != null
+                ? maintenance.repair(command) : 0;
         for (UUID targetId : decision.wholeClaimsToInvalidate()) {
             ClaimRecord target = activeWhole.stream()
                     .filter(row -> row.id().equals(targetId))
@@ -163,7 +190,7 @@ public class SourceClaimCoordinator {
             }
             repository.insertHistory(targetId, UUID.randomUUID(), ClaimState.INVALIDATED,
                     command.now(), command.now(), "维修占用导致整室批准失效", command.operationId(),
-                    command.sourceVersion());
+                    target.sourceVersion());
         }
 
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
@@ -186,16 +213,16 @@ public class SourceClaimCoordinator {
             journal.enqueue(new TransactionJournal.OutboxDraft(
                     built.eventId(), G4EventFactory.CLAIM_INVALIDATED, "WHOLE", target.sourceId(),
                     ledgerVersion, command.roomId(), command.now(), command.actorId(),
-                    actorKind(command.actorId()), command.operationId(), command.operationId(),
+                    actorKind(command.actorId()), command.traceId(), command.operationId(),
                     built.payload()));
         }
         if (command.sourceType() == SourceType.REPAIR) {
             G4EventFactory.BuiltEvent impact = events.maintenanceImpactApplied(
-                    command, decision.wholeClaimsToInvalidate().size(), 0);
+                    command, decision.wholeClaimsToInvalidate().size(), personalCount);
             journal.enqueue(new TransactionJournal.OutboxDraft(
                     impact.eventId(), G4EventFactory.MAINTENANCE_IMPACT_APPLIED, "REPAIR",
                     command.sourceId(), 1L, command.roomId(), command.now(), command.actorId(),
-                    actorKind(command.actorId()), command.operationId(), command.operationId(),
+                    actorKind(command.actorId()), command.traceId(), command.operationId(),
                     impact.payload()));
         }
 

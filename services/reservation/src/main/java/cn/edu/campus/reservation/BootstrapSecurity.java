@@ -13,7 +13,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class BootstrapSecurity {
     @Bean
-    SecurityFilterChain bootstrapFilterChain(HttpSecurity http,Environment environment,ObjectProvider<ApiAccessRule> rules) throws Exception {
-        return CampusHttpSecurity.build(http,environment,rules.orderedStream().toList(),"/api/m1/");
+    SecurityFilterChain bootstrapFilterChain(HttpSecurity http,Environment environment,ObjectProvider<ApiAccessRule> rules,
+            ObjectProvider<CampusHttpSecurity.DenialAudit> audits) throws Exception {
+        return CampusHttpSecurity.build(http,environment,rules.orderedStream().toList(),"/api/m1/",audits.orderedStream().toList());
     }
 }

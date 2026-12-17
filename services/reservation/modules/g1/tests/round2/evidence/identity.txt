@@ -1,0 +1,6 @@
+identity probe 05cfc9dbf8b6b329ca7ff960052c4e77bb9ea38ec3744626adbcc40c41414e22
+2026-12-17 00:39:23 200 /api/m1/reservation-rules c1191779-42a4-43a1-b460-eea88a9376f6
+CHECK switched identity 1280 writes=1 old form absent
+2026-12-17 00:39:26 200 /api/m1/reservation-rules 1739f0d0-17a0-4c01-a562-25098fd6c79f
+CHECK switched identity 390 writes=1 old form absent
+PASS UI-32

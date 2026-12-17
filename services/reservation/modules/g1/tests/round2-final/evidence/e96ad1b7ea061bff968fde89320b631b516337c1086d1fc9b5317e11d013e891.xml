@@ -1,0 +1,28 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="1.732" tests="25" errors="0" skipped="0" failures="0">
+  <testcase name="wholeSettlesUnscannedAfterLock(boolean)[1]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.069">
+    </testcase>
+  <testcase name="wholeSettlesUnscannedAfterLock(boolean)[2]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.085" />
+  <testcase name="wholeAndPersonalCompeteForRoom(String)[1]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.072" />
+  <testcase name="wholeAndPersonalCompeteForRoom(String)[2]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.048" />
+  <testcase name="threeWritersUseTimeAfterRoomLock(int)[1]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.071" />
+  <testcase name="threeWritersUseTimeAfterRoomLock(int)[2]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.067" />
+  <testcase name="threeWritersUseTimeAfterRoomLock(int)[3]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.076" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[1]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.057" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[2]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.058" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[3]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.05" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[4]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.05" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[5]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.052" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[6]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.055" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[7]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.052" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[8]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.056" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[9]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.05" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[10]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.051" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[11]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.053" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[12]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.055" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[13]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.051" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[14]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.051" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[15]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.05" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[16]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.059" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[17]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.054" />
+  <testcase name="scanMaintenanceCheckIn(int, String)[18]" classname="cn.edu.campus.reservation.integration.ReservationOrderingIT" time="0.052" />
+</testsuite>

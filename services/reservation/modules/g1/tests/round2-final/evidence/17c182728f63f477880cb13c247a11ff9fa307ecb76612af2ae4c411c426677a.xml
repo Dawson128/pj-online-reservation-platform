@@ -1,0 +1,10 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="13.293" tests="8" errors="0" skipped="0" failures="0">
+  <testcase name="failedLedgerHistoryRollsBackIntentAndReservationThenSameKeySucceeds" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.324" />
+  <testcase name="a4_04_wholeSettlesOverduePersonalAndTechnicalFailureRollsBackBoth" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.384" />
+  <testcase name="sameKeyAfterTwoAbsentProbesReplaysEvenAfterCancellation" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.237" />
+  <testcase name="twoStudentsCannotOccupyTheSameSeatButAdjacentTimesAreAllowed" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.218" />
+  <testcase name="a4_04_checkedInStillBlocksWholeButIndependentNoShowCommits" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.241" />
+  <testcase name="lastRepairBatchFailureRollsBackBothPagesThenRetryCancelsExactly101" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="11.603" />
+  <testcase name="oneUserCannotBookOverlappingTimesAcrossRooms" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.171" />
+  <testcase name="invalidTimePrecedesSeatConflictAndDoesNotCreateIntent" classname="cn.edu.campus.reservation.integration.ReservationConcurrencyIT" time="0.109" />
+</testsuite>

@@ -1,0 +1,22 @@
+{
+  "structure": {
+    "exit_code": 0,
+    "gate_met": true,
+    "errors": []
+  },
+  "design": {
+    "exit_code": 0,
+    "gate_met": true,
+    "errors": []
+  },
+  "execution": {
+    "exit_code": 1,
+    "gate_met": false,
+    "errors": []
+  },
+  "passed": {
+    "exit_code": 1,
+    "gate_met": false,
+    "errors": []
+  }
+}

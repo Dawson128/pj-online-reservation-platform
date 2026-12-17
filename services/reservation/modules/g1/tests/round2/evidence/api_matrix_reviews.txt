@@ -1,0 +1,113 @@
+api_matrix_reviews.py 697ea8b5c0b4e751c04c68a0befef3f8f37a7d70c97c37c84a57915c68112e7a
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:01.079526+08:00 fca95b13ed6daf2b4d2bdfa496cea6b4
+POST reservations/bdd657ff-47d2-44a0-9c47-7e1489ca36e6/cancel 409 STATE_CONFLICT e6330f71-0d9a-413e-a2c3-b8f95905a78a
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P06-19
+POST reservations/bdd657ff-47d2-44a0-9c47-7e1489ca36e6/check-in 409 STATE_CONFLICT ce4638dd-acfc-422d-bd02-d4d61b51c272
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P07-21
+POST admin/roles 201 OK 8ba9a098-6125-4799-bb94-ff0e336659e5
+GET admin/accounts 200 OK 10d2c12d-0694-4d0c-bd3c-07aaa43b869c
+POST admin/accounts 201 OK 8a16d6bb-5a36-46e6-a68d-424e9506b8a7
+GET auth/me 200 OK b6c8686e-5a7f-4917-9198-4d7104643abf
+GET rooms/9920c53b-25b7-4836-ae87-66f2cf65156e/display-code 404 NOT_FOUND 8b9d76ea-ef58-440f-b705-8c2534bfd2fe
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P08-09
+POST admin/roles 201 OK ff317b2b-f3a1-476b-a75c-56c82cf28a39
+GET admin/accounts 200 OK e849fc5b-549e-4560-bf74-f5baf75fb50c
+POST admin/accounts 201 OK b4370020-d095-43db-aced-f88f3676272b
+GET auth/me 200 OK 8f211e81-5d0f-47af-a07d-135dee93f84d
+POST admin/roles 201 OK 0b72531e-d958-48a0-b7b5-c2dfb7b9113b
+GET admin/accounts 200 OK de73ef97-3a04-443a-8f6f-70f1471c04ca
+POST admin/accounts 201 OK 6e91fa24-1990-406a-ab41-bcd4406b96a0
+GET auth/me 200 OK 849c8455-a6ed-4102-88f0-d53080f61c8a
+GET violations 403 FORBIDDEN 69edb709-b029-47fc-be41-1ffc220572fa
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P09-09
+GET admin/appeals 403 FORBIDDEN 9db06ee3-c466-4885-88a9-8bc4a98b0306
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P11-09
+GET admin/appeals 200 OK b3699d35-d33c-4086-9607-81902de887dc
+GET admin/appeals 200 OK e796e63d-1e82-4c28-a0ee-7ad8a539f88f
+PASS P11-07
+GET admin/appeals 200 OK dea5abc6-9984-4c52-bad8-5cac5040100b
+PASS P11-08
+POST admin/roles 201 OK 0d4d73c3-6acd-449c-9f82-b73cc6d71850
+GET admin/accounts 200 OK 743a78ea-19ea-4344-9cd6-0be9354b133b
+POST admin/accounts 201 OK c4ca8d3e-908e-42ce-a70e-5a2e03a109c4
+GET auth/me 200 OK 91ac2a35-ea7a-44e1-9b1b-2b2cd77b546f
+POST admin/appeals/31cedefe-afb4-4caa-9ffa-dba0a03412fe/decision 404 NOT_FOUND aa6c9830-e504-4150-bf4e-5e6396248f0f
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P13-25
+POST admin/roles 201 OK 56b2466b-ca34-4bdd-90ff-5c4bff5178b1
+GET admin/accounts 200 OK c85ff738-dbb3-4aeb-8a50-3edcc67474b0
+POST admin/accounts 201 OK 7e2438de-e103-4521-891a-935de06e6fce
+GET auth/me 200 OK 103ab851-349f-4fbf-a7d2-a7aacca1c7c2
+POST admin/violations/4491041e-7189-4c33-99c1-a285a5b67d3b/correct 404 NOT_FOUND b40a84d4-4214-4832-8d6c-93d450a2759d
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+PASS P14-24
+POST admin/roles 201 OK 6237511c-94c0-4c58-9545-2f8cd0ea9cf5
+POST admin/roles 201 OK 5d4545b6-1c5b-4f72-969f-d31a5496e525
+GET admin/accounts 200 OK f363f6b5-b9b0-4db2-bc1a-8c988249ce3e
+POST admin/accounts 201 OK ad13a69d-34be-4697-9563-f01d2d3d4441
+GET violations 200 OK 983794ae-fe6b-4724-b499-56a285215e3c
+POST admin/violations/4491041e-7189-4c33-99c1-a285a5b67d3b/correct 403 FORBIDDEN 364c8616-923b-4b42-ac9d-e60c74144e02
+CHECK unchanged 256e2ac4e4f2277864d1fd61d00808e6
+POST admin/roles 201 OK 93e8c5bc-8147-49fd-bbb6-6b4b91b1901f
+GET admin/accounts 200 OK d2b7cc65-5623-4790-b047-f7fc133ba2f6
+POST admin/accounts 201 OK 68d1846c-6d8c-479e-b76c-43abb52d4007
+GET auth/me 200 OK 9779625f-072f-4329-96f0-2610bd52bbff
+POST admin/roles 201 OK babb12a2-74f2-48db-961e-120d6f9ac606
+GET admin/accounts 200 OK 24adb7bc-e04f-4885-a0fb-29d4d4b3cf8b
+POST admin/accounts 201 OK 8ece61e6-07e2-408b-b5ee-e062ad78e27b
+GET auth/me 200 OK 495cb764-9ba3-47ae-9e8f-c8bf0f589e18
+GET audit-events 200 OK 78476e25-46cd-4c60-b5c1-2975cd43495c
+GET audit-events 200 OK f79e3a38-44ac-4158-8968-5307e97f0ca9
+GET auth/me 200 OK 4bc12a70-be2d-4ee4-9e73-f3226b504f65
+GET audit-events 200 OK 96031427-f7ee-48aa-89ce-164788ec1de3
+GET audit-events/3f129929-2e43-49fa-8e1e-e01e9a5a6cbe 404 NOT_FOUND 3e2ef22a-dbcb-4133-901b-5249cf952e08
+CHECK scoped P14 denial visible only in target room 364c8616-923b-4b42-ac9d-e60c74144e02
+CHECK readable violation, correction scope in the other room only
+POST violations/2b2652e9-2fe5-439b-870a-42c28836199e/appeals 201 OK 2daef3ae-6bac-4af8-a353-ad068609fa41
+GET admin/accounts 200 OK 6d387f0a-a6d8-4284-a0db-7d9852c7a577
+PUT admin/accounts/51715057-fcbe-4ff2-8df2-f537cefeeabe/roles 200 OK 48e86c6d-0b3c-4232-a053-da06d2472945
+GET auth/me 200 OK e2fdd34a-45b7-4b5a-9ba4-d393ff38435a
+POST violations/2b2652e9-2fe5-439b-870a-42c28836199e/appeals 403 FORBIDDEN 29a0763c-23cc-4161-8309-a3d05e06783f
+CHECK unchanged 81088319095c4281474b10825bba9c80
+CHECK original key refused after removal of violation:appeal
+PUT admin/accounts/51715057-fcbe-4ff2-8df2-f537cefeeabe/roles 200 OK 8b554ffa-a959-48ba-b3a1-9bba8e028e03
+PASS P10-13
+POST admin/appeals/31cedefe-afb4-4caa-9ffa-dba0a03412fe/decision 200 OK d7dd5a02-8078-415d-b6d5-3eccc7dbae09
+GET admin/accounts 200 OK 146f3067-ca98-4f64-a52d-d076a4dbf344
+PUT admin/accounts/88eb6df3-4e46-4980-b36b-ae51bed5b2d2/roles 200 OK 2e261c3f-3ca5-4bd1-83f4-0e12be5cb0a0
+GET auth/me 200 OK de3d6a8e-b16a-468c-ac8c-d2efa585f518
+POST admin/appeals/31cedefe-afb4-4caa-9ffa-dba0a03412fe/decision 403 FORBIDDEN 4b0a678b-99d7-4100-b5ca-cda9ed20eb26
+CHECK unchanged 4f8cae63f82110c94180bf8cd4e13964
+CHECK original key refused after removal of violation:review
+PUT admin/accounts/88eb6df3-4e46-4980-b36b-ae51bed5b2d2/roles 200 OK 0ec34d32-bdaf-4442-8b9b-07d569ba3671
+PASS P13-11
+GET admin/appeals 200 OK da0035f3-2bbf-493b-b07d-12d019ca9fe9
+PASS P11-01
+POST admin/violations/4491041e-7189-4c33-99c1-a285a5b67d3b/correct 200 OK e5a3e62d-516f-481e-a577-2d67c3758a23
+PASS P14-15
+GET admin/accounts 200 OK ce83cf63-8eeb-4257-8df2-2424aad2b514
+PUT admin/accounts/88eb6df3-4e46-4980-b36b-ae51bed5b2d2/roles 200 OK bdd3dbef-e52c-4312-bf7b-237573429a2c
+GET auth/me 200 OK 52241d9e-e09c-4c16-ba10-a190b09144a9
+POST admin/violations/4491041e-7189-4c33-99c1-a285a5b67d3b/correct 403 FORBIDDEN ab5b1701-e881-4fdd-8649-bbacb3100926
+CHECK unchanged d263826a003ae50c8c75df480d3b2bfb
+CHECK original key refused after removal of violation:correct
+PUT admin/accounts/88eb6df3-4e46-4980-b36b-ae51bed5b2d2/roles 200 OK d7a5160d-2553-484f-a638-4dec495041b3
+PASS P14-10
+POST violations/4491041e-7189-4c33-99c1-a285a5b67d3b/appeals 409 STATE_CONFLICT 7b7975b9-9076-486d-a346-766e4b20b8f8
+CHECK unchanged d263826a003ae50c8c75df480d3b2bfb
+PASS P10-03
+GET violations 200 OK fac06ad2-c7db-4109-adcd-03b20e6ff246
+GET violations 200 OK ed3cf960-fcbf-4e3f-879b-95df42e32e34
+PASS P09-07
+GET violations 200 OK 9ef53f61-4bb3-4de0-92de-71085f8d6806
+PASS P09-08
+GET violations 200 OK a4d2a16c-368e-42dd-bb5f-aa06ef077e8a
+PASS P09-02

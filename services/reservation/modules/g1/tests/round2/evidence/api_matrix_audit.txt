@@ -1,0 +1,42 @@
+api_matrix_audit.py 3c9e4f9380c4584b84390d9780c213f99d07450f4740115ddbaf03df795019a1
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:01.080232+08:00 63ad41b5ae9459f800f092ad1cd68a6a
+POST admin/roles 201 OK 08a46042-d2d1-4a60-9c8a-6c97c1967d42
+GET admin/accounts 200 OK e3541c24-904f-463f-a3f4-8be2c40b9fb3
+POST admin/accounts 201 OK d9acb18f-c061-477a-a435-ca685d7345f4
+GET auth/me 200 OK 66947d6f-370b-4c46-9f0b-b13c4cbef6cb
+POST reservations/2c75ce61-26c7-42ad-9c57-d885dfa3ff29/check-in 404 NOT_FOUND 1573d297-37d4-40db-8e93-b312d0034086
+CHECK unchanged 63ad41b5ae9459f800f092ad1cd68a6a
+GET audit-events 200 OK 3b791031-3978-4d10-916c-6df4dd3be6ec
+GET audit-events 200 OK af7fb8fd-548b-46de-a8b2-a366c619d310
+GET audit-events 200 OK f2514497-3307-4a9f-b44b-9f5e02fe63a0
+GET auth/me 200 OK 91b77857-0f39-4fce-8c0e-ed287b506090
+GET audit-events 200 OK d2bfb77c-ca4e-4594-9114-9c8ce4ca392e
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 404 NOT_FOUND 8558e197-c1e1-4dee-9a6f-a63385b2522d
+PASS AUD-02
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 200 OK 0cd8ee9d-61e4-4dcc-ac66-d69d724a8259
+CHECK audit mutation refused POST 401
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 200 OK 19485655-da7c-408f-8027-bf03f9537d5e
+CHECK audit mutation refused PUT 401
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 200 OK 2ac688f4-19c1-479b-962b-198aa84bcf37
+CHECK audit mutation refused PATCH 401
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 200 OK a26cf27f-45ba-4377-a381-9e6523c36b58
+CHECK audit mutation refused DELETE 401
+GET audit-events/796bd102-a3ba-448d-8c90-24ddfa6a5fca 200 OK 66e57505-ef65-4259-adf3-b77d984430f0
+PASS AUD-03
+GET auth/me 200 OK 18c7c852-ef79-4dfd-b0b8-f47216f59be4
+POST reservations 201 OK 5166bf89-ab68-4dcc-ae3d-84d95264cbbf
+POST reservations/075e080b-c7d5-4c59-a6bf-66a8e4e78716/cancel 200 OK 81cb1f55-5a41-4aa4-a35d-991bc23f15fa
+GET audit-events 200 OK 8300bf5e-d5a9-4145-b748-fb546d884264
+GET audit-events 200 OK ce1a9666-d720-4f91-bfc3-a8f87ae6096b
+GET audit-events 200 OK e9c2037a-40d3-47fc-9d66-bd2861c3bdd6
+GET reservations/075e080b-c7d5-4c59-a6bf-66a8e4e78716 200 OK 11fccfc6-880b-4105-a080-7564645ce291
+PASS AUD-04
+GET admin/rooms/45fe7614-5fd1-4147-ae66-6c6b80a3d608/claims 200 OK c3e60038-4725-4b0c-9cc8-c8489f77d407
+GET admin/claims/3a5413c9-dc78-458b-a51a-200f341f720c/history 200 OK a55a27c7-64f6-45fe-8bdb-fcf2968a991c
+GET audit-events/ecaacc11-1200-3448-8459-7caa92acd7bf 200 OK a630ce76-c5ff-4bea-aab2-9ac572bd0580
+GET audit-events/9b526922-e92b-313b-9817-ace6d609a2e0 200 OK bf3b438e-72e8-4ba8-8e49-d76194b3a59f
+GET reservations/075e080b-c7d5-4c59-a6bf-66a8e4e78716 200 OK e6f47712-5c68-47e5-965f-cdcaf0522c11
+PASS AUD-05

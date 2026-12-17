@@ -130,6 +130,32 @@ class AvailabilityServiceTest {
     }
 
     @Test
+    void a1_01_studentRoomSummarizesDistinctRestrictionsOnlyWhenFull() {
+        FakeRepository repo = new FakeRepository();
+        repo.rooms.add(room(true, null));
+        repo.seats.addAll(List.of(seat(SEAT_1, "A01"), seat(SEAT_2, "A02"),
+                new SeatRow(UUID.randomUUID(), ROOM, "A03", SocketType.NONE, false, "302 自习室")));
+        repo.opening = Optional.of(openAllDay());
+        repo.claims.add(new ClaimRow(SourceType.PERSONAL, SEAT_1, at("10:00"), at("11:00"), ClaimState.ACTIVE));
+        repo.claims.add(new ClaimRow(SourceType.PERSONAL, SEAT_2, at("10:00"), at("11:00"), ClaimState.ACTIVE));
+        repo.claims.add(new ClaimRow(SourceType.ADMIN, SEAT_2, at("11:00"), at("12:00"), ClaimState.ACTIVE));
+        var student = AvailabilityQuery.fromStrings(PageRequest.firstPage(), WINDOW_START, WINDOW_END,
+                null, null, null, List.of());
+        var service = new AvailabilityService(repo);
+        var full = ((AvailabilityPage.Rooms) service.search(schoolUser(), student, Kind.ROOM)).page().items().getFirst();
+        assertEquals(0, full.availableSeatCount());
+        assertEquals(List.of(UnavailableReason.SEAT_DISABLED, UnavailableReason.ADMIN_RESTRICTION,
+                UnavailableReason.PERSONAL_OCCUPIED), full.reasons());
+        var diagnostic = ((AvailabilityPage.Rooms) service.search(schoolUser(), query(), Kind.ROOM)).page();
+        assertEquals(List.of(), diagnostic.items().getFirst().reasons());
+
+        repo.claims.removeFirst();
+        var partial = ((AvailabilityPage.Rooms) service.search(schoolUser(), student, Kind.ROOM)).page().items().getFirst();
+        assertEquals(1, partial.availableSeatCount());
+        assertTrue(partial.reasons().isEmpty());
+    }
+
+    @Test
     void wholeRepairWithoutEndBlocksWholeRoom() {
         FakeRepository repo = new FakeRepository();
         repo.rooms.add(room(true, null));
@@ -203,6 +229,29 @@ class AvailabilityServiceTest {
     }
 
     @Test
+    void a1_03_interleavedRoomsAreEvaluatedOncePerStudentSearch() {
+        FakeRepository repo = new FakeRepository();
+        UUID other = UUID.randomUUID();
+        UUID middle = UUID.randomUUID();
+        repo.rooms.add(room(true, null));
+        repo.rooms.add(new RoomRow(other, 1L, "R101", "101 自习室", "一教", "东区",
+                "CLASSROOM", 10, true, null, true, WINDOW_START, WINDOW_START));
+        repo.opening = Optional.of(openAllDay());
+        repo.seats.addAll(List.of(seat(SEAT_1, "A01"),
+                new SeatRow(middle, other, "A02", SocketType.NONE, true, "101 自习室"), seat(SEAT_2, "A03")));
+        var student = AvailabilityQuery.fromStrings(PageRequest.firstPage(), WINDOW_START, WINDOW_END,
+                null, null, null, List.of());
+        var service = new AvailabilityService(repo);
+        var first = ((AvailabilityPage.Seats) service.search(schoolUser(), student, Kind.SEAT)).page();
+        assertEquals(List.of(SEAT_1, middle, SEAT_2), first.items().stream().map(SeatAvailabilityView::seatId).toList());
+        assertEquals(2, repo.seatLoads);
+        repo.claims.add(new ClaimRow(SourceType.PERSONAL, SEAT_1, at("10:00"), at("11:00"), ClaimState.ACTIVE));
+        var refreshed = ((AvailabilityPage.Seats) service.search(schoolUser(), student, Kind.SEAT)).page();
+        assertEquals(List.of(middle, SEAT_2), refreshed.items().stream().map(SeatAvailabilityView::seatId).toList());
+        assertEquals(4, repo.seatLoads);
+    }
+
+    @Test
     void paginationCarriesTotalNotPageSize() {
         FakeRepository repo = new FakeRepository();
         repo.rooms.add(room(true, null));
@@ -260,6 +309,7 @@ class AvailabilityServiceTest {
         private Optional<OpeningData> opening = Optional.empty();
         private long totalOverride = -1L;
         private boolean queried;
+        private int seatLoads;
 
         @Override
         public PageSlice<RoomRow> searchRooms(ResourceScope scope, AvailabilityQuery query) {
@@ -277,6 +327,7 @@ class AvailabilityServiceTest {
 
         @Override
         public List<SeatRow> findSeats(UUID roomId) {
+            seatLoads++;
             return seats.stream().filter(seat -> seat.roomId().equals(roomId)).toList();
         }
 
@@ -329,7 +380,8 @@ class AvailabilityServiceTest {
 
         @Override
         public Optional<ResourceRows.SeatDetailRow> findSeatDetail(UUID seatId) {
-            throw new UnsupportedOperationException("可用性测试不使用管理端座位详情");
+            return findSeat(seatId).map(s -> new ResourceRows.SeatDetailRow(s.id(), 1L, s.roomId(), 1L,
+                    s.code(), s.socketType(), s.enabled(), WINDOW_START, WINDOW_START));
         }
 
         /** Test double only; real JDBC scope/count/page behaviour is covered by JdbcResourceScopeIT. */

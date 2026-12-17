@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-DUE-8-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/77ea55fd7b1d42bd308dbcee15c8b2119244589bdb2b9a33f247503b7d8d758d.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationScanIT",
+        "name": "due_8_backgroundNoShow"
+      },
+      "locator": "due_8_backgroundNoShow",
+      "sha256": "77ea55fd7b1d42bd308dbcee15c8b2119244589bdb2b9a33f247503b7d8d758d",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "77ea55fd7b1d42bd308dbcee15c8b2119244589bdb2b9a33f247503b7d8d758d",
+        "stack": "g1verify180",
+        "original_sha256": "c6a0d24c0cf1cc6ca0dcbfd64ab9e89efac8e4f7aa746f8925daf2eca743e779"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "不早于T且最迟T+60秒完成CANCELLED_NO_SHOW、唯一违约、PERSONAL按09:15释放，实际处理时间可追溯"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationScanIT#due_8_backgroundNoShow"
+      }
+    ]
+  }
+}

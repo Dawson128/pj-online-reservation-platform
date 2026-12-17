@@ -43,6 +43,8 @@ class OpeningCalendarTest {
         OpeningCalendar calendar = standardDay();
 
         assertTrue(calendar.fullyOpen(window(DAY, 9, 10)));
+        assertFalse(calendar.fullyOpen(Interval.of(at(DAY,21,0),at(DAY,22,0).plusMillis(1))));
+        assertTrue(calendar.fullyOpen(Interval.of(at(DAY,21,0),at(DAY,22,0))));
         assertTrue(calendar.fullyOpen(Interval.of(at(DAY, 8, 0), at(DAY, 22, 0))),
                 "端点正好等于开放边界应视为完整覆盖");
     }

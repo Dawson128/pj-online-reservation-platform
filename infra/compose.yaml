@@ -1,6 +1,19 @@
 name: campus-dev
 services:
+  # Development-only capture. SMTP remains inside Compose, the inbox only listens on loopback.
+  mailpit:
+    image: axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [frontend, backend]
+
   postgres:
+    # Docker Desktop may mount executable files noexec. Copy into the container before initdb.
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        install -m 0755 /opt/campus/001-roles.sh /docker-entrypoint-initdb.d/001-roles.sh
+        exec docker-entrypoint.sh postgres
     image: postgres:17.9-bookworm@sha256:47f917f7409eacd22fc5dfb1dee634e1b55cf0c01d1a7eb701be2227a03e0641
     environment:
       POSTGRES_DB: campus
@@ -15,9 +28,9 @@ services:
 
     volumes:
       - campus-db:/var/lib/postgresql/data
-      - ./postgres/001-roles.sh:/docker-entrypoint-initdb.d/001-roles.sh:ro
+      - ./postgres/001-roles.sh:/opt/campus/001-roles.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d campus"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d campus"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -32,6 +45,13 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8081
+      G1_SECRET: ${G1_SECRET:?Run init-env.ps1 -AddServiceTokens}
+      G4_SERVICE_G3_TOKEN: ${G4_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G4_SERVICE_G5_TOKEN: ${G4_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G1_TOKEN: ${G6_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G1_SERVICE_G6_TOKEN: ${G1_SERVICE_G6_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G4_TOKEN: ${G6_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_BASE_URL: "${G6_BASE_URL:-http://maintenance:8083}"
       G5_AUTH_BASE_URL: http://approval:8082
       G5_AUTH_ALLOW_HTTP: 'true' # Local single-host development only; cross-host deployments use HTTPS.
       G5_SERVICE_G1_TOKEN: ${G5_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
@@ -60,6 +80,14 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8082
+      G4_SERVICE_G5_TOKEN: ${G4_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G5_TOKEN: ${G6_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G5_IDEMPOTENCY_HMAC_KEY: ${G5_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
+      G4_BASE_URL: "${G4_BASE_URL:-http://reservation:8081}"
+      G6_BASE_URL: "${G6_BASE_URL:-http://maintenance:8083}"
+      G5_BOOTSTRAP_ENABLED: "${G5_BOOTSTRAP_ENABLED:-false}"
+      G5_BOOTSTRAP_ACCOUNT: "${G5_BOOTSTRAP_ACCOUNT:-admin}"
+      G5_BOOTSTRAP_PASSWORD: "${G5_BOOTSTRAP_PASSWORD:-}"
       G5_SERVICE_G1_TOKEN: ${G5_SERVICE_G1_TOKEN:?Missing G1 service credential}
       G5_SERVICE_G3_TOKEN: ${G5_SERVICE_G3_TOKEN:?Missing G3 service credential}
       G5_SERVICE_G4_TOKEN: ${G5_SERVICE_G4_TOKEN:?Missing G4 service credential}
@@ -88,6 +116,21 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8083
+      G4_SERVICE_G3_TOKEN: ${G4_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G1_TOKEN: ${G6_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G1_SERVICE_G6_TOKEN: ${G1_SERVICE_G6_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G4_TOKEN: ${G6_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G5_TOKEN: ${G6_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G1_ALLOW_HTTP: "${G1_ALLOW_HTTP:-true}"
+      G1_BASE_URL: "${G1_BASE_URL:-http://reservation:8081}"
+      G4_BASE_URL: "${G4_BASE_URL:-http://reservation:8081}"
+      SMTP_HOST: "${SMTP_HOST:-mailpit}"
+      SMTP_PORT: "${SMTP_PORT:-1025}"
+      SMTP_FROM: "${SMTP_FROM:-campus@example.invalid}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_STARTTLS: "${SMTP_STARTTLS:-false}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://127.0.0.1:8080}"
       G5_AUTH_BASE_URL: http://approval:8082
       G5_AUTH_ALLOW_HTTP: 'true'
       G5_SERVICE_G3_TOKEN: ${G5_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
@@ -96,6 +139,8 @@ services:
       DATABASE_PASSWORD: ${APP_M3_PASSWORD:?Missing app password}
       MIGRATION_PASSWORD: ${MIGRATE_M3_PASSWORD:?Missing migration password}
     depends_on:
+      mailpit:
+        condition: service_healthy
       postgres:
         condition: service_healthy
     healthcheck:

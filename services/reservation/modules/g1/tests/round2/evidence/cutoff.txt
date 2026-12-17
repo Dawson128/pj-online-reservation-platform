@@ -1,0 +1,42 @@
+cutoff probe a912ac3fb24ceda697aa34ee8cf46e86d9a3459d21374393a51ac58b8be7b13d
+source 4ffe3977824aafab8a1fa939b9e3ed507a768c929cf3ee082096cb7ee1971901
+ Container g1verify67-reservation-1 Recreate
+ Container g1verify67-reservation-1 Recreated
+ Container g1verify67-reservation-1 Starting
+ Container g1verify67-reservation-1 Started
+ Container g1verify67-reservation-1 Waiting
+ Container g1verify67-reservation-1 Healthy
+clock 2026-12-18T08:50:00+08:00 False
+2026-12-18 08:50:00 200 /api/m2/admin/accounts caba167d-2d43-4d63-84a4-799e3a41fe61
+2026-12-18 08:50:00 201 /api/m2/admin/accounts 2ccf76de-49d1-443a-b416-272e4bf090cb
+2026-12-18 08:50:00 200 /api/m1/reservations faed38f4-789f-4847-8796-044261e3fd61
+2026-12-18 08:50:00 200 /api/m1/reservations a386f51e-9802-4f88-b357-8c749af5182e
+PASS UI-18
+2026-12-18 08:50:00 200 /api/m1/reservation-rules c58ffd69-2a68-4784-b185-989f156338a0
+2026-12-18 08:50:00 201 /api/m1/reservations 892791fb-7004-49f0-86cb-a48cb073af77
+2026-12-18 08:50:00 200 /api/m1/reservations/cf276c30-96a8-4ba7-b33b-aff4f982f1fb/cancel dd0e3d6c-7df3-41a7-96a7-a0548d27b2a9
+2026-12-18 08:50:00 200 /api/m1/reservation-rules 076b8960-047e-4332-8a61-1462449b9937
+2026-12-18 08:50:00 201 /api/m1/reservations fa0e05fb-8bed-4d55-af39-d9843044996b
+CHECK deadline 1280 0 disabled -1 enabled +1 disabled
+CHECK local checkin deadline and Unicode 1280
+2026-12-18 08:50:00 200 /api/m1/reservations/d1f8b6cd-c5a8-45e0-ae80-f44915d0462b/check-in e095bf15-6aa6-4e19-8bfd-bb429bc2962b
+2026-12-18 08:50:00 200 /api/m1/reservations 3a8b4ec2-41bb-41f9-8903-c5fa1f9bda12
+CHECK UI-10 1280 cf276c30-96a8-4ba7-b33b-aff4f982f1fb d1f8b6cd-c5a8-45e0-ae80-f44915d0462b 2026-12-18T08:50:00.000+08:00
+2026-12-18 08:50:00 200 /api/m1/statistics 7c69e816-5e48-4478-bc9d-19873cb1ec1f
+2026-12-18 08:50:00 200 /api/m1/statistics a431a69d-22aa-4cb2-aad7-d2e2cd249cf9
+PASS UI-25
+2026-12-18 08:50:00 200 /api/m2/admin/accounts db6bbe5a-3a56-47a3-aee5-4d1d4d9c83cb
+2026-12-18 08:50:00 201 /api/m2/admin/accounts 182dd0c8-3f7c-4028-b254-165bc0fa93d5
+2026-12-18 08:50:00 200 /api/m1/reservation-rules 9ca8e828-653f-4435-a032-05bbbd930a89
+2026-12-18 08:50:00 201 /api/m1/reservations b3bf7f04-5001-4731-aa7b-9ab0866681d2
+2026-12-18 08:50:00 200 /api/m1/reservations/415b61df-61b9-4da3-94d9-8e692511a991/cancel 3e78f09a-163c-4977-a393-cb6ca565c3f5
+2026-12-18 08:50:00 200 /api/m1/reservation-rules a2e210e8-9216-4892-bc9e-371e36cb0fdf
+2026-12-18 08:50:00 201 /api/m1/reservations 62dc62e5-5134-4567-ba1a-75bd564a8d08
+CHECK deadline 390 0 disabled -1 enabled +1 disabled
+CHECK local checkin deadline and Unicode 390
+2026-12-18 08:50:00 200 /api/m1/reservations/147c4872-473b-482e-abdf-9d830f8972be/check-in 5162dd8e-a471-49d7-b3e1-b8192e5415d3
+2026-12-18 08:50:00 200 /api/m1/reservations 3dfe5f24-2c4d-4edb-aa26-b635b1b37bbc
+CHECK UI-10 390 415b61df-61b9-4da3-94d9-8e692511a991 147c4872-473b-482e-abdf-9d830f8972be 2026-12-18T08:50:00.000+08:00
+PASS UI-10
+clock 2026-12-17T00:39:43.915790+08:00 True
+PASS UI-29

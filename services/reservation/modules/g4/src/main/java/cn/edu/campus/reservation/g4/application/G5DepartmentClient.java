@@ -11,6 +11,7 @@ import java.net.URI;
 import java.net.http.*;
 import java.nio.ByteBuffer;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.Flow;
@@ -64,6 +65,50 @@ public class G5DepartmentClient {
             Thread.currentThread().interrupt(); throw new DepartmentFactException(503);
         } catch (DepartmentFactException failure) { throw failure;
         } catch (IOException | RuntimeException failure) { throw new DepartmentFactException(503); }
+    }
+
+    ChangePlanner.Facts qualifications(UUID room, List<UUID> ids, Map<UUID,Long> versions) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) throw new IllegalStateException("锁内不能调用 G5");
+        if (ids.size() > 1_000_000) throw new IllegalArgumentException("超过 10000 批");
+        Map<UUID,String> facts = new HashMap<>();
+        Instant validUntil = Instant.MAX;
+        try {
+            for (int i=0; i<ids.size(); i+=100) {
+                String token = environment.getProperty("G5_SERVICE_G4_TOKEN");
+                if (token == null || token.length()<32 || token.length()>256) throw new DepartmentFactException(503);
+                List<UUID> batch = ids.subList(i, Math.min(i+100, ids.size()));
+                UUID trace = UUID.randomUUID();
+                String body = json.writeValueAsString(Map.of("purpose","RESOURCE_IMPACT","roomId",room,
+                        "userIds",batch,"traceId",trace));
+                var request = HttpRequest.newBuilder(base.resolve("/internal/accounts/qualification-facts"))
+                        .timeout(Duration.ofSeconds(5)).header("Authorization","Bearer " + token)
+                        .header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
+                var response = http.send(request, ignored -> new LimitedBody());
+                var envelope = json.readTree(response.body());
+                if (response.statusCode()!=200 || !trace.toString().equals(envelope.path("traceId").asString()))
+                    throw new DepartmentFactException(503);
+                var data = envelope.path("data");
+                var until = Instant.parse(data.path("validUntil").asString());
+                if (!until.equals(Instant.parse(data.path("checkedAt").asString()).plusSeconds(5))
+                        || until.isAfter(Instant.now().plusSeconds(5))) throw new DepartmentFactException(503);
+                if (until.isBefore(validUntil)) validUntil=until;
+                var items=data.path("items");
+                if (items.size()!=batch.size()) throw new DepartmentFactException(503);
+                for(int j=0;j<batch.size();j++) {
+                    var item=items.get(j);
+                    if (!batch.get(j).toString().equals(item.path("userId").asString()) || !item.path("enabled").isBoolean()
+                            || !item.path("accountVersion").asString().matches("[1-9][0-9]*")) throw new DepartmentFactException(503);
+                    facts.put(batch.get(j),item.path("enabled").asBoolean()+"/"+UUID.fromString(item.path("departmentId").asString())
+                            +"/"+item.path("accountVersion").asString());
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new DepartmentFactException(503);
+        } catch (RuntimeException | IOException e) {
+            throw new DepartmentFactException(503);
+        }
+        return new ChangePlanner.Facts(versions, Map.copyOf(facts), validUntil);
     }
 
     private static final class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {

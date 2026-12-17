@@ -20,7 +20,7 @@ public record ReasonBody(String expectedVersion, String reason) {
         if (reason.isBlank()) {
             throw new IllegalArgumentException("reason 不能为空白");
         }
-        if (reason.length() > 1000) {
+        if (reason.codePointCount(0, reason.length()) > 1000) {
             throw new IllegalArgumentException("reason 长度不能超过 1000");
         }
     }

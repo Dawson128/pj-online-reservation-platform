@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationJointIT" time="1.264" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="l08_03_changedEndAfter25hConflicts" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.092">
+    </testcase>
+  <testcase name="l07_04_storageFailureAbortsCancel" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.068" />
+  <testcase name="l08_01_probeCommitsNoBusinessFactsAndUnlocks" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.031" />
+  <testcase name="l01_02_wrongDigestCannotCommit" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.047" />
+  <testcase name="l01_04_independentRoomsProgressWhileFirstLocked" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.108" />
+  <testcase name="l01_01_commitBothSides" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.06" />
+  <testcase name="l08_02_replayAfter25hSurvivesConfigOutage" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.078" />
+  <testcase name="l07_03_missingBeforeAnyRoomLock" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.023" />
+  <testcase name="l07_02_otherOwnerGetsNoFacts" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.055" />
+  <testcase name="l08_04_probeIsScopedByActor" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.055" />
+  <testcase name="l01_03_abortBeforeClaimInsert" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.049" />
+  <testcase name="l07_01_locatorNeedsNoLocks" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.068" />
+  <testcase name="l08_05_simultaneousRequestsAfterAbsentProbes" classname="cn.edu.campus.reservation.integration.ReservationJointIT" time="0.069" />
+</testsuite>

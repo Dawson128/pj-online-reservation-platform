@@ -10,7 +10,7 @@ router.beforeEach(async to => {
   // session while entering login can remount the old protected view and overwrite its reason.
   if (to.name === 'g5-login' && session.state.phase === 'anonymous') return true;
   await session.restore(true);
-  if (session.state.phase === 'unavailable') return true;
+  if (session.state.phase === 'unavailable') return !session.state.principal;
   const principal = session.state.principal;
   if (!principal) return to.meta.public ? true : { name: 'g5-login', query: { reason: 'expired' } };
   if (!session.state.csrf) return to.name === 'g5-login' ? true : { name: 'g5-login', query: { reason: 'security' } };

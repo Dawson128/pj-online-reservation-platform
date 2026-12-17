@@ -57,8 +57,8 @@ class ImpactCalculatorTest {
     }
 
     @Test
-    @DisplayName("单座停用只命中该座位的个人预约，整室批准不因单座停用而失效")
-    void seatBlockTouchesOnlyThatSeatPersonal() {
+    @DisplayName("单座停用命中该座位及相交的整室批准，保留其他座位")
+    void seatBlockIncludesConflictingWholeApproval() {
         List<LedgerEntry> entries = List.of(
                 personal(SEAT_A, NINE, TEN, 1),
                 personal(SEAT_B, NINE, TEN, 2),
@@ -67,8 +67,9 @@ class ImpactCalculatorTest {
         List<ImpactedClaim> impacts = calculator.evaluate(entries,
                 new ImpactSubject.SeatBlocked(SEAT_A, ImpactWindow.from(NINE), "座位损坏"), NINE);
 
-        assertEquals(1, impacts.size());
-        assertEquals(SEAT_A, impacts.get(0).seatId());
+        assertEquals(2, impacts.size());
+        assertTrue(impacts.stream().anyMatch(i -> SEAT_A.equals(i.seatId())));
+        assertTrue(impacts.stream().anyMatch(i -> i.sourceType() == SourceType.WHOLE));
     }
 
     @Test
@@ -172,6 +173,17 @@ class ImpactCalculatorTest {
                 new ImpactSubject.SeatBlocked(SEAT_A, ImpactWindow.from(NINE), longReason), NINE);
 
         assertEquals(1000, impacts.get(0).reason().length());
+    }
+
+    @Test
+    void supplementaryCharactersSurviveRestrictionAndRelease() {
+        var input = "𠮷".repeat(1000);
+        var reason = calculator.evaluate(List.of(personal(SEAT_A, NINE, TEN, 1)),
+                new ImpactSubject.SeatBlocked(SEAT_A, ImpactWindow.from(NINE), input), NINE).get(0).reason();
+        assertEquals("座位停用：" + "𠮷".repeat(994) + "…", reason);
+        assertEquals(input, new cn.edu.campus.reservation.g4.api.ReasonBody("1", input).reason());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new cn.edu.campus.reservation.g4.api.ReasonBody("1", input + "𠮷"));
     }
 
     // ------------------------------------------------------------------

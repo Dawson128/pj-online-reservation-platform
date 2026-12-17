@@ -1,0 +1,85 @@
+{
+  "mode": "full-regression",
+  "scope": "G1历史489义务+确认增量36；不声称全项目72REQ完整覆盖",
+  "base_revision": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+  "candidate_revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "source_files": [
+    {
+      "id": "R",
+      "path": "需求与技术文档/需求文档v2.md",
+      "sha256": "372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3",
+      "version": "working-tree-sha256:372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3",
+      "title": "需求文档v2.md",
+      "historical_sha256": "372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3"
+    },
+    {
+      "id": "T",
+      "path": "需求与技术文档/技术文档v2.md",
+      "sha256": "6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf",
+      "version": "working-tree-sha256:6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf",
+      "title": "技术文档v2.md",
+      "historical_sha256": "6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf"
+    },
+    {
+      "id": "A",
+      "path": "services/reservation/modules/g1/tests/planning/inventory.json",
+      "sha256": "00c40054e2b8ff4e52aaf4d1e40b3dc15f073ed10d2880c340df196eafa0832c",
+      "version": "working-tree-sha256:00c40054e2b8ff4e52aaf4d1e40b3dc15f073ed10d2880c340df196eafa0832c",
+      "title": "inventory.json",
+      "historical_sha256": "00c40054e2b8ff4e52aaf4d1e40b3dc15f073ed10d2880c340df196eafa0832c"
+    },
+    {
+      "id": "J",
+      "path": "services/reservation/pom.xml",
+      "sha256": "141dd8bdb463e5698ab00c374b538ab6bf8b0a92fcdb434d66c42727d0f6f0ab",
+      "version": "working-tree-sha256:141dd8bdb463e5698ab00c374b538ab6bf8b0a92fcdb434d66c42727d0f6f0ab",
+      "title": "pom.xml",
+      "historical_sha256": "141dd8bdb463e5698ab00c374b538ab6bf8b0a92fcdb434d66c42727d0f6f0ab"
+    },
+    {
+      "id": "W",
+      "path": "apps/web/package.json",
+      "sha256": "1f4bbf9087fa642d853919d52d1decb1d5f9134d06acbafa2ef5de599d0f5438",
+      "version": "working-tree-sha256:1f4bbf9087fa642d853919d52d1decb1d5f9134d06acbafa2ef5de599d0f5438",
+      "title": "package.json",
+      "historical_sha256": "1f4bbf9087fa642d853919d52d1decb1d5f9134d06acbafa2ef5de599d0f5438"
+    },
+    {
+      "id": "FINAL",
+      "path": "services/reservation/modules/g1/tests/round2-final/业务验收补充.md",
+      "sha256": "f9d17e77bbc807f5b6de0364a57f9216824d422205d64a24afb3ceb9c117d2ac",
+      "title": "业务验收补充 H/C/W/R",
+      "version": "2026-12-17"
+    },
+    {
+      "id": "P18",
+      "path": "contracts/local/g1.md",
+      "sha256": "6f0fac4169cd307c5b2f4075bb2336a60afb7ce8b3aa71509ef73648ad64fc15",
+      "title": "G1-P18契约",
+      "version": "working-tree-sha256:6f0fac4169cd307c5b2f4075bb2336a60afb7ce8b3aa71509ef73648ad64fc15"
+    }
+  ],
+  "execution_preference": "主Agent/T2/T3执行，T1独立设计",
+  "coverage_gate": "passed",
+  "environment": {
+    "profile_path": "COMPOSE_FILE：实际隔离Compose文件列表由每批执行meta记录，不虚构固定路径",
+    "fixture_command": {
+      "P07_22": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/p07_completed.py",
+      "HC_R": "mvn -B -ntp -Pg4-scope-it verify",
+      "H_e2e": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/basis_final.py",
+      "W_e2e": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/window_final.py"
+    },
+    "clock_control": "Asia/Shanghai；Java ReservationFinalScenario.at；浏览器由window_bridge.py调隔离业务时钟，Playwright独立控制浏览器时钟",
+    "required_environment_keys": [
+      "COMPOSE_PROJECT_NAME",
+      "COMPOSE_FILE",
+      "G1_E2E_ORIGIN",
+      "G1_TEST_M1_PORT",
+      "G1_CHROME",
+      "G1_WINDOW_START"
+    ],
+    "secret_reference": "G5_BOOTSTRAP_PASSWORD及数据库凭据只引用环境变量，不写值",
+    "mail_observation_seconds": null,
+    "mail_observation_note": "H/C/W/R增量不新增邮件SLA；旧邮件义务仍按各自既有冻结观察窗口执行"
+  }
+}

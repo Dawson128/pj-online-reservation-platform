@@ -23,7 +23,7 @@ node infra/scripts/smoke-compose.mjs
 ```
 打开 http://127.0.0.1:8080 。只发布本机回环入口；数据库和后端未向宿主机发布端口。此配置是开发环境 HTTP，正式环境的 HTTPS、SMTP 和部署凭据需后续配置。
 
-`.env` 自动生成七个独立数据库密码、四个模块服务凭据和一个 G4 幂等 HMAC 密钥，已在 Git/Docker 忽略。已有.env执行 `pwsh -File infra/scripts/init-env.ps1 -AddServiceTokens`，仅追加缺失key，不覆盖既有密码或token。不要把 `docker compose config` 的完整展开结果分享或提交（含密码）；使用 `--quiet` 校验。
+`.env` 自动生成七个数据库密码、十个服务令牌、G4 和 G5 各自的幂等 HMAC 密钥以及 G1_SECRET，已在 Git/Docker 忽略。已有.env执行 `pwsh -File infra/scripts/init-env.ps1 -AddServiceTokens`，仅追加缺失key，不覆盖既有密码或token。不要把 `docker compose config` 的完整展开结果分享或提交（含密码）；使用 `--quiet` 校验。
 
 停止：`docker compose --env-file .env -f infra/compose.yaml down`，保留数据库卷。不要为了改密码删除数据卷；已有卷不会重跑首次初始化，密码变更应按运维流程完成。
 
@@ -40,7 +40,10 @@ npm run dev
 docker compose --env-file .env -f infra/compose.yaml -f infra/compose.host-db.yaml up -d postgres
 mvn -B -ntp verify
 ```
-每个服务设置 `DATABASE_PASSWORD`（对应 APP_MN_PASSWORD）和 `MIGRATION_PASSWORD`（对应 MIGRATE_MN_PASSWORD）；reservation 另需设置独立稳定的 `G4_IDEMPOTENCY_HMAC_KEY`（至少 32 字节随机值，可从本机 `.env` 安全载入），然后运行：
+每个服务设置 `DATABASE_PASSWORD`（对应 APP_MN_PASSWORD）和 `MIGRATION_PASSWORD`（对应 MIGRATE_MN_PASSWORD）；reservation 另需设置独立稳定的 `G4_IDEMPOTENCY_HMAC_KEY`（至少 32 字节随机值，可从本机 `.env` 安全载入）。还需按 [Compose 的各服务环境变量](infra/compose.yaml) 注入对应令牌、密钥和服务地址。JAR 不自动载入根目录的 .env。reservation 必须保留同一 G1_SECRET，缺少该值会导致预约或签到码服务不可用。仅在本机联调时将容器主机名改为本机对应服务地址，并在使用 HTTP 的调用方显式设置 G5_AUTH_ALLOW_HTTP=true。参见 [G1 联调与测试](services/reservation/modules/g1/README.md)。
+
+准备好环境变量后启动预约服务。
+
 ```powershell
 java -jar services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar
 ```

@@ -1,0 +1,52 @@
+GET auth/me 200 OK b63a6104-e2b8-4158-aa18-aee87f5005b3
+POST admin/roles 201 OK cc47f4cf-c4ca-4d94-83cc-86855a7faf68
+GET admin/accounts 200 OK 6d8f6a83-a17b-49a3-9448-e55cb4d0e123
+POST admin/accounts 201 OK 61922fa3-4fb0-49ff-85bb-a703de1f85b5
+GET auth/me 200 OK 7bfd02ea-e26b-414d-8ce9-b58485ede67b
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 404 NOT_FOUND e31e52c6-cef9-428f-8eb4-b334f0a19dff
+POST admin/roles 201 OK 3cf70755-26d8-4767-b626-865c14da544a
+POST admin/roles 201 OK f66d0866-cd50-420f-9eb4-1820396182a4
+GET admin/accounts 200 OK ac079756-f99e-4b75-820c-83c8b140acdf
+POST admin/accounts 201 OK daa74684-d5cd-4891-be30-e01c0ac589dc
+GET operations/a58ab500-cf87-4f78-aaff-02852e756982 200 OK e14e4ac4-f356-4145-8499-578d3cfbe8c8
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 403 FORBIDDEN c9035f80-4ebb-4b17-91d7-c67993902383
+POST admin/roles 201 OK 6a41b6ac-c2e7-4e82-b710-645bd46fbae5
+GET admin/accounts 200 OK b4b8c0aa-2dee-4ae4-9d71-54f4b0dcd6da
+POST admin/accounts 201 OK 2456af42-c15c-47a6-a640-ba2096b2637d
+GET auth/me 200 OK cb596c5d-4830-4735-aa32-110b3c896deb
+GET audit-events 200 OK bae58e52-e0ce-4a8c-a918-5eebffb5580d
+GET audit-events 200 OK be64d38b-0de8-470a-84b1-602629a400aa
+CHECK recovery denial target room c9035f80-4ebb-4b17-91d7-c67993902383
+PASS L05-07
+POST admin/roles 201 OK 72d02f9c-e9b2-42de-9fd1-2de021d8a277
+GET admin/accounts 200 OK 8facc40f-a72a-440b-a9a1-70665bfe0939
+POST admin/accounts 201 OK 749a7ee1-7ddc-4041-a112-ba874728e318
+GET auth/me 200 OK b86adb51-8a39-41ec-828c-cff5241160e1
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 409 VERSION_CONFLICT 48e7cb59-2283-43ee-abe6-7c7fb736f1c3
+PASS L05-08
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 200 OK e6b95bfa-5e35-42a2-b6b5-2396a39f5603
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 200 OK e6b95bfa-5e35-42a2-b6b5-2396a39f5603
+POST admin/operations/a58ab500-cf87-4f78-aaff-02852e756982/retry 409 IDEMPOTENCY_CONFLICT 85160dfd-821f-4822-95b3-50e9de022e6e
+PASS L05-09
+ Container g1verify120-reservation-1 Restarting
+ Container g1verify120-reservation-1 Started
+PASS P10-19
+POST admin/rooms/9051775a-c06d-4475-aea5-d5a55623ca86/impact-preview 200 OK 334a34dd-1b17-4e39-9c01-93ee4bbb6abc
+PATCH admin/seats/88ce1d2a-0d57-430d-90e1-cf0c32c43230 200 OK ebcaf7ec-e049-44f4-bc5e-423e37f8f4dd
+PASS P02-22
+ Container g1verify120-reservation-1 Recreate
+ Container g1verify120-reservation-1 Recreated
+ Container g1verify120-reservation-1 Starting
+ Container g1verify120-reservation-1 Started
+ Container g1verify120-reservation-1 Waiting
+ Container g1verify120-reservation-1 Healthy
+clock 2026-12-16T08:00:00+08:00 False
+clock 2026-12-16T09:10:00+08:00 True
+ Container g1verify120-reservation-1 Restarting
+ Container g1verify120-reservation-1 Started
+ineligible 8446d2c4-2800-4340-8322-864c8d1ca698 CHECKED_IN 2026-12-16T09:10:06.843+08:00
+ineligible 417bd763-3be9-4a77-adfa-36ea11508c82 CANCELLED_SYSTEM 2026-12-16T09:10:08.453+08:00
+CHECK E03-04 USER SYSTEM
+CHECK repair release max bigint and 1000 code points; overflow and controls rejected
+PASS I01-05
+PASS I01-06

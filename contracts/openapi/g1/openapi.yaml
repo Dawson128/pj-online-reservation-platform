@@ -1,0 +1,2490 @@
+openapi: 3.1.0
+info: {title: G1 个人预约与 m1 内部适配器, version: 0.1.0, description: 送审稿，待人工会签。遵循技术文档 v2 §4、§5.1、§5.7，拒绝未知及重复标量参数。内部仅允许 G6。}
+security:
+- {Session: []}
+paths:
+  /api/m1/rooms:
+    get:
+      operationId: G1-P01
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: start
+        schema: {$ref: '#/components/schemas/Time'}
+        required: true
+        in: query
+        example: '2026-10-24T09:00:00.000+08:00'
+      - name: end
+        schema: {$ref: '#/components/schemas/Time'}
+        required: true
+        in: query
+        example: '2026-10-24T10:00:00.000+08:00'
+      - {name: area, schema: {type: string, minLength: 1, maxLength: 100}, required: false, in: query}
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/RoomAvailability'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - room:
+                      id: 00000000-0000-0000-0000-000000000001
+                      version: '1'
+                      createdAt: '2026-10-24T08:00:00.000+08:00'
+                      updatedAt: '2026-10-24T08:00:00.000+08:00'
+                      code: R
+                      name: 自习室
+                      location: 一楼
+                      area: 东区
+                      type: CLASSROOM
+                      capacity: 2
+                      schoolWide: true
+                      deptId: null
+                      enabled: true
+                      opening: {version: '1', weekly: [{weekday: 6, start: '08:00', end: '22:00'}], exceptions: []}
+                      allowedActions: []
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    availableSeatCount: 2
+                    reasons: []
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '422': {$ref: '#/components/responses/TIME_RULE_VIOLATION'}
+      description: room:read 且可访问房间。查询区间大于 0 且至多 8 小时，结果不预占。
+  /api/m1/seats:
+    get:
+      operationId: G1-P02
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: start
+        schema: {$ref: '#/components/schemas/Time'}
+        required: true
+        in: query
+        example: '2026-10-24T09:00:00.000+08:00'
+      - name: end
+        schema: {$ref: '#/components/schemas/Time'}
+        required: true
+        in: query
+        example: '2026-10-24T10:00:00.000+08:00'
+      - {name: area, schema: {type: string, minLength: 1, maxLength: 100}, required: false, in: query}
+      - {name: seatCode, schema: {type: string, minLength: 1, maxLength: 40}, required: false, in: query}
+      - name: socketTypes
+        schema: {type: array, items: {type: string, enum: [FIXED, RAIL, NONE]}, minItems: 1, maxItems: 3}
+        required: false
+        in: query
+        example:
+        - FIXED
+        style: form
+        explode: false
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/SeatAvailability'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - seat:
+                      id: 00000000-0000-0000-0000-000000000002
+                      version: '1'
+                      createdAt: '2026-10-24T08:00:00.000+08:00'
+                      updatedAt: '2026-10-24T08:00:00.000+08:00'
+                      roomId: 00000000-0000-0000-0000-000000000001
+                      roomVersion: '1'
+                      code: A
+                      socketType: FIXED
+                      enabled: true
+                      reasons: []
+                      allowedActions: []
+                    roomName: 自习室
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    available: true
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: room:read 且可访问房间。仅返回区间内全程可用座位，插座集合按精确类型过滤。
+  /api/m1/reservations:
+    post:
+      operationId: G1-P03
+      parameters:
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Reservation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000050
+                  version: '1'
+                  createdAt: '2026-10-24T08:00:00.000+08:00'
+                  updatedAt: '2026-10-24T08:00:00.000+08:00'
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  roomCode: R
+                  roomName: 自习室
+                  seatId: 00000000-0000-0000-0000-000000000002
+                  seatCode: A
+                  start: '2026-10-24T09:00:00.000+08:00'
+                  end: '2026-10-24T10:00:00.000+08:00'
+                  status: RESERVED
+                  checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                  checkedInAt: null
+                  cancelledAt: null
+                  cancelReason: null
+                  source: null
+                  configVersion: '1'
+                  ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                  violationId: null
+                  allowedActions:
+                  - reservation:cancel
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '409': {$ref: '#/components/responses/RESOURCE_CONFLICT'}
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Reservation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000050
+                  version: '2'
+                  createdAt: '2026-10-24T08:00:00.000+08:00'
+                  updatedAt: '2026-10-24T08:05:00.000+08:00'
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  roomCode: R
+                  roomName: 自习室
+                  seatId: 00000000-0000-0000-0000-000000000002
+                  seatCode: A
+                  start: '2026-10-24T09:00:00.000+08:00'
+                  end: '2026-10-24T10:00:00.000+08:00'
+                  status: CANCELLED_USER
+                  checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                  checkedInAt: null
+                  cancelledAt: '2026-10-24T08:05:00.000+08:00'
+                  cancelReason: 测试原因
+                  source: null
+                  configVersion: '1'
+                  ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                  violationId: null
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: true}}
+        '422': {$ref: '#/components/responses/TIME_RULE_VIOLATION'}
+      description: reservation:create 且可访问房间。首次 201，长期同键同摘要重放返回 200 和当前状态。同一用户重叠也可返回 409 USER_TIME_CONFLICT。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - seatId
+              - start
+              - end
+              properties:
+                seatId: {$ref: '#/components/schemas/Id'}
+                start: {$ref: '#/components/schemas/Time'}
+                end: {$ref: '#/components/schemas/Time'}
+            example:
+              seatId: 00000000-0000-0000-0000-000000000002
+              start: '2026-10-24T09:00:00.000+08:00'
+              end: '2026-10-24T10:00:00.000+08:00'
+    get:
+      operationId: G1-P04
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: view
+        schema: {type: string, enum: [OWN, MANAGED], default: OWN}
+        required: false
+        in: query
+        example: OWN
+      - {name: date, schema: {type: string, format: date}, required: false, in: query}
+      - name: status
+        schema:
+          type: string
+          enum:
+          - RESERVED
+          - CHECKED_IN
+          - COMPLETED
+          - CANCELLED_USER
+          - CANCELLED_NO_SHOW
+          - CANCELLED_SYSTEM
+        required: false
+        in: query
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/Reservation'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000050
+                    version: '1'
+                    createdAt: '2026-10-24T08:00:00.000+08:00'
+                    updatedAt: '2026-10-24T08:00:00.000+08:00'
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    roomCode: R
+                    roomName: 自习室
+                    seatId: 00000000-0000-0000-0000-000000000002
+                    seatCode: A
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    status: RESERVED
+                    checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                    checkedInAt: null
+                    cancelledAt: null
+                    cancelReason: null
+                    source: null
+                    configVersion: '1'
+                    ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                    violationId: null
+                    allowedActions:
+                    - reservation:cancel
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: OWN 需 reservation:read-own，MANAGED 需 statistics:read 当前房间范围。按时段与日期有交集筛选。
+  /api/m1/reservations/{id}:
+    get:
+      operationId: G1-P05
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000050
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Reservation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000050
+                  version: '1'
+                  createdAt: '2026-10-24T08:00:00.000+08:00'
+                  updatedAt: '2026-10-24T08:00:00.000+08:00'
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  roomCode: R
+                  roomName: 自习室
+                  seatId: 00000000-0000-0000-0000-000000000002
+                  seatCode: A
+                  start: '2026-10-24T09:00:00.000+08:00'
+                  end: '2026-10-24T10:00:00.000+08:00'
+                  status: RESERVED
+                  checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                  checkedInAt: null
+                  cancelledAt: null
+                  cancelReason: null
+                  source: null
+                  configVersion: '1'
+                  ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                  violationId: null
+                  allowedActions:
+                  - reservation:cancel
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+      description: 本人 reservation:read-own 或房间范围 statistics:read。不可见返回 404。
+  /api/m1/reservations/{id}/cancel:
+    post:
+      operationId: G1-P06
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000050
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Reservation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000050
+                  version: '2'
+                  createdAt: '2026-10-24T08:00:00.000+08:00'
+                  updatedAt: '2026-10-24T08:05:00.000+08:00'
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  roomCode: R
+                  roomName: 自习室
+                  seatId: 00000000-0000-0000-0000-000000000002
+                  seatCode: A
+                  start: '2026-10-24T09:00:00.000+08:00'
+                  end: '2026-10-24T10:00:00.000+08:00'
+                  status: CANCELLED_USER
+                  checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                  checkedInAt: null
+                  cancelledAt: '2026-10-24T08:05:00.000+08:00'
+                  cancelReason: 测试原因
+                  source: null
+                  configVersion: '1'
+                  ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                  violationId: null
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '409': {$ref: '#/components/responses/STATE_CONFLICT'}
+      description: 本人 reservation:cancel。仅开始前的 RESERVED 可取消。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - expectedVersion
+              - reason
+              properties:
+                expectedVersion: {$ref: '#/components/schemas/Version'}
+                reason: {type: string, minLength: 1, maxLength: 1000}
+            example: {expectedVersion: '1', reason: 测试原因}
+  /api/m1/reservations/{id}/check-in:
+    post:
+      operationId: G1-P07
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000050
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Reservation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000050
+                  version: '2'
+                  createdAt: '2026-10-24T08:00:00.000+08:00'
+                  updatedAt: '2026-10-24T08:50:00.000+08:00'
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  roomCode: R
+                  roomName: 自习室
+                  seatId: 00000000-0000-0000-0000-000000000002
+                  seatCode: A
+                  start: '2026-10-24T09:00:00.000+08:00'
+                  end: '2026-10-24T10:00:00.000+08:00'
+                  status: CHECKED_IN
+                  checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                  checkedInAt: '2026-10-24T08:50:00.000+08:00'
+                  cancelledAt: null
+                  cancelReason: null
+                  source: null
+                  configVersion: '1'
+                  ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                  violationId: null
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '409': {$ref: '#/components/responses/VERSION_CONFLICT'}
+        '429': {$ref: '#/components/responses/RATE_LIMITED'}
+        '422': {$ref: '#/components/responses/CODE_INVALID'}
+      description: 本人 reservation:checkin。首次签到窗口为开始前 15 分钟至开始后 15 分钟，右端不含。越界 422 CHECKIN_WINDOW_CLOSED。重复签到保留首次时间。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - expectedVersion
+              - roomCode
+              properties:
+                expectedVersion: {$ref: '#/components/schemas/Version'}
+                roomCode: {type: string, minLength: 8, maxLength: 8}
+            example: {expectedVersion: '1', roomCode: ABCDEFGH}
+  /api/m1/rooms/{id}/display-code:
+    get:
+      operationId: G1-P08
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000001
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - roomId
+                    - date
+                    - code
+                    - validFrom
+                    - validUntil
+                    - version
+                    properties:
+                      roomId: {$ref: '#/components/schemas/Id'}
+                      date: {type: string, format: date}
+                      code: {type: string, minLength: 8, maxLength: 8}
+                      validFrom: {$ref: '#/components/schemas/Time'}
+                      validUntil: {$ref: '#/components/schemas/Time'}
+                      version: {$ref: '#/components/schemas/Version'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  date: '2026-10-24'
+                  code: ABCDEFGH
+                  validFrom: '2026-10-24T00:00:00.000+08:00'
+                  validUntil: '2026-10-25T00:00:00.000+08:00'
+                  version: '1'
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Cache-Control: {schema: {const: no-store}}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+      description: room:display 且可管理本室。北京时间自然日有效，未获准返回 404。
+  /api/m1/violations:
+    get:
+      operationId: G1-P09
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: view
+        schema: {type: string, enum: [OWN, MANAGED], default: OWN}
+        required: false
+        in: query
+        example: OWN
+      - {name: date, schema: {type: string, format: date}, required: false, in: query}
+      - name: status
+        schema: {type: string, enum: [ACTIVE, CORRECTED]}
+        required: false
+        in: query
+        example: ACTIVE
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/Violation'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000051
+                    version: '1'
+                    createdAt: '2026-10-24T09:15:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    reservationId: 00000000-0000-0000-0000-000000000050
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    occurredAt: '2026-10-24T09:15:00.000+08:00'
+                    processedAt: '2026-10-24T09:15:00.000+08:00'
+                    status: ACTIVE
+                    reason: 未按时签到
+                    correction: null
+                    appealId: null
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T09:16:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: OWN 需 violation:read-own，MANAGED 需 violation:read 当前范围。按 occurredAt 所在日期筛选。
+  /api/m1/violations/{id}/appeals:
+    post:
+      operationId: G1-P10
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000051
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Appeal'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000052
+                  version: '1'
+                  createdAt: '2026-10-24T09:20:00.000+08:00'
+                  updatedAt: '2026-10-24T09:20:00.000+08:00'
+                  violation:
+                    id: 00000000-0000-0000-0000-000000000051
+                    version: '1'
+                    createdAt: '2026-10-24T09:15:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    reservationId: 00000000-0000-0000-0000-000000000050
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    occurredAt: '2026-10-24T09:15:00.000+08:00'
+                    processedAt: '2026-10-24T09:15:00.000+08:00'
+                    status: ACTIVE
+                    reason: 未按时签到
+                    correction: null
+                    appealId: 00000000-0000-0000-0000-000000000052
+                  reservation:
+                    id: 00000000-0000-0000-0000-000000000050
+                    version: '2'
+                    createdAt: '2026-10-24T08:00:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    roomCode: R
+                    roomName: 自习室
+                    seatId: 00000000-0000-0000-0000-000000000002
+                    seatCode: A
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    status: CANCELLED_NO_SHOW
+                    checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                    checkedInAt: null
+                    cancelledAt: '2026-10-24T09:15:00.000+08:00'
+                    cancelReason: 未按时签到
+                    source: null
+                    configVersion: '1'
+                    ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                    violationId: 00000000-0000-0000-0000-000000000051
+                    allowedActions: []
+                  text: 申请复核维护影响
+                  status: PENDING
+                  decisionReason: null
+                  reviewerId: null
+                  decidedAt: null
+                  evidence: []
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '409': {$ref: '#/components/responses/DUPLICATE_APPEAL'}
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Appeal'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000052
+                  version: '2'
+                  createdAt: '2026-10-24T09:20:00.000+08:00'
+                  updatedAt: '2026-10-24T09:30:00.000+08:00'
+                  violation:
+                    id: 00000000-0000-0000-0000-000000000051
+                    version: '1'
+                    createdAt: '2026-10-24T09:15:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    reservationId: 00000000-0000-0000-0000-000000000050
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    occurredAt: '2026-10-24T09:15:00.000+08:00'
+                    processedAt: '2026-10-24T09:15:00.000+08:00'
+                    status: ACTIVE
+                    reason: 未按时签到
+                    correction: null
+                    appealId: 00000000-0000-0000-0000-000000000052
+                  reservation:
+                    id: 00000000-0000-0000-0000-000000000050
+                    version: '2'
+                    createdAt: '2026-10-24T08:00:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    roomCode: R
+                    roomName: 自习室
+                    seatId: 00000000-0000-0000-0000-000000000002
+                    seatCode: A
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    status: CANCELLED_NO_SHOW
+                    checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                    checkedInAt: null
+                    cancelledAt: '2026-10-24T09:15:00.000+08:00'
+                    cancelReason: 未按时签到
+                    source: null
+                    configVersion: '1'
+                    ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                    violationId: 00000000-0000-0000-0000-000000000051
+                    allowedActions: []
+                  text: 申请复核维护影响
+                  status: KEPT
+                  decisionReason: 记录有效
+                  reviewerId: 00000000-0000-0000-0000-000000000004
+                  decidedAt: '2026-10-24T09:30:00.000+08:00'
+                  evidence:
+                  - {kind: RESERVATION, id: 00000000-0000-0000-0000-000000000050}
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: true}}
+      description: 本人 violation:appeal。每条有效违约只受理一次。原键长期重放返回当前申诉。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - text
+              properties: {text: {type: string, minLength: 1, maxLength: 1000}}
+            example: {text: 申请复核维护影响}
+  /api/m1/admin/appeals:
+    get:
+      operationId: G1-P11
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: status
+        schema: {type: string, enum: [PENDING, KEPT, CORRECTED]}
+        required: false
+        in: query
+        example: PENDING
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/Appeal'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - id: 00000000-0000-0000-0000-000000000052
+                    version: '1'
+                    createdAt: '2026-10-24T09:20:00.000+08:00'
+                    updatedAt: '2026-10-24T09:20:00.000+08:00'
+                    violation:
+                      id: 00000000-0000-0000-0000-000000000051
+                      version: '1'
+                      createdAt: '2026-10-24T09:15:00.000+08:00'
+                      updatedAt: '2026-10-24T09:15:00.000+08:00'
+                      reservationId: 00000000-0000-0000-0000-000000000050
+                      ownerId: 00000000-0000-0000-0000-000000000003
+                      roomId: 00000000-0000-0000-0000-000000000001
+                      occurredAt: '2026-10-24T09:15:00.000+08:00'
+                      processedAt: '2026-10-24T09:15:00.000+08:00'
+                      status: ACTIVE
+                      reason: 未按时签到
+                      correction: null
+                      appealId: 00000000-0000-0000-0000-000000000052
+                    reservation:
+                      id: 00000000-0000-0000-0000-000000000050
+                      version: '2'
+                      createdAt: '2026-10-24T08:00:00.000+08:00'
+                      updatedAt: '2026-10-24T09:15:00.000+08:00'
+                      ownerId: 00000000-0000-0000-0000-000000000003
+                      roomId: 00000000-0000-0000-0000-000000000001
+                      roomCode: R
+                      roomName: 自习室
+                      seatId: 00000000-0000-0000-0000-000000000002
+                      seatCode: A
+                      start: '2026-10-24T09:00:00.000+08:00'
+                      end: '2026-10-24T10:00:00.000+08:00'
+                      status: CANCELLED_NO_SHOW
+                      checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                      checkedInAt: null
+                      cancelledAt: '2026-10-24T09:15:00.000+08:00'
+                      cancelReason: 未按时签到
+                      source: null
+                      configVersion: '1'
+                      ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                      violationId: 00000000-0000-0000-0000-000000000051
+                      allowedActions: []
+                    text: 申请复核维护影响
+                    status: PENDING
+                    decisionReason: null
+                    reviewerId: null
+                    decidedAt: null
+                    evidence: []
+                    allowedActions:
+                    - violation:review
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T09:21:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: violation:review 当前范围内的申诉。
+  /api/m1/appeals/{id}:
+    get:
+      operationId: G1-P12
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000052
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Appeal'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000052
+                  version: '1'
+                  createdAt: '2026-10-24T09:20:00.000+08:00'
+                  updatedAt: '2026-10-24T09:20:00.000+08:00'
+                  violation:
+                    id: 00000000-0000-0000-0000-000000000051
+                    version: '1'
+                    createdAt: '2026-10-24T09:15:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    reservationId: 00000000-0000-0000-0000-000000000050
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    occurredAt: '2026-10-24T09:15:00.000+08:00'
+                    processedAt: '2026-10-24T09:15:00.000+08:00'
+                    status: ACTIVE
+                    reason: 未按时签到
+                    correction: null
+                    appealId: 00000000-0000-0000-0000-000000000052
+                  reservation:
+                    id: 00000000-0000-0000-0000-000000000050
+                    version: '2'
+                    createdAt: '2026-10-24T08:00:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    roomCode: R
+                    roomName: 自习室
+                    seatId: 00000000-0000-0000-0000-000000000002
+                    seatCode: A
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    status: CANCELLED_NO_SHOW
+                    checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                    checkedInAt: null
+                    cancelledAt: '2026-10-24T09:15:00.000+08:00'
+                    cancelReason: 未按时签到
+                    source: null
+                    configVersion: '1'
+                    ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                    violationId: 00000000-0000-0000-0000-000000000051
+                    allowedActions: []
+                  text: 申请复核维护影响
+                  status: PENDING
+                  decisionReason: null
+                  reviewerId: null
+                  decidedAt: null
+                  evidence: []
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+      description: 本人 violation:read-own 或当前范围 violation:review。
+  /api/m1/admin/appeals/{id}/decision:
+    post:
+      operationId: G1-P13
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000052
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Appeal'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000052
+                  version: '2'
+                  createdAt: '2026-10-24T09:20:00.000+08:00'
+                  updatedAt: '2026-10-24T09:30:00.000+08:00'
+                  violation:
+                    id: 00000000-0000-0000-0000-000000000051
+                    version: '1'
+                    createdAt: '2026-10-24T09:15:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    reservationId: 00000000-0000-0000-0000-000000000050
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    occurredAt: '2026-10-24T09:15:00.000+08:00'
+                    processedAt: '2026-10-24T09:15:00.000+08:00'
+                    status: ACTIVE
+                    reason: 未按时签到
+                    correction: null
+                    appealId: 00000000-0000-0000-0000-000000000052
+                  reservation:
+                    id: 00000000-0000-0000-0000-000000000050
+                    version: '2'
+                    createdAt: '2026-10-24T08:00:00.000+08:00'
+                    updatedAt: '2026-10-24T09:15:00.000+08:00'
+                    ownerId: 00000000-0000-0000-0000-000000000003
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    roomCode: R
+                    roomName: 自习室
+                    seatId: 00000000-0000-0000-0000-000000000002
+                    seatCode: A
+                    start: '2026-10-24T09:00:00.000+08:00'
+                    end: '2026-10-24T10:00:00.000+08:00'
+                    status: CANCELLED_NO_SHOW
+                    checkinDeadline: '2026-10-24T09:15:00.000+08:00'
+                    checkedInAt: null
+                    cancelledAt: '2026-10-24T09:15:00.000+08:00'
+                    cancelReason: 未按时签到
+                    source: null
+                    configVersion: '1'
+                    ruleSnapshot: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                    violationId: 00000000-0000-0000-0000-000000000051
+                    allowedActions: []
+                  text: 申请复核维护影响
+                  status: KEPT
+                  decisionReason: 记录有效
+                  reviewerId: 00000000-0000-0000-0000-000000000004
+                  decidedAt: '2026-10-24T09:30:00.000+08:00'
+                  evidence:
+                  - {kind: RESERVATION, id: 00000000-0000-0000-0000-000000000050}
+                  allowedActions: []
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '409': {$ref: '#/components/responses/STATE_CONFLICT'}
+      description: violation:review。仅处理 PENDING，核验关联证据，CORRECT 同事务追加纠错记录。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - expectedVersion
+              - reason
+              - evidence
+              - decision
+              properties:
+                expectedVersion: {$ref: '#/components/schemas/Version'}
+                reason: {type: string, minLength: 1, maxLength: 1000}
+                evidence:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - kind
+                    - id
+                    properties:
+                      kind: {type: string, enum: [RESERVATION, CLAIM, AUDIT, WORK_ORDER]}
+                      id: {$ref: '#/components/schemas/Id'}
+                  minItems: 1
+                  maxItems: 20
+                decision: {type: string, enum: [KEEP, CORRECT]}
+            example:
+              expectedVersion: '1'
+              decision: KEEP
+              reason: 记录有效
+              evidence:
+              - {kind: RESERVATION, id: 00000000-0000-0000-0000-000000000050}
+  /api/m1/admin/violations/{id}/correct:
+    post:
+      operationId: G1-P14
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000051
+      - name: Idempotency-Key
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: header
+        example: 00000000-0000-0000-0000-000000000700
+      - {name: X-CSRF-Token, schema: {type: string, minLength: 1, maxLength: 256}, required: true, in: header}
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/Violation'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000051
+                  version: '2'
+                  createdAt: '2026-10-24T09:15:00.000+08:00'
+                  updatedAt: '2026-10-24T09:30:00.000+08:00'
+                  reservationId: 00000000-0000-0000-0000-000000000050
+                  ownerId: 00000000-0000-0000-0000-000000000003
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  occurredAt: '2026-10-24T09:15:00.000+08:00'
+                  processedAt: '2026-10-24T09:15:00.000+08:00'
+                  status: CORRECTED
+                  reason: 未按时签到
+                  correction:
+                    actorId: 00000000-0000-0000-0000-000000000004
+                    correctedAt: '2026-10-24T09:30:00.000+08:00'
+                    reason: 已核实维修影响
+                    evidence:
+                    - {kind: CLAIM, id: 00000000-0000-0000-0000-000000000080}
+                    source: {type: REPAIR, id: 00000000-0000-0000-0000-000000000070}
+                  appealId: null
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Idempotency-Replayed: {schema: {type: boolean}, example: false}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+        '409': {$ref: '#/components/responses/STATE_CONFLICT'}
+      description: violation:correct。仅冲正 ACTIVE，保留发生时间，同步处理未决申诉。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - expectedVersion
+              - reason
+              - evidence
+              properties:
+                expectedVersion: {$ref: '#/components/schemas/Version'}
+                reason: {type: string, minLength: 1, maxLength: 1000}
+                evidence:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - kind
+                    - id
+                    properties:
+                      kind: {type: string, enum: [RESERVATION, CLAIM, AUDIT, WORK_ORDER]}
+                      id: {$ref: '#/components/schemas/Id'}
+                  minItems: 1
+                  maxItems: 20
+            example: {expectedVersion: '1', reason: 已核实维修影响, evidence: [{kind: CLAIM, id: 00000000-0000-0000-0000-000000000080}]}
+  /api/m1/statistics/basis:
+    get:
+      operationId: G1-P18
+      parameters:
+      - name: page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+          default: 1
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        required: false
+        in: query
+        example: 20
+      - name: roomId
+        schema:
+          $ref: '#/components/schemas/Id'
+        required: true
+        in: query
+        example: 00000000-0000-0000-0000-000000000001
+      - name: date
+        schema:
+          type: string
+          format: date
+        required: true
+        in: query
+        example: '2026-10-24'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    $ref: '#/components/schemas/StatisticBasis'
+                  traceId:
+                    $ref: '#/components/schemas/Id'
+              example:
+                data:
+                  date: '2026-10-24'
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                  definitionVersion: 1
+                  windowStart: '2026-10-24T00:00:00+08:00'
+                  windowEnd: '2026-10-25T00:00:00+08:00'
+                  measuredUntil: '2026-10-24T08:00:00.000+08:00'
+                  openingIntervals: []
+                  summary:
+                    date: '2026-10-24'
+                    roomId: 00000000-0000-0000-0000-000000000001
+                    reservationCount: 1
+                    checkedInCount: 0
+                    activeViolationCount: 0
+                    correctedViolationCount: 0
+                    systemCancelledCount: 0
+                    numeratorSeatMinutes: 0
+                    denominatorSeatMinutes: 0
+                    occupancyRate: null
+                    futureReservationCount: 1
+                  slices:
+                    items: []
+                    page: 1
+                    pageSize: 20
+                    total: 0
+                    asOf: '2026-10-24T08:00:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400':
+          $ref: '#/components/responses/VALIDATION_ERROR'
+        '403':
+          $ref: '#/components/responses/FORBIDDEN'
+        '503':
+          $ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      description: statistics:read 及当前房间范围。单日只读 REPEATABLE READ 快照；汇总由全部有效切片计算。from/to 是按当日和 asOf 截断的作用区间，不是建立或解除事件时间。measuredFrom/measuredTo 额外应用未签到截止，空区间不计。openingIntervals
+        是各座开放区间并集（至少一座开放），不扣限制，不直接作为座位分钟分母。切片按 seatId/from/to/sourceType/sourceId/version 升序；分页请求各有新快照。精确建立解除事件须另经资源追溯权限读取。无个人身份字段；来源 ID 不能替代其他接口授权。
+  /api/m1/statistics:
+    get:
+      operationId: G1-P15
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: startDate
+        schema: {type: string, format: date}
+        required: true
+        in: query
+        example: '2026-10-24'
+      - name: endDate
+        schema: {type: string, format: date}
+        required: true
+        in: query
+        example: '2026-10-24'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - asOf
+                    - startDate
+                    - endDate
+                    - rows
+                    - definitionVersion
+                    properties:
+                      asOf: {$ref: '#/components/schemas/Time'}
+                      startDate: {type: string, format: date}
+                      endDate: {type: string, format: date}
+                      rows:
+                        type: object
+                        additionalProperties: false
+                        required:
+                        - items
+                        - page
+                        - pageSize
+                        - total
+                        - asOf
+                        properties:
+                          items: {type: array, items: {$ref: '#/components/schemas/StatisticRow'}, minItems: 0, maxItems: 100}
+                          page: {type: integer, minimum: 1, maximum: 1000000}
+                          pageSize: {type: integer, minimum: 1, maximum: 100}
+                          total: {type: integer, minimum: 0, maximum: 2147483647}
+                          asOf: {$ref: '#/components/schemas/Time'}
+                      definitionVersion: {const: 1}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                  startDate: '2026-10-24'
+                  endDate: '2026-10-24'
+                  rows:
+                    items:
+                    - date: '2026-10-24'
+                      roomId: 00000000-0000-0000-0000-000000000001
+                      reservationCount: 1
+                      checkedInCount: 0
+                      activeViolationCount: 0
+                      correctedViolationCount: 0
+                      systemCancelledCount: 0
+                      numeratorSeatMinutes: 0
+                      denominatorSeatMinutes: 0
+                      occupancyRate: null
+                      futureReservationCount: 1
+                    page: 1
+                    pageSize: 20
+                    total: 1
+                    asOf: '2026-10-24T08:00:00.000+08:00'
+                  definitionVersion: 1
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: statistics:read。首尾日期均含，至多 31 天。分母为零时 occupancyRate 为 null。
+  /api/m1/reservation-rules:
+    get:
+      operationId: G1-P16
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - configVersion
+                    - effectiveAt
+                    - asOf
+                    - rules
+                    properties:
+                      configVersion: {$ref: '#/components/schemas/Version'}
+                      effectiveAt: {$ref: '#/components/schemas/Time'}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                      rules: {$ref: '#/components/schemas/Rules'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  configVersion: '1'
+                  effectiveAt: '2026-10-24T08:00:00.000+08:00'
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                  rules: {maxHours: 4, advanceDays: 7, earlyMinutes: 15, lateMinutes: 15}
+                traceId: 00000000-0000-0000-0000-000000000099
+          headers: {Cache-Control: {schema: {const: no-store}}}
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: 任一有效会话可读。每次读取当前配置，依赖失败返回 503。
+  /api/m1/statistics/rooms:
+    get:
+      operationId: G1-P17
+      parameters:
+      - name: page
+        schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        required: false
+        in: query
+        example: 1
+      - name: pageSize
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+        required: false
+        in: query
+        example: 20
+      - {name: roomId, schema: {$ref: '#/components/schemas/Id'}, required: false, in: query}
+      - name: startDate
+        schema: {type: string, format: date}
+        required: true
+        in: query
+        example: '2026-10-24'
+      - name: endDate
+        schema: {type: string, format: date}
+        required: true
+        in: query
+        example: '2026-10-24'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - items
+                    - page
+                    - pageSize
+                    - total
+                    - asOf
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/StatisticRoom'}, minItems: 0, maxItems: 100}
+                      page: {type: integer, minimum: 1, maximum: 1000000}
+                      pageSize: {type: integer, minimum: 1, maximum: 100}
+                      total: {type: integer, minimum: 0, maximum: 2147483647}
+                      asOf: {$ref: '#/components/schemas/Time'}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data:
+                  items:
+                  - roomId: 00000000-0000-0000-0000-000000000001
+                    code: R
+                    name: 自习室
+                    registeredAt: '2026-10-24T08:00:00.000+08:00'
+                    enabled: true
+                  page: 1
+                  pageSize: 20
+                  total: 1
+                  asOf: '2026-10-24T08:00:00.000+08:00'
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '401': {$ref: '#/components/responses/UNAUTHENTICATED'}
+      description: statistics:read。按当前授权枚举查询期内已登记的房间，包含现已停用或无预约的房间。
+  /internal/reservations/{id}/notification-eligibility:
+    get:
+      operationId: G1-I01
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000050
+      - name: eventId
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: query
+        example: 00000000-0000-0000-0000-000000000801
+      - name: eventType
+        schema: {type: string, enum: [ReservationReminderEarly, ReservationReminderLate]}
+        required: true
+        in: query
+        example: ReservationReminderLate
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                    - allowed
+                    - currentStatus
+                    - asOf
+                    - reason
+                    properties:
+                      allowed: {type: boolean}
+                      currentStatus:
+                        type: string
+                        enum:
+                        - RESERVED
+                        - CHECKED_IN
+                        - COMPLETED
+                        - CANCELLED_USER
+                        - CANCELLED_NO_SHOW
+                        - CANCELLED_SYSTEM
+                      asOf: {$ref: '#/components/schemas/Time'}
+                      reason: {anyOf: [{type: string, minLength: 1, maxLength: 200}, {type: 'null'}]}
+                  traceId: {$ref: '#/components/schemas/Id'}
+              example:
+                data: {allowed: true, currentStatus: RESERVED, asOf: '2026-10-24T09:10:00.000+08:00', reason: null}
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+      description: 仅 G6 校验已登记的匹配预约提醒。未知事件 404，超时或已取消返回 allowed=false。
+      security:
+      - {G6: []}
+  /internal/outbox-references/{id}:
+    get:
+      operationId: G6-I03a
+      parameters:
+      - name: id
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: path
+        example: 00000000-0000-0000-0000-000000000800
+      - {name: ownerGroup, schema: {type: string, enum: [G1, G4]}, required: true, in: query, example: G1}
+      - name: actorUserId
+        schema: {$ref: '#/components/schemas/Id'}
+        required: true
+        in: query
+        example: 00000000-0000-0000-0000-000000000004
+      - name: X-Actor-Session
+        schema: {type: string, minLength: 1, maxLength: 256}
+        required: true
+        in: header
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - data
+                - traceId
+                properties: {data: {$ref: '#/components/schemas/OutboxReference'}, traceId: {$ref: '#/components/schemas/Id'}}
+              example:
+                data:
+                  id: 00000000-0000-0000-0000-000000000800
+                  eventId: 00000000-0000-0000-0000-000000000800
+                  source: {type: PERSONAL, id: 00000000-0000-0000-0000-000000000050}
+                  roomId: 00000000-0000-0000-0000-000000000001
+                  ownerGroup: G1
+                  destination: G6
+                  occurredAt: '2026-10-24T08:45:00.000+08:00'
+                  acceptedAt: null
+                  attemptCount: 0
+                  nextRetryAt: null
+                  error: null
+                traceId: 00000000-0000-0000-0000-000000000099
+        '400': {$ref: '#/components/responses/VALIDATION_ERROR'}
+        '403': {$ref: '#/components/responses/FORBIDDEN'}
+        '503': {$ref: '#/components/responses/DEPENDENCY_UNAVAILABLE'}
+        '404': {$ref: '#/components/responses/NOT_FOUND'}
+      description: 仅 G6 携带当前用户会话及匹配身份，按 operation:read 范围返回投递引用，不含私密正文。
+      security:
+      - {G6: []}
+components:
+  schemas:
+    Id: {type: string, pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'}
+    Version: {type: string, pattern: '^[1-9][0-9]{0,18}$'}
+    Time: {type: string, format: date-time}
+    Room:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - createdAt
+      - updatedAt
+      - code
+      - name
+      - location
+      - area
+      - type
+      - capacity
+      - schoolWide
+      - deptId
+      - enabled
+      - allowedActions
+      - opening
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version: {$ref: '#/components/schemas/Version'}
+        createdAt: {$ref: '#/components/schemas/Time'}
+        updatedAt: {$ref: '#/components/schemas/Time'}
+        code: {type: string, minLength: 1, maxLength: 40}
+        name: {type: string, minLength: 1, maxLength: 100}
+        location: {type: string, minLength: 1, maxLength: 200}
+        area: {type: string, minLength: 1, maxLength: 100}
+        type: {type: string, enum: [CLASSROOM, LIBRARY, OTHER]}
+        capacity: {type: integer, minimum: 1, maximum: 10000}
+        schoolWide: {type: boolean}
+        deptId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        enabled: {type: boolean}
+        allowedActions: {type: array, items: {type: string, minLength: 1, maxLength: 100}, minItems: 0, maxItems: 64}
+        opening:
+          type: object
+          additionalProperties: false
+          required:
+          - version
+          - weekly
+          - exceptions
+          properties:
+            version: {$ref: '#/components/schemas/Version'}
+            weekly:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - weekday
+                - start
+                - end
+                properties:
+                  weekday: {type: integer, minimum: 1, maximum: 7}
+                  start: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+                  end: {type: string, pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'}
+              minItems: 0
+              maxItems: 56
+            exceptions:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - date
+                - intervals
+                properties:
+                  date: {type: string, format: date}
+                  intervals:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - start
+                      - end
+                      properties:
+                        start: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+                        end: {type: string, pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'}
+                    minItems: 0
+                    maxItems: 8
+              minItems: 0
+              maxItems: 366
+    Seat:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - createdAt
+      - updatedAt
+      - code
+      - roomId
+      - roomVersion
+      - socketType
+      - enabled
+      - reasons
+      - allowedActions
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version: {$ref: '#/components/schemas/Version'}
+        createdAt: {$ref: '#/components/schemas/Time'}
+        updatedAt: {$ref: '#/components/schemas/Time'}
+        code: {type: string, minLength: 1, maxLength: 40}
+        roomId: {$ref: '#/components/schemas/Id'}
+        roomVersion: {$ref: '#/components/schemas/Version'}
+        socketType: {type: string, enum: [FIXED, RAIL, NONE]}
+        enabled: {type: boolean}
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+            - ROOM_DISABLED
+            - SEAT_DISABLED
+            - DEPARTMENT_RESTRICTED
+            - CLOSED_HOURS
+            - ADMIN_RESTRICTION
+            - REPAIR_RESTRICTION
+            - WHOLE_OCCUPIED
+            - PERSONAL_OCCUPIED
+          minItems: 0
+          maxItems: 8
+        allowedActions: {type: array, items: {type: string, minLength: 1, maxLength: 100}, minItems: 0, maxItems: 64}
+    RoomAvailability:
+      type: object
+      additionalProperties: false
+      required:
+      - room
+      - start
+      - end
+      - availableSeatCount
+      - reasons
+      properties:
+        room: {$ref: '#/components/schemas/Room'}
+        start: {$ref: '#/components/schemas/Time'}
+        end: {$ref: '#/components/schemas/Time'}
+        availableSeatCount: {type: integer, minimum: 0, maximum: 2147483647}
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+            - ROOM_DISABLED
+            - SEAT_DISABLED
+            - DEPARTMENT_RESTRICTED
+            - CLOSED_HOURS
+            - ADMIN_RESTRICTION
+            - REPAIR_RESTRICTION
+            - WHOLE_OCCUPIED
+            - PERSONAL_OCCUPIED
+          minItems: 0
+          maxItems: 8
+    SeatAvailability:
+      type: object
+      additionalProperties: false
+      required:
+      - seat
+      - roomName
+      - start
+      - end
+      - available
+      properties:
+        seat: {$ref: '#/components/schemas/Seat'}
+        roomName: {type: string, minLength: 1, maxLength: 100}
+        start: {$ref: '#/components/schemas/Time'}
+        end: {$ref: '#/components/schemas/Time'}
+        available: {const: true}
+    Rules:
+      type: object
+      additionalProperties: false
+      required:
+      - maxHours
+      - advanceDays
+      - earlyMinutes
+      - lateMinutes
+      properties:
+        maxHours: {type: integer, minimum: 1, maximum: 8}
+        advanceDays: {type: integer, minimum: 1, maximum: 7}
+        earlyMinutes: {const: 15}
+        lateMinutes: {const: 15}
+    Reservation:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - createdAt
+      - updatedAt
+      - ownerId
+      - roomId
+      - roomCode
+      - roomName
+      - seatId
+      - seatCode
+      - start
+      - end
+      - status
+      - checkinDeadline
+      - checkedInAt
+      - cancelledAt
+      - cancelReason
+      - source
+      - configVersion
+      - ruleSnapshot
+      - violationId
+      - allowedActions
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version: {$ref: '#/components/schemas/Version'}
+        createdAt: {$ref: '#/components/schemas/Time'}
+        updatedAt: {$ref: '#/components/schemas/Time'}
+        ownerId: {$ref: '#/components/schemas/Id'}
+        roomId: {$ref: '#/components/schemas/Id'}
+        roomCode: {type: string, minLength: 1, maxLength: 40}
+        roomName: {type: string, minLength: 1, maxLength: 100}
+        seatId: {$ref: '#/components/schemas/Id'}
+        seatCode: {type: string, minLength: 1, maxLength: 40}
+        start: {$ref: '#/components/schemas/Time'}
+        end: {$ref: '#/components/schemas/Time'}
+        status:
+          type: string
+          enum:
+          - RESERVED
+          - CHECKED_IN
+          - COMPLETED
+          - CANCELLED_USER
+          - CANCELLED_NO_SHOW
+          - CANCELLED_SYSTEM
+        checkinDeadline: {$ref: '#/components/schemas/Time'}
+        checkedInAt: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+        cancelledAt: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+        cancelReason: {anyOf: [{type: string, minLength: 1, maxLength: 1000}, {type: 'null'}]}
+        source:
+          anyOf:
+          - type: object
+            additionalProperties: false
+            required:
+            - type
+            - id
+            properties:
+              type: {type: string, enum: [PERSONAL, WHOLE, REPAIR, ADMIN, ACCOUNT, CONFIG, SYSTEM]}
+              id: {$ref: '#/components/schemas/Id'}
+          - {type: 'null'}
+        configVersion: {$ref: '#/components/schemas/Version'}
+        ruleSnapshot: {$ref: '#/components/schemas/Rules'}
+        violationId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        allowedActions: {type: array, items: {type: string, minLength: 1, maxLength: 100}, minItems: 0, maxItems: 64}
+    Violation:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - createdAt
+      - updatedAt
+      - reservationId
+      - ownerId
+      - roomId
+      - occurredAt
+      - processedAt
+      - status
+      - reason
+      - correction
+      - appealId
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version: {$ref: '#/components/schemas/Version'}
+        createdAt: {$ref: '#/components/schemas/Time'}
+        updatedAt: {$ref: '#/components/schemas/Time'}
+        reservationId: {$ref: '#/components/schemas/Id'}
+        ownerId: {$ref: '#/components/schemas/Id'}
+        roomId: {$ref: '#/components/schemas/Id'}
+        occurredAt: {$ref: '#/components/schemas/Time'}
+        processedAt: {$ref: '#/components/schemas/Time'}
+        status: {type: string, enum: [ACTIVE, CORRECTED]}
+        reason: {type: string, minLength: 1, maxLength: 1000}
+        correction:
+          anyOf:
+          - type: object
+            additionalProperties: false
+            required:
+            - actorId
+            - correctedAt
+            - reason
+            - evidence
+            - source
+            properties:
+              actorId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+              correctedAt: {$ref: '#/components/schemas/Time'}
+              reason: {type: string, minLength: 1, maxLength: 1000}
+              evidence:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                  - kind
+                  - id
+                  properties:
+                    kind: {type: string, enum: [RESERVATION, CLAIM, AUDIT, WORK_ORDER]}
+                    id: {$ref: '#/components/schemas/Id'}
+                minItems: 1
+                maxItems: 20
+              source:
+                anyOf:
+                - type: object
+                  additionalProperties: false
+                  required:
+                  - type
+                  - id
+                  properties:
+                    type: {type: string, enum: [PERSONAL, WHOLE, REPAIR, ADMIN, ACCOUNT, CONFIG, SYSTEM]}
+                    id: {$ref: '#/components/schemas/Id'}
+                - {type: 'null'}
+          - {type: 'null'}
+        appealId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+    Appeal:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - version
+      - createdAt
+      - updatedAt
+      - violation
+      - reservation
+      - text
+      - status
+      - decisionReason
+      - reviewerId
+      - decidedAt
+      - evidence
+      - allowedActions
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        version: {$ref: '#/components/schemas/Version'}
+        createdAt: {$ref: '#/components/schemas/Time'}
+        updatedAt: {$ref: '#/components/schemas/Time'}
+        violation: {$ref: '#/components/schemas/Violation'}
+        reservation: {$ref: '#/components/schemas/Reservation'}
+        text: {type: string, minLength: 1, maxLength: 1000}
+        status: {type: string, enum: [PENDING, KEPT, CORRECTED]}
+        decisionReason: {anyOf: [{type: string, minLength: 1, maxLength: 1000}, {type: 'null'}]}
+        reviewerId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        decidedAt: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+        evidence:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - kind
+            - id
+            properties:
+              kind: {type: string, enum: [RESERVATION, CLAIM, AUDIT, WORK_ORDER]}
+              id: {$ref: '#/components/schemas/Id'}
+          minItems: 0
+          maxItems: 20
+        allowedActions: {type: array, items: {type: string, minLength: 1, maxLength: 100}, minItems: 0, maxItems: 64}
+    StatisticOpeningInterval:
+      type: object
+      additionalProperties: false
+      required:
+      - from
+      - to
+      properties:
+        from: &id001
+          $ref: '#/components/schemas/Time'
+        to: *id001
+    StatisticBasisSlice:
+      type: object
+      additionalProperties: false
+      required:
+      - seatId
+      - from
+      - to
+      - open
+      - sourceType
+      - sourceId
+      - active
+      - version
+      - measuredFrom
+      - measuredTo
+      - checkinDeadlineApplied
+      properties:
+        seatId: &id002
+          $ref: '#/components/schemas/Id'
+        from: *id001
+        to: *id001
+        open:
+          type: boolean
+        sourceType:
+          enum:
+          - null
+          - PERSONAL
+          - WHOLE
+          - REPAIR
+          - ADMIN
+        sourceId:
+          anyOf:
+          - *id002
+          - type: 'null'
+        active:
+          type: boolean
+        version:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        measuredFrom: *id001
+        measuredTo: *id001
+        checkinDeadlineApplied:
+          type: boolean
+    StatisticBasis:
+      type: object
+      additionalProperties: false
+      required:
+      - date
+      - roomId
+      - asOf
+      - definitionVersion
+      - windowStart
+      - windowEnd
+      - measuredUntil
+      - openingIntervals
+      - summary
+      - slices
+      properties:
+        date:
+          type: string
+          format: date
+        roomId: *id002
+        asOf: *id001
+        definitionVersion:
+          const: 1
+        windowStart: *id001
+        windowEnd: *id001
+        measuredUntil: *id001
+        openingIntervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatisticOpeningInterval'
+        summary:
+          $ref: '#/components/schemas/StatisticRow'
+        slices:
+          type: object
+          additionalProperties: false
+          required:
+          - items
+          - page
+          - pageSize
+          - total
+          - asOf
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/StatisticBasisSlice'
+              minItems: 0
+              maxItems: 100
+            page:
+              type: integer
+              minimum: 1
+              maximum: 1000000
+            pageSize:
+              type: integer
+              minimum: 1
+              maximum: 100
+            total:
+              type: integer
+              minimum: 0
+              maximum: 2147483647
+            asOf:
+              $ref: '#/components/schemas/Time'
+    StatisticRoom:
+      type: object
+      additionalProperties: false
+      required:
+      - roomId
+      - code
+      - name
+      - registeredAt
+      - enabled
+      properties:
+        roomId: {$ref: '#/components/schemas/Id'}
+        code: {type: string, minLength: 1, maxLength: 40}
+        name: {type: string, minLength: 1, maxLength: 100}
+        registeredAt: {$ref: '#/components/schemas/Time'}
+        enabled: {type: boolean}
+    StatisticRow:
+      type: object
+      additionalProperties: false
+      required:
+      - date
+      - roomId
+      - reservationCount
+      - checkedInCount
+      - activeViolationCount
+      - correctedViolationCount
+      - systemCancelledCount
+      - numeratorSeatMinutes
+      - denominatorSeatMinutes
+      - occupancyRate
+      - futureReservationCount
+      properties:
+        date: {type: string, format: date}
+        roomId: {$ref: '#/components/schemas/Id'}
+        reservationCount: {type: integer, minimum: 0, maximum: 2147483647, description: 与该日相交且截至查询时未取消的预约数。已取消记录仍保留在明细中，签到、违约、系统取消及历史占用单独统计。}
+        checkedInCount: {type: integer, minimum: 0, maximum: 2147483647}
+        activeViolationCount: {type: integer, minimum: 0, maximum: 2147483647}
+        correctedViolationCount: {type: integer, minimum: 0, maximum: 2147483647}
+        systemCancelledCount: {type: integer, minimum: 0, maximum: 2147483647}
+        numeratorSeatMinutes: {type: number, minimum: 0}
+        denominatorSeatMinutes: {type: number, minimum: 0}
+        occupancyRate: {anyOf: [{type: number, minimum: 0, maximum: 1}, {type: 'null'}]}
+        futureReservationCount: {type: integer, minimum: 0, maximum: 2147483647, description: 上述未取消预约中开始时间晚于 asOf 的数量。}
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - traceId
+      - details
+      properties:
+        code:
+          type: string
+          enum:
+          - VALIDATION_ERROR
+          - UNAUTHENTICATED
+          - FORBIDDEN
+          - NOT_FOUND
+          - RESOURCE_CONFLICT
+          - USER_TIME_CONFLICT
+          - STATE_CONFLICT
+          - DUPLICATE_APPEAL
+          - VERSION_CONFLICT
+          - IDEMPOTENCY_CONFLICT
+          - TIME_RULE_VIOLATION
+          - CHECKIN_WINDOW_CLOSED
+          - CODE_INVALID
+          - RATE_LIMITED
+          - DEPENDENCY_UNAVAILABLE
+          - AUTH_UNAVAILABLE
+          - SCOPE_FACTS_UNAVAILABLE
+          - PASSWORD_CHANGE_REQUIRED
+          - SNAPSHOT_MISMATCH
+          - OPERATION_IN_PROGRESS
+        message: {type: string, minLength: 1, maxLength: 500}
+        traceId: {$ref: '#/components/schemas/Id'}
+        details:
+          type: object
+          additionalProperties: false
+          required:
+          - fields
+          - conflicts
+          - currentVersion
+          - operationId
+          - retryAfterSeconds
+          properties:
+            fields:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - field
+                - reason
+                properties:
+                  field: {type: string, minLength: 1, maxLength: 100}
+                  reason: {type: string, minLength: 1, maxLength: 200}
+              minItems: 0
+              maxItems: 30
+            conflicts:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - category
+                - roomId
+                - seatId
+                - start
+                - end
+                properties:
+                  category:
+                    type: string
+                    enum:
+                    - ROOM_DISABLED
+                    - SEAT_DISABLED
+                    - DEPARTMENT_RESTRICTED
+                    - CLOSED_HOURS
+                    - ADMIN_RESTRICTION
+                    - REPAIR_RESTRICTION
+                    - WHOLE_OCCUPIED
+                    - PERSONAL_OCCUPIED
+                  roomId: {$ref: '#/components/schemas/Id'}
+                  seatId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+                  start: {$ref: '#/components/schemas/Time'}
+                  end: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+              minItems: 0
+              maxItems: 100
+            currentVersion: {anyOf: [{$ref: '#/components/schemas/Version'}, {type: 'null'}]}
+            operationId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+            retryAfterSeconds: {anyOf: [{type: integer, minimum: 0, maximum: 3600}, {type: 'null'}]}
+    OutboxReference:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - eventId
+      - source
+      - roomId
+      - ownerGroup
+      - destination
+      - occurredAt
+      - acceptedAt
+      - attemptCount
+      - nextRetryAt
+      - error
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        eventId: {$ref: '#/components/schemas/Id'}
+        source:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - id
+          properties:
+            type: {type: string, enum: [PERSONAL, WHOLE, REPAIR, ADMIN, ACCOUNT, CONFIG, SYSTEM]}
+            id: {$ref: '#/components/schemas/Id'}
+        roomId: {anyOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        ownerGroup: {type: string, enum: [G1, G4]}
+        destination: {type: string, enum: [G2, G6]}
+        occurredAt: {$ref: '#/components/schemas/Time'}
+        acceptedAt: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+        attemptCount: {type: integer, minimum: 0, maximum: 2147483647}
+        nextRetryAt: {anyOf: [{$ref: '#/components/schemas/Time'}, {type: 'null'}]}
+        error: {anyOf: [{$ref: '#/components/schemas/Error'}, {type: 'null'}]}
+  responses:
+    VALIDATION_ERROR:
+      description: VALIDATION_ERROR
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: VALIDATION_ERROR
+            message: VALIDATION_ERROR
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    FORBIDDEN:
+      description: FORBIDDEN
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: FORBIDDEN
+            message: FORBIDDEN
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    DEPENDENCY_UNAVAILABLE:
+      description: DEPENDENCY_UNAVAILABLE
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: DEPENDENCY_UNAVAILABLE
+            message: DEPENDENCY_UNAVAILABLE
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    UNAUTHENTICATED:
+      description: UNAUTHENTICATED
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: UNAUTHENTICATED
+            message: UNAUTHENTICATED
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    TIME_RULE_VIOLATION:
+      description: TIME_RULE_VIOLATION
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: TIME_RULE_VIOLATION
+            message: TIME_RULE_VIOLATION
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    IDEMPOTENCY_CONFLICT:
+      description: IDEMPOTENCY_CONFLICT
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: IDEMPOTENCY_CONFLICT
+            message: IDEMPOTENCY_CONFLICT
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    RESOURCE_CONFLICT:
+      description: RESOURCE_CONFLICT
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: RESOURCE_CONFLICT
+            message: RESOURCE_CONFLICT
+            traceId: 00000000-0000-0000-0000-000000000099
+            details:
+              fields: []
+              conflicts:
+              - category: PERSONAL_OCCUPIED
+                roomId: 00000000-0000-0000-0000-000000000001
+                seatId: 00000000-0000-0000-0000-000000000002
+                start: '2026-10-24T09:00:00.000+08:00'
+                end: '2026-10-24T10:00:00.000+08:00'
+              currentVersion: null
+              operationId: null
+              retryAfterSeconds: null
+    NOT_FOUND:
+      description: NOT_FOUND
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: NOT_FOUND
+            message: NOT_FOUND
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    VERSION_CONFLICT:
+      description: VERSION_CONFLICT
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: VERSION_CONFLICT
+            message: VERSION_CONFLICT
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: '2', operationId: null, retryAfterSeconds: null}
+    STATE_CONFLICT:
+      description: STATE_CONFLICT
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: STATE_CONFLICT
+            message: STATE_CONFLICT
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    RATE_LIMITED:
+      description: RATE_LIMITED
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: RATE_LIMITED
+            message: RATE_LIMITED
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: 60}
+    CODE_INVALID:
+      description: CODE_INVALID
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: CODE_INVALID
+            message: CODE_INVALID
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+    DUPLICATE_APPEAL:
+      description: DUPLICATE_APPEAL
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            code: DUPLICATE_APPEAL
+            message: DUPLICATE_APPEAL
+            traceId: 00000000-0000-0000-0000-000000000099
+            details: {fields: [], conflicts: [], currentVersion: null, operationId: null, retryAfterSeconds: null}
+  securitySchemes: {Session: {type: apiKey, in: cookie, name: PJ_SESSION}, G6: {type: http, scheme: bearer}}

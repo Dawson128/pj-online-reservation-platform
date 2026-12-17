@@ -1,0 +1,47 @@
+{
+  "case_id": "TC-E05-02-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/ebd58bb6af467f376606d568689ab9078f74f004e627f37cf9118731d5034323-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS E05-02"
+      ],
+      "locator": "PASS E05-02",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "198656252127d827f1c625bbfed32aad5f95f862e7bde0a05b48c575e10fcb65",
+      "metadata": {
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/review_races.py",
+        "executed_at": "2026-12-17T18:14:38.551819+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "ebd58bb6af467f376606d568689ab9078f74f004e627f37cf9118731d5034323",
+        "stack": "g1verify184"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "仅业务本人实收对应eventId的邮件，事件与收件记录一致"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS E05-02"
+        ]
+      }
+    ]
+  }
+}

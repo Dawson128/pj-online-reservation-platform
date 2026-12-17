@@ -1,0 +1,45 @@
+.g1 { font-size:14px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.g1 .page-heading { margin-bottom:22px }
+.g1 h2 { font-size:19px; font-weight:600 }
+.g1 h3 { font-size:16px; font-weight:600 }
+.g1 .panel { padding:22px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--line) }
+.g1 .stack { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-content:start }
+.g1 .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.g1 .apart { justify-content:space-between }
+.g1 .row > *, .g1 .fields > * { min-width:0; max-width:100% }
+.g1 .fields { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); align-items:end }
+.g1 .cards { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(min(332px,100%),1fr)) }
+.g1 .results { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr)) }
+.g1 .hint { font-size:13px; color:#53675b }
+.g1 .tag { color:var(--accent); background:#e3eddb; padding:4px 11px; border-radius:18px; font-size:13px }
+.g1 .highlight { background:#eaf0e1; border-color:#d0ddc8 }
+.g1 .banner { background:var(--accent); color:var(--page); border:none }
+.g1 .banner small { color:#deebd4 }
+.g1 .link { padding:6px 0; text-decoration:underline; text-underline-offset:4px; color:var(--accent); font-size:14px }
+.g1 .link:hover { color:#35795c }
+.g1 .notice { font-size:14px; margin:0 }
+.g1 label, .g1 legend { display:grid; gap:5px; font-size:13px }
+.g1 fieldset { display:grid; min-width:0; margin:0; padding:0; border:none }
+.g1 select, .g1 textarea, .g1 input { width:100%; min-width:0; font:inherit; font-size:14px; padding:10px 12px; border:1px solid #c4d0c0; border-radius:7px; background:#fcfdf9; color:var(--ink); min-height:44px }
+.g1 input[type=checkbox] { width:18px; min-height:18px; margin:0; accent-color:var(--accent) }
+.g1 textarea { min-height:90px; resize:vertical }
+.g1 select:focus-visible, .g1 textarea:focus-visible { outline:2px solid var(--ring) }
+.g1 .choice { display:flex; align-items:center; gap:8px; padding:10px 0; cursor:pointer }
+.g1 .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px 20px; margin:0 }
+.g1 .facts dt { color:#53675b }
+.g1 .facts dd { margin:0; white-space:pre-wrap }
+.g1 .divider { border-top:1px solid var(--line); padding-top:15px }
+.g1 .empty { padding:28px 12px; text-align:center; color:#53675b }
+.g1 summary { cursor:pointer }
+.g1 .primary-number { font-size:24px; letter-spacing:-.02em; font-weight:600 }
+.g1 .code { font:600 clamp(28px,7.5vw,96px)/1.6 monospace; letter-spacing:.09em; text-align:center }
+.g1 .pager { justify-content:center; font-size:13px }
+.g1 .frame { max-width:780px; width:100%; margin:auto }
+@media(max-width:580px) {
+  .g1 .panel { padding:16px }
+  .g1 .fields { grid-template-columns:minmax(0,1fr) }
+  .g1 select, .g1 textarea, .g1 input { font-size:16px }
+  .g1 .row { gap:10px }
+  .g1 .facts { gap:8px 12px }
+  .g1 .pager .button { padding-inline:10px }
+}

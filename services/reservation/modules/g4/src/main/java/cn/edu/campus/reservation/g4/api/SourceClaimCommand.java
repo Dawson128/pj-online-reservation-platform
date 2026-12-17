@@ -64,9 +64,19 @@ public sealed interface SourceClaimCommand {
             Instant now,
             Instant startAt,
             Instant endAt,
-            String reason) implements SourceClaimCommand {
+            String reason,
+            UUID traceId) implements SourceClaimCommand {
+
+        /** 无 HTTP 上下文的内部调用以操作号关联追踪。 */
+        public Create(SourceType sourceType, UUID sourceId, UUID roomId, UUID operationId,
+                      String requestDigest, long sourceVersion, UUID actorId, Instant now,
+                      Instant startAt, Instant endAt, String reason) {
+            this(sourceType, sourceId, roomId, operationId, requestDigest, sourceVersion, actorId,
+                    now, startAt, endAt, reason, operationId);
+        }
 
         public Create {
+            Objects.requireNonNull(traceId, "traceId 不能为空");
             ClaimCommandValidation.validateCommon(sourceType, sourceId, roomId, operationId,
                     requestDigest, sourceVersion, now, reason);
             Objects.requireNonNull(startAt, "startAt 不能为空");

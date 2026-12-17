@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-F-C02-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/0c0858f8854fe67c950c1a5a727a8049a39adf33d7f24f9af6b64b80828790de.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationFinalRegressionIT",
+        "name": "C02_noShow"
+      },
+      "locator": "C02_noShow",
+      "sha256": "0c0858f8854fe67c950c1a5a727a8049a39adf33d7f24f9af6b64b80828790de",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "0c0858f8854fe67c950c1a5a727a8049a39adf33d7f24f9af6b64b80828790de",
+        "stack": "g1verify180",
+        "original_sha256": "33960d973c70ce31f7f86329a32ddd5d7f7b38392961b3ecf0c28fb3428d155d"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "预约计数排除取消，未签到违约独立计一次；已发生有效来源区间仍保留"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationFinalRegressionIT#C02_noShow"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="2.594" tests="15" errors="0" skipped="0" failures="0">
+  <testcase name="R02_cancelledRepeat(String)[1]" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.187">
+    </testcase>
+  <testcase name="R02_cancelledRepeat(String)[2]" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.082" />
+  <testcase name="R02_cancelledRepeat(String)[3]" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.088" />
+  <testcase name="R03_completedCancel" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.07" />
+  <testcase name="C06_corrected" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.081" />
+  <testcase name="C04_mixed" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.229" />
+  <testcase name="C09_pages" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.094" />
+  <testcase name="C08_future" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.102" />
+  <testcase name="C03_systemCancellation" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.075" />
+  <testcase name="C05_completed" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.085" />
+  <testcase name="R01_completedRepeat" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.071" />
+  <testcase name="R04_otherUser" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.076" />
+  <testcase name="C01_userCancellation" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.058" />
+  <testcase name="C07_checkedCancellation" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.109" />
+  <testcase name="C02_noShow" classname="cn.edu.campus.reservation.integration.ReservationFinalRegressionIT" time="0.061" />
+</testsuite>

@@ -1,0 +1,11 @@
+Flyway pj_g1_migration_cbdeab8df3b64215a61489918c4bd731 healthy True exit None
+PASS MIG-01
+PASS MIG-05
+Flyway pj_g1_migration_cbdeab8df3b64215a61489918c4bd731 healthy True exit None
+Flyway pj_g1_migration_8c8d1d2e9f6a4db999dbcddcdf422c51 healthy True exit None
+Flyway pj_g1_migration_8c8d1d2e9f6a4db999dbcddcdf422c51 healthy False exit 1
+Flyway pj_g1_migration_8c8d1d2e9f6a4db999dbcddcdf422c51 healthy True exit None
+PASS MIG-04
+PASS MIG-02
+Flyway pj_g1_migration_8c8d1d2e9f6a4db999dbcddcdf422c51 healthy True exit None
+PASS MIG-03

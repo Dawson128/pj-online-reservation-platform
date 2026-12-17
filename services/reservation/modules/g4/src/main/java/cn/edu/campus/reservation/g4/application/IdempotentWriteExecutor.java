@@ -41,6 +41,11 @@ public class IdempotentWriteExecutor {
     public record Outcome(int status, UUID objectId, Object body) { }
     public record Result(int status, boolean replayed, JsonNode body) { }
 
+    /** Only a preflight hint. Never return data without the transactional authorization and digest checks. */
+    public boolean hasAcceptedUpdate(UUID actor, String method, String path, UUID key) {
+        return repository.acceptedDigest(actor + "|" + method + "|" + path, key).isPresent();
+    }
+
     /** Advisory, unlocked probe only; execute still rechecks the durable key under its transaction. */
     public boolean hasAcceptedCreation(UUID actor, String path, UUID key, Object body) {
         String digest = digest(json.writeValueAsString(body));
@@ -56,14 +61,22 @@ public class IdempotentWriteExecutor {
     public Result execute(UUID actor, String path, UUID key, Object requestBody, boolean createsObject,
             Runnable authorize, Consumer<UUID> authorizeResult,
             Supplier<Outcome> write, Function<UUID, Object> current) {
+        return executeMethod(actor, "POST", path, key, requestBody, createsObject, authorize, authorizeResult, write, current);
+    }
+
+    @Transactional
+    public Result executeMethod(UUID actor, String method, String path, UUID key, Object requestBody, boolean createsObject,
+            Runnable authorize, Consumer<UUID> authorizeResult,
+            Supplier<Outcome> write, Function<UUID, Object> current) {
         authorize.run();
-        String scope = actor + "|POST|" + path;
+        String scope = actor + "|" + method + "|" + path;
         String digest = digest(json.writeValueAsString(requestBody));
         var cached = repository.lock(scope, key, digest, clock.instant());
         checkDigest(digest, cached.digest());
         if (cached.status() != null && (!createsObject || cached.expiresAt().isAfter(clock.instant()))) {
             JsonNode body = json.readTree(cached.body());
-            authorizeResult.accept(UUID.fromString(body.path("data").path("id").asString()));
+            var data = body.path("data");
+            authorizeResult.accept(UUID.fromString((data.has("room") ? data.path("room") : data).path("id").asString()));
             return new Result(cached.status() == 201 ? 200 : cached.status(), true, body);
         }
         if (createsObject) {

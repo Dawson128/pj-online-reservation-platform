@@ -1,0 +1,13 @@
+[
+  "flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a\n",
+  "scale.py 9f5d1b36052905d5b3b870e55ec554c8c203588a3c16141f1df6ed757eb47484\n",
+  "scale.sql 2cda1ddf88da41a77ad4ec76421a2ebf22416b556dc1d2a0c4572c5a20409135\n",
+  "PASS 103 rooms, two independent page lists, future counts, 31 and 32 days\n",
+  "CHECK unchanged replay cancel 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872\n",
+  "PASS combined sockets and area, six invalid periods and four-hour snapshot\n",
+  "CHECK unchanged replay cancel 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872\n",
+  "PASS concurrent students=20 created=1 conflicts=19 remaining_after_cancel=0\n",
+  "CHECK unchanged replay cancel 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872\n",
+  "CHECK unchanged replay cancel 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872\n",
+  "PASS cross-midnight history includes overlap and excludes an exact midnight end\n"
+]

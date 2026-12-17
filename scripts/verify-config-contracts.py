@@ -15,11 +15,15 @@ Draft202012Validator.check_schema(schema)
 validator = Draft202012Validator(schema)
 properties = {}
 for owner in ('G1', 'G2', 'G6'):
-    fragment = json.loads((folder / f'baseline/{owner.lower()}.schema.json').read_text(encoding='utf-8'))
+    path = folder.parent / 'g1/config-values.schema.json' if owner == 'G1' else folder / f'baseline/{owner.lower()}.schema.json'
+    fragment = json.loads(path.read_text(encoding='utf-8'))
     Draft202012Validator.check_schema(fragment)
     assert fragment['additionalProperties'] is False
     assert fragment['x-owner-group'] == owner
-    assert fragment['x-review-status'] == 'BASELINE_PENDING_OWNER_REVIEW'
+    assert fragment['x-review-status'] == ('PENDING_OWNER_REVIEW' if owner == 'G1' else 'BASELINE_PENDING_OWNER_REVIEW')
+    assert all(rule['x-owner-group'] == owner for rule in fragment['properties'].values())
+    if owner == 'G1':
+        assert set(fragment['properties']) == {'reservationMaxHours', 'reservationAdvanceDays'}
     assert set(fragment['required']) == set(fragment['properties'])
     assert not set(properties) & set(fragment['properties'])
     properties.update(fragment['properties'])
@@ -42,7 +46,9 @@ for key, rule in properties.items():
     checks += 1
 assert list(validator.iter_errors({**defaults, 'earlyMinutes': 99}))
 openapi = yaml.safe_load((ROOT / 'contracts/openapi/g5.yaml').read_text(encoding='utf-8'))
-assert openapi['components']['schemas']['ConfigValues']['properties'] == properties
+api_schema = openapi['components']['schemas']['ConfigValues']
+assert api_schema['properties'] == properties
+assert set(api_schema['required']) == set(properties) and api_schema['additionalProperties'] is False
 resource = ROOT / 'services/approval/target/classes/g5/config-values.schema.json'
 assert json.loads(resource.read_text(encoding='utf-8')) == schema, 'Run the Maven build to compose the runtime validator schema'
 print(f'PASS: five configuration keys, {checks + 1} default/boundary/type/closed-object checks; document, fragments, OpenAPI and build resource agree')

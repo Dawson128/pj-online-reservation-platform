@@ -1,0 +1,47 @@
+{
+  "case_id": "TC-P08-06-security",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/48bfb79869321a7d47326c47ea5e95077402aec813e1d55c00b7c82baffb10ba-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P08-06"
+      ],
+      "locator": "PASS P08-06",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "f9a3e101504a50739f20787e5db094dfb702002eb3ad576d5244426ff937eacd",
+      "metadata": {
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/api_matrix_sessions.py",
+        "executed_at": "2026-12-17T18:11:39.632081+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "48bfb79869321a7d47326c47ea5e95077402aec813e1d55c00b7c82baffb10ba",
+        "stack": "g1verify187"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "401 UNAUTHENTICATED，不读私有数据、不写业务"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P08-06"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-P15-02-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/1cc8ef2acd680e677f2d5cbc039c3e65c38da3d97c6735f95f5fca6e0ce59c3a.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "name": "maintenancePreservesUsedMinutes(String, int, String)[1]"
+      },
+      "locator": "maintenancePreservesUsedMinutes(String, int, String)[1]",
+      "sha256": "1cc8ef2acd680e677f2d5cbc039c3e65c38da3d97c6735f95f5fca6e0ce59c3a",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "1cc8ef2acd680e677f2d5cbc039c3e65c38da3d97c6735f95f5fca6e0ce59c3a",
+        "stack": "g1verify180",
+        "original_sha256": "4088c17576dfbdc124a152b0ec50afafa5fb8da5f1c5fa43f8d391811f6668bc"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "30/30=1，系统取消数1"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT#maintenancePreservesUsedMinutes(String, int, String)[1]"
+      }
+    ]
+  }
+}

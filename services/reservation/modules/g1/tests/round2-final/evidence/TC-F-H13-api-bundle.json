@@ -1,0 +1,206 @@
+{
+  "case_id": "TC-F-H13-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/742aa17128fa9d9af8e575c6e29464bcf104393a5207587b91eaf35f15a1495c.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationBasisIT",
+        "name": "H13_inputBoundaries"
+      },
+      "locator": "H13_inputBoundaries",
+      "sha256": "742aa17128fa9d9af8e575c6e29464bcf104393a5207587b91eaf35f15a1495c",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "742aa17128fa9d9af8e575c6e29464bcf104393a5207587b91eaf35f15a1495c",
+        "stack": "g1verify180",
+        "original_sha256": "1311e246fca47597e28d556f155780b2b9f266ec4347a415a3ad9dcbc526aced"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "缺少roomId → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A2",
+      "expected": "缺少date → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A3",
+      "expected": "roomId非UUID → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A4",
+      "expected": "date格式非法 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A5",
+      "expected": "date=2026-02-30不存在的日历日期 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A6",
+      "expected": "page=0 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A7",
+      "expected": "pageSize=0 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A8",
+      "expected": "pageSize=101 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A9",
+      "expected": "重复roomId/date/page/pageSize标量参数逐项提交 → 每项400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A10",
+      "expected": "附加未知参数 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A11",
+      "expected": "pageSize=1，依次查询第一和第二页 → 200；每页一条、切片不重复、total和汇总一致"
+    },
+    {
+      "id": "A12",
+      "expected": "pageSize=100合法上界 → 200；items不超过100，total与完整夹具数量一致，汇总不截断"
+    },
+    {
+      "id": "A13",
+      "expected": "page=1000000合法上界 → 200；小样本末页之外items=[]、total及summary保留"
+    },
+    {
+      "id": "A14",
+      "expected": "page=1000001超上界 → 400 VALIDATION_ERROR"
+    },
+    {
+      "id": "A15",
+      "expected": "有效UUID但房间不存在 → 404 NOT_FOUND"
+    },
+    {
+      "id": "A16",
+      "expected": "查询房间登记日期之前 → 404 NOT_FOUND"
+    },
+    {
+      "id": "A17",
+      "expected": "page超过最后一页但不超过协议上界 → 200；items=[]、total保留、summary与首页一致"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A2": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A3": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A4": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A5": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A6": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A7": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A8": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A9": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A10": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A11": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A12": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A13": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A14": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A15": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A16": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ],
+    "A17": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationBasisIT#H13_inputBoundaries"
+      }
+    ]
+  }
+}

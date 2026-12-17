@@ -1,0 +1,9 @@
+G1 contracts passed: 17 public operations, 2 internal operations, 5 events
+PASS: OpenAPI references and 60 complete success/failure response examples
+PASS: compatible G5-I01 reads, seven HTTP methods and six closed-input negatives
+PASS: 19 notification events, closed payload/envelope negatives and provider/source/audit links
+PASS: AuditRecorded schema; actual event validation not requested
+PASS: five configuration keys, 47 default/boundary/type/closed-object checks; document, fragments, OpenAPI and build resource agree
+Owner review is pending; this local check is not proof of remote CI review gates.
+PASS: five local port examples, closed DTO/private-field negatives, 4 actual port results, minimum delivery receipts
+G6 receipt provider review and real consumer integration remain pending.

@@ -1,0 +1,44 @@
+{
+  "case_id": "TC-UI-32-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/3f3e67b4df1d231e74aa2d011ce7d5376ccce6a13beea1bb2d2c7c4b88e3519b-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS UI-32"
+      ],
+      "locator": "PASS UI-32",
+      "encoding": "utf8-lines",
+      "sha256": "7da6615dd8da164aa497327e10e5b46633c4b98844ddc76d484b9a0870456f0b",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "node services/reservation/modules/g1/tests/round2/identity_probe.cjs",
+        "executed_at": "2026-12-17T18:40:03.796737+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "3f3e67b4df1d231e74aa2d011ce7d5376ccce6a13beea1bb2d2c7c4b88e3519b",
+        "stack": "g1verify215"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "旧预约表单和重试入口消失，只尝试提交一次，不向另一个学生展示或重放原用户输入。"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS UI-32"
+        ]
+      }
+    ]
+  }
+}

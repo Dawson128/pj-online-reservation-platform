@@ -1,0 +1,68 @@
+operations probe 8e389ca81234ce178568538cd34b38d935020a5587c8c1df05bb02046cf5eb10
+api_matrix_operations.py b700ed77771340c9ae2a71897bf29869c748ea04e837f553f3b00812b7cfbff7
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:30:27.258765+08:00 4e8084cba6d61c769b1647805ca7a99a
+GET auth/me 200 OK fd979988-1867-49c9-a0d6-c06e16276281
+POST admin/roles 201 OK 21a4d6bd-4c0c-4e59-b884-b5f0eaf53fa9
+POST admin/roles 201 OK 45f57e17-0763-4a8a-a546-36c7b79b258b
+GET admin/accounts 200 OK 0da7fdf3-7c93-44e0-9942-c4b0f540c535
+POST admin/accounts 201 OK 54577e38-2fdb-409e-a7bc-23bdf11927c2
+GET auth/me 200 OK 523514ad-7d40-4280-b3f2-cbfb602a0180
+POST admin/roles 201 OK 682adcbb-4f3e-4363-9710-ad3000c0d889
+GET admin/accounts 200 OK bfecaa7f-c594-454c-a40d-1bc21550d68c
+POST admin/accounts 201 OK bf57851d-1225-4fea-9b7c-846135d6f7cf
+GET auth/me 200 OK 79114fb1-811a-4c04-b1c4-75581468db3c
+POST admin/roles 201 OK 8cf73da5-5460-43a4-b882-a202c326f065
+GET admin/accounts 200 OK 399e833b-ab1d-4913-8fad-3c19273a743f
+POST admin/accounts 201 OK 4300d25e-3757-4cef-a836-2423ac7e52aa
+GET auth/me 200 OK 2a8e64f0-9e46-4728-979f-758f63615ec3
+GET operations/32f14933-a59d-4cc0-baef-985193cfbe73 200 OK 5c674caf-401c-45ce-b621-a8a3634e2cd7
+GET operations/32f14933-a59d-4cc0-baef-985193cfbe73 404 NOT_FOUND 108c1db6-e840-4c5c-9bb5-e4f59ab69c4d
+PASS L04-02
+CHECK room denial delivered before metrics 4fd6f393-16a6-414f-8655-07a82d5d7df4
+GET admin/metrics 200 OK eb1e83f3-c5e2-4de9-ba76-8534f0aab187
+PASS L04-03
+GET admin/operations 200 OK 632f8fb7-85c8-4c7e-b2e9-e04ce22102ba
+GET admin/accounts 200 OK 75f643d3-a21b-46bc-a2f1-eeb97d26ba97
+PUT admin/accounts/0444eca0-dfcb-4d15-b120-8dbbf05b199d/roles 200 OK a846d3b0-4246-4b28-a5f4-aec771db7959
+GET auth/me 200 OK ec120643-7dbb-445c-8a43-ef7bc02a5d0e
+GET admin/operations 200 OK a9266006-d107-4f1a-9189-c0af01d336c0
+GET admin/metrics 200 OK 9c4eeb3c-d7ff-4078-8f4c-1515df536522
+PASS L04-04
+POST admin/operations/32f14933-a59d-4cc0-baef-985193cfbe73/retry 403 FORBIDDEN 1f78b307-01e1-4657-8d45-aa4abc4d1341
+GET operations/32f14933-a59d-4cc0-baef-985193cfbe73 200 OK 269106a1-e93e-4c36-a6fa-18245ba42df5
+PASS L05-02
+GET operations/6122e7b6-e39f-402c-b71e-7e5d24d92f3e 200 OK 7ade1121-60cd-4810-af66-c225cfd7ba3b
+POST admin/operations/6122e7b6-e39f-402c-b71e-7e5d24d92f3e/retry 200 OK c0227229-06d6-4d53-a52b-a193fbb4540c
+CHECK blocked UPDATE beyond both authorization lifetimes; recovery succeeded once
+GET operations/6122e7b6-e39f-402c-b71e-7e5d24d92f3e 200 OK 68ce35b7-b9ad-4dfd-8412-f65910810070
+PASS L05-03
+GET operations/7dfb479d-66ce-49ed-9796-33db1de17f72 200 OK ccb87ddb-a279-41aa-abab-ea1b10d97c7b
+POST admin/operations/7dfb479d-66ce-49ed-9796-33db1de17f72/retry 200 OK 90cf6bf6-97ff-4ef5-b9e7-2f9de2c94f09
+GET operations/7dfb479d-66ce-49ed-9796-33db1de17f72 200 OK 024843af-924a-415e-9b52-f5c025caefab
+PASS L05-04
+GET operations/687d52fc-4edc-4fa4-bec0-2ec20d2b6342 200 OK fef75cf6-971e-49e4-9ce3-23717795153b
+POST admin/operations/687d52fc-4edc-4fa4-bec0-2ec20d2b6342/retry 409 STATE_CONFLICT 00ec85dc-f282-47db-bbb3-2ecab7dd109f
+GET operations/687d52fc-4edc-4fa4-bec0-2ec20d2b6342 200 OK 6e69b47e-a125-4c12-90e1-ceb200ff1c65
+PASS L05-05
+GET operations/74e01d55-d89e-467a-9a35-b7f63e85d8b5 200 OK 761f4c14-333f-4802-8839-76dafe7e74bf
+POST admin/operations/74e01d55-d89e-467a-9a35-b7f63e85d8b5/retry 409 STATE_CONFLICT f4325ae2-f55d-47c2-a06d-1c2dbb6c1a04
+GET operations/74e01d55-d89e-467a-9a35-b7f63e85d8b5 200 OK e20a5ceb-bcde-4dca-af2b-18062409c5f2
+PASS L05-06
+GET admin/operations 200 OK bea9a246-8afe-4f80-a00d-61caf8cc3fd3
+GET admin/operations 200 OK 3f9946f1-82b6-45c9-8860-4a477a3aa029
+GET admin/operations 200 OK a80870f7-99fd-43bf-b8fa-c478effc9c95
+PASS L04-01
+POST reservations 201 OK 76b410f2-b2fc-42ee-895e-bab96460e5a3
+POST reservations/98570d24-c4b9-4a13-99c2-b6408e8c5f6d/cancel 200 OK 21bab111-1fce-4e69-ab80-22168ca6babf
+CHECK cancellation snapshot 5b78891d992f2070ae0d84d13d7237030590f01a047bae1e68b8bd339045e3ea
+GET operations/2b76b9e0-ea05-4c07-bcb6-ecf0f54dfcac 200 OK b9bc3d31-0b92-40e8-8ecc-4ed0c5b94234
+POST admin/operations/2b76b9e0-ea05-4c07-bcb6-ecf0f54dfcac/retry 200 OK ba96be2d-c39d-4ab0-926e-d2c57ceb6f1a
+CHECK cancellation snapshot 5b78891d992f2070ae0d84d13d7237030590f01a047bae1e68b8bd339045e3ea
+GET operations/2b76b9e0-ea05-4c07-bcb6-ecf0f54dfcac 200 OK f17ee8eb-0fb9-4e18-8f3c-db8cf713ea01
+CHECK cancellation snapshot 5b78891d992f2070ae0d84d13d7237030590f01a047bae1e68b8bd339045e3ea
+GET reservations/98570d24-c4b9-4a13-99c2-b6408e8c5f6d 200 OK 06240643-db1e-447d-b3c3-e970609e6912
+CHECK original cancellation 98570d24-c4b9-4a13-99c2-b6408e8c5f6d b144807c-997f-303f-afa2-069909347dc4 source version 2 operation 2b76b9e0-ea05-4c07-bcb6-ecf0f54dfcac 1 -> 2
+PASS L05-01

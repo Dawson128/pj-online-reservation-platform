@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-AUTH-05-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/470d420281911e5194e2ff2734736bd9e95fc59e525cf5d9a669ad9fb228c3e7.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "name": "auth_05_restartCandidateScan"
+      },
+      "locator": "auth_05_restartCandidateScan",
+      "sha256": "470d420281911e5194e2ff2734736bd9e95fc59e525cf5d9a669ad9fb228c3e7",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "470d420281911e5194e2ff2734736bd9e95fc59e525cf5d9a669ad9fb228c3e7",
+        "stack": "g1verify180",
+        "original_sha256": "e8aa210fbc54457431d9ce41faf3aa09480de1e1d37b0558e0703406c04ab29f"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "每批不超100，完整重查一次后按统一新版本计数分页"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationScopeIT#auth_05_restartCandidateScan"
+      }
+    ]
+  }
+}

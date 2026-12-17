@@ -1,0 +1,38 @@
+race violations/6ba79d73-c0f6-43a7-8f36-41c95460176b/appeals 1797438442363122000 201 e1205812-a50b-433c-9471-eacc0b6e1128 None
+race violations/6ba79d73-c0f6-43a7-8f36-41c95460176b/appeals 1797438442363680000 409 14e745a7-1c48-49a5-a66f-e3104007932a DUPLICATE_APPEAL
+PASS P10-05
+CHECK changed text refused before expiry
+AppealDecided a4dae9af-4d84-4e82-9c79-f55810e94391 trace 060a8c2e-376e-41eb-807b-a4614fbe9770
+PASS E04-01
+PASS P10-06
+race admin/violations/c2b90fb7-3bab-49c5-bd9c-d9c6238c59af/correct 1797438445378613000 200 10fc07b5-02a8-4cfe-9e0f-2aff4c92349e None
+race admin/appeals/9870d711-d617-4e7a-8b22-1ecee49114e8/decision 1797438445379110000 409 a2537dde-6b5c-4126-bbbe-ce613f6d2a5e STATE_CONFLICT
+ViolationCorrected 02c0ad68-0ba6-427c-8485-15846f5b4779 trace 10fc07b5-02a8-4cfe-9e0f-2aff4c92349e
+PASS P14-27
+race admin/appeals/ab10e74e-6d41-4ddb-8393-5197cd74d251/decision 1797438445895415000 200 be249c45-2930-46d4-94fa-e199f12b5057 None
+race admin/appeals/ab10e74e-6d41-4ddb-8393-5197cd74d251/decision 1797438445895633000 409 fe78cab5-dcd3-4181-8aa2-fb056681292b STATE_CONFLICT
+AppealDecided 58dec92c-0380-40ec-8578-3f0775f50353 trace be249c45-2930-46d4-94fa-e199f12b5057
+PASS P13-03
+CHECK P13 duplicate evidence conflicts on same key
+AppealDecided ed2a040e-e820-4a11-9484-7d79c9235d1d trace 0a0d9ec7-4c32-4ee3-8506-01e116533f47
+PASS P13-02
+PASS E04-02
+PASS E04-03
+CHECK P14 duplicate evidence conflicts on same key
+ViolationCorrected 25831e4f-ad42-4646-bdad-3831020051c8 trace 46ac6c1f-f731-4ca0-8ab6-9e7480d3960f
+PASS P14-26
+PASS P14-01
+PASS E05-01
+PASS E05-02
+PASS P13-22
+PASS P13-24
+PASS P13-26
+PASS P14-21
+PASS P14-23
+PASS P14-25
+PASS P14-03
+CHECK release-only claim never activated, no correction source
+PARTIAL denied synthetic work order False
+PARTIAL accepted synthetic work order False
+PARTIAL denied synthetic work order True
+PARTIAL accepted synthetic work order True

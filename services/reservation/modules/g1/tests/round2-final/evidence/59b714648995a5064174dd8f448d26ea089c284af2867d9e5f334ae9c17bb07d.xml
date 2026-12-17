@@ -1,0 +1,18 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="1.221" tests="16" errors="0" skipped="0" failures="0">
+  <testcase name="lastMillisecondCancellationSurvivesMaintenanceAndScan" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.061" />
+  <testcase name="staleLocatorFieldsRollback(String, int)[1]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.032" />
+  <testcase name="staleLocatorFieldsRollback(String, int)[2]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.03" />
+  <testcase name="staleLocatorFieldsRollback(String, int)[3]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.029" />
+  <testcase name="staleLocatorFieldsRollback(String, int)[4]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.03" />
+  <testcase name="departmentGrantCannotBeUsedWithAnUnboundOrDifferentRoomDepartment" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.014" />
+  <testcase name="cursorOnMaintenanceTargets" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.033" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[1]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.062" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[2]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.054" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[3]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.056" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[4]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.056" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[5]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.077" />
+  <testcase name="maintenanceAndDeadlineCommute(String, long, boolean, String, int)[6]" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.064" />
+  <testcase name="failureOnLastOf101RollsBackFirst100ThenRetries" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.442" />
+  <testcase name="firstMaintenanceSourceSurvivesAnotherRestrictionAndUserAttempt" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.06" />
+  <testcase name="checkedInAtEndCompletesBeforeMaintenance" classname="cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT" time="0.068" />
+</testsuite>

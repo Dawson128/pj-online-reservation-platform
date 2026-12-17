@@ -1,0 +1,47 @@
+{
+  "case_id": "TC-P07-21-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/75e19a1288e90961b576830d8f305c355cb983c27935798faf0aba97e5b16a78-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P07-21"
+      ],
+      "locator": "PASS P07-21",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "4b33a243c890bd79298c0bcfb89a046e0119565fae6b92f087762a2cb5409d3a",
+      "metadata": {
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/api_matrix_reviews.py",
+        "executed_at": "2026-12-17T18:11:50.114046+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "75e19a1288e90961b576830d8f305c355cb983c27935798faf0aba97e5b16a78",
+        "stack": "g1verify187"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "409 STATE_CONFLICT，不恢复终态"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P07-21"
+        ]
+      }
+    ]
+  }
+}

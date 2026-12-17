@@ -3,6 +3,7 @@ package cn.edu.campus.reservation.g4.application;
 import cn.edu.campus.reservation.g4.api.AvailabilityPage;
 import cn.edu.campus.reservation.g4.api.AvailabilityPort;
 import cn.edu.campus.reservation.g4.api.AvailabilityQuery;
+import cn.edu.campus.reservation.g4.api.PageRequest;
 import cn.edu.campus.reservation.g4.api.PageResult;
 import cn.edu.campus.reservation.g4.api.RoomAvailabilityView;
 import cn.edu.campus.reservation.g4.api.SeatAvailabilityView;
@@ -27,9 +28,11 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -43,10 +46,7 @@ import java.util.UUID;
  *   <li>本类只做编排：解析范围 → 装配快照 → 调判定 → 转视图。</li>
  * </ul>
  *
- * <p><b>性能与已知限制</b>：座位维度查询按"页内出现的房间"逐室加载（房间、座位、
- * 开放规则、占用各一次），同一请求内用缓存避免重复。单页通常跨 1—5 间教室，可以接受；
- * 若出现"一页跨 20 间以上"的用法，应改为按 roomIds 批量查询。
- * 这条限制是显式记录的，不是忘了优化。
+ * 座位查询按候选页扫描，同一次查询内每间房只判定一次。只为目标页读取座位元数据，按全部可用项计数。
  */
 @Service
 @Profile("!shell")
@@ -60,6 +60,8 @@ public class AvailabilityService implements AvailabilityPort {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true,
+            isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public AvailabilityPage search(CampusPrincipal principal, AvailabilityQuery query, Kind kind) {
         Objects.requireNonNull(principal, "principal 不能为空");
         Objects.requireNonNull(query, "query 不能为空");
@@ -67,6 +69,12 @@ public class AvailabilityService implements AvailabilityPort {
         // 先解析范围：没有 room:read 直接拒绝，不做任何查询
         ResourceScope scope = RoomReadScope.resolve(principal);
 
+        if (query.availableOnly() && query.roomId() != null) {
+            repository.findRoom(query.roomId()).ifPresent(room -> {
+                if (!scope.covers(room.id(), room.schoolWide(), room.departmentId()))
+                    throw new org.springframework.security.access.AccessDeniedException("筛选教室不在当前范围");
+            });
+        }
         return switch (effectiveKind) {
             case ROOM -> new AvailabilityPage.Rooms(searchRooms(principal, query, scope));
             case SEAT -> new AvailabilityPage.Seats(searchSeats(principal, query, scope));
@@ -80,7 +88,7 @@ public class AvailabilityService implements AvailabilityPort {
         List<RoomAvailabilityView> views = new ArrayList<>(slice.rows().size());
         for (RoomRow room : slice.rows()) {
             AvailabilityResult result = evaluateRoom(room, query.start(), query.end(), principal.deptId());
-            views.add(toView(room, query, result));
+            views.add(toView(room, query, result, principal));
         }
         return PageResult.of(views, query.page(), slice.total());
     }
@@ -88,50 +96,37 @@ public class AvailabilityService implements AvailabilityPort {
     private PageResult<SeatAvailabilityView> searchSeats(
             CampusPrincipal principal, AvailabilityQuery query, ResourceScope scope) {
 
-        PageSlice<SeatRow> slice = repository.searchSeats(scope, query);
-        // 同一页内可能多行属于同一房间，按房间缓存判定结果，避免重复查库
-        Map<UUID, RoomEvaluation> cache = new HashMap<>();
-        List<SeatAvailabilityView> views = new ArrayList<>(slice.rows().size());
-
-        for (SeatRow seat : slice.rows()) {
-            RoomEvaluation evaluation = cache.computeIfAbsent(seat.roomId(), roomId -> {
-                RoomRow room = repository.findRoom(roomId).orElseThrow(() ->
-                        new IllegalStateException("座位引用了不存在的房间：" + roomId));
-                AvailabilityResult result = evaluateRoom(room, query.start(), query.end(), principal.deptId());
-                return new RoomEvaluation(room, result);
-            });
-
-            AvailabilityResult.SeatResult seatResult = evaluation.result().seats().stream()
-                    .filter(candidate -> candidate.seatId().equals(seat.id()))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException(
-                            "判定结果缺少座位 " + seat.id() + "（座位与房间不一致）"));
-
-            views.add(new SeatAvailabilityView(
-                    seat.id(),
-                    seat.code(),
-                    seat.roomId(),
-                    seat.roomName() != null ? seat.roomName() : evaluation.room().name(),
-                    seat.socketType(),
-                    seat.enabled(),
-                    query.start(),
-                    query.end(),
-                    seatResult.available(),
-                    seatResult.reasons()));
+        List<SeatAvailabilityView> views = new ArrayList<>();
+        // 学生按座位编号跨房间排序，同一房间可能跨页反复出现。缓存只在当前窗口和用户下有效。
+        record EvaluatedRoom(RoomRow room, Map<UUID, AvailabilityResult.SeatResult> seats) {}
+        Map<UUID, EvaluatedRoom> evaluated = new HashMap<>();
+        long total = 0;
+        for (int n = 1; ; n++) {
+            var scan = new AvailabilityQuery(new PageRequest(n, 100), query.start(), query.end(),
+                    query.roomId(), query.seatCode(), query.area(), query.socketTypes(), query.availableOnly());
+            PageSlice<SeatRow> slice = repository.searchSeats(scope, scan);
+            for (SeatRow seat : slice.rows()) {
+                var snapshot = evaluated.computeIfAbsent(seat.roomId(), id -> {
+                    RoomRow row = repository.findRoom(id).orElseThrow();
+                    var seats = evaluateRoom(row, query.start(), query.end(), principal.deptId()).seats()
+                            .stream().collect(Collectors.toMap(AvailabilityResult.SeatResult::seatId, x -> x));
+                    return new EvaluatedRoom(row, seats);
+                });
+                RoomRow room = snapshot.room();
+                var result = snapshot.seats().get(seat.id());
+                if (query.availableOnly() && !result.available()) continue;
+                if (total++ < query.page().offset() || views.size() == query.page().pageSize()) continue;
+                var detail = query.availableOnly() ? repository.findSeatDetail(seat.id()).orElseThrow() : null;
+                views.add(new SeatAvailabilityView(seat.id(), seat.code(), room.id(), room.name(), seat.socketType(),
+                        seat.enabled(), query.start(), query.end(), result.available(), result.reasons(),
+                        detail == null ? null : ResourceViews.seat(detail, ResourceViews.bookingActions(principal, room))));
+            }
+            if (slice.rows().isEmpty() || (long)n * 100 >= slice.total()) break;
         }
-        return PageResult.of(views, query.page(), slice.total());
+        return PageResult.of(views, query.page(), total);
     }
 
-    /**
-     * 对单间教室做一次完整判定。
-     *
-     * <p>开放规则缺失按"从不开放"处理：新建房间未配置开放时间时，任何时段都不可约，
-     * 这比默认"全天开放"安全——后者会让管理员还没想清楚规则就先放出了教室。
-     *
-     * <p>包级可见：管理端座位列表（G4-P04）带区间时也要走同一段装配与判定，
-     * 否则"学生看到的不可用原因"与"管理员看到的原因"会分叉。
-     */
-    AvailabilityResult evaluateRoom(RoomRow room, Instant start, Instant end, UUID userDepartmentId) {
+    public AvailabilityResult evaluateRoom(RoomRow room, Instant start, Instant end, UUID userDepartmentId) {
         RoomSnapshot snapshot = new RoomSnapshot(
                 room.id(), room.code(), room.enabled(), room.schoolWide(), room.departmentId(), room.capacity());
 
@@ -153,7 +148,15 @@ public class AvailabilityService implements AvailabilityPort {
                 new Interval(start, end), userDepartmentId);
     }
 
-    private RoomAvailabilityView toView(RoomRow room, AvailabilityQuery query, AvailabilityResult result) {
+    private RoomAvailabilityView toView(RoomRow room, AvailabilityQuery query, AvailabilityResult result, CampusPrincipal principal) {
+        List<UnavailableReason> reasons = result.roomReasons();
+        if (query.availableOnly() && result.availableSeatCount() == 0) {
+            // G1-P01 只公开限制类别，按判定顺序去重，整室限制在未登记座位时仍保留。
+            var all = EnumSet.noneOf(UnavailableReason.class);
+            all.addAll(reasons);
+            result.seats().forEach(seat -> all.addAll(seat.reasons()));
+            reasons = List.copyOf(all);
+        }
         return new RoomAvailabilityView(
                 room.id(),
                 room.version(),
@@ -168,7 +171,9 @@ public class AvailabilityService implements AvailabilityPort {
                 query.start(),
                 query.end(),
                 result.availableSeatCount(),
-                result.roomReasons());
+                reasons,
+                ResourceViews.room(repository, room, result.availableSeatCount() > 0
+                        ? ResourceViews.bookingActions(principal, room) : List.of()));
     }
 
     /** 跨午夜时，窗口起点前一天的例外也会影响结果，因此两侧各放宽一天。 */
@@ -180,7 +185,4 @@ public class AvailabilityService implements AvailabilityPort {
         return end.atZone(OpeningCalendar.ZONE).toLocalDate().plusDays(1);
     }
 
-    /** 一次房间判定的结果，随页内缓存复用。 */
-    private record RoomEvaluation(RoomRow room, AvailabilityResult result) {
-    }
 }

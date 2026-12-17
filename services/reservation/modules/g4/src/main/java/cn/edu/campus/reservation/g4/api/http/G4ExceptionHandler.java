@@ -43,6 +43,17 @@ public class G4ExceptionHandler {
                 failure.getMessage(), request);
     }
 
+    @ExceptionHandler(cn.edu.campus.reservation.g1.api.ReservationException.class)
+    public ResponseEntity<HttpViews.ApiError> reservation(cn.edu.campus.reservation.g1.api.ReservationException failure,
+                                                          HttpServletRequest request) {
+        return error(HttpStatus.valueOf(failure.status()), failure.code(), failure.getMessage(), request);
+    }
+
+    @ExceptionHandler({org.springframework.dao.DataAccessResourceFailureException.class, org.springframework.dao.TransientDataAccessException.class})
+    public ResponseEntity<HttpViews.ApiError> unavailable(HttpServletRequest request) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "资源数据暂不可用", request);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<HttpViews.ApiError> validation(IllegalArgumentException failure, HttpServletRequest request) {
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", failure.getMessage(), request);

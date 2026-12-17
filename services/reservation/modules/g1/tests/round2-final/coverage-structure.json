@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "baseline_id": "G1-R2-FINAL-v2-20261217-P07",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "structurally_valid": true,
+  "gate": "structure",
+  "gate_met": true,
+  "semantic_reviews_complete": true,
+  "requirements": 43,
+  "obligations": 525,
+  "applicable": 525,
+  "na": 0,
+  "cases": 580,
+  "counts": {
+    "designed": 525,
+    "executed": 517,
+    "passed": 517
+  },
+  "percent": {
+    "designed": 100.0,
+    "executed": 98.48,
+    "passed": 98.48
+  },
+  "gaps": [
+    {
+      "obligation_id": "O-OPS-02",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-OPS-02-operational"
+      ],
+      "not_passed_cases": [
+        "TC-OPS-02-operational"
+      ]
+    },
+    {
+      "obligation_id": "O-OPS-03",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-OPS-03-operational"
+      ],
+      "not_passed_cases": [
+        "TC-OPS-03-operational"
+      ]
+    },
+    {
+      "obligation_id": "O-OPS-04",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-OPS-04-operational"
+      ],
+      "not_passed_cases": [
+        "TC-OPS-04-operational"
+      ]
+    },
+    {
+      "obligation_id": "O-P03-06",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-P03-06-integration"
+      ],
+      "not_passed_cases": [
+        "TC-P03-06-integration"
+      ]
+    },
+    {
+      "obligation_id": "O-P13-21",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-P13-21-integration"
+      ],
+      "not_passed_cases": [
+        "TC-P13-21-integration"
+      ]
+    },
+    {
+      "obligation_id": "O-P13-23",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-P13-23-integration"
+      ],
+      "not_passed_cases": [
+        "TC-P13-23-integration"
+      ]
+    },
+    {
+      "obligation_id": "O-P14-20",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-P14-20-integration"
+      ],
+      "not_passed_cases": [
+        "TC-P14-20-integration"
+      ]
+    },
+    {
+      "obligation_id": "O-P14-22",
+      "missing_ready_layers": [],
+      "design_blocked_cases": [],
+      "unexecuted_cases": [
+        "TC-P14-22-integration"
+      ],
+      "not_passed_cases": [
+        "TC-P14-22-integration"
+      ]
+    }
+  ],
+  "limits": "结构与哈希校验不证明原文拆分完备、断言有效或执行记录真实；须阅读来源与证据。"
+}

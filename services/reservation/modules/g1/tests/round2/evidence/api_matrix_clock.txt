@@ -1,0 +1,120 @@
+api_matrix_clock.py 89e44a3df598f4e8fcfdd66398d3348873d9b21342152272c0afed3b5abb82e4
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:08.528996+08:00 6ce20f80e90a498e3774544c1e05ef9f
+ Container g1verify125-reservation-1 Recreate
+ Container g1verify125-reservation-1 Recreated
+ Container g1verify125-reservation-1 Starting
+ Container g1verify125-reservation-1 Started
+ Container g1verify125-reservation-1 Waiting
+ Container g1verify125-reservation-1 Healthy
+clock 2026-12-21T08:00:00+08:00 False
+GET admin/accounts 200 OK 53510a4c-8428-4923-9f0d-6ae1439076cb
+POST admin/accounts 201 OK 82b7a129-6fee-4566-b82b-2a2fc645efad
+GET admin/accounts 200 OK f47c73cf-dd74-4dc2-93cc-47c1a9aca92f
+POST admin/accounts 201 OK ca97b42d-690c-48f3-bfaa-83ca0c55cf27
+POST reservations 422 TIME_RULE_VIOLATION a72e2716-e1a3-4032-91ec-f2f9ef87c909
+CHECK unchanged b2bc9681c0829002779e5b727917b9e6
+PASS P03-26
+POST reservations 201 OK ed2c288f-f64a-4266-a846-359cba792ec2
+clock 2026-12-21T08:44:59.999000+08:00 False
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CHECKIN_WINDOW_CLOSED b1cda1c0-1b58-4895-848b-48c89e724897
+CHECK unchanged c518eb6c9a939958c77cc87cd53d93ac
+PASS P07-24
+clock 2026-12-21T08:46:00+08:00 False
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 400 VALIDATION_ERROR 198ba831-f6f1-4fc3-8ed7-223c3f37b50f
+CHECK unchanged 2ce4c66e7c3baa8047cb456b7eab415b
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 400 VALIDATION_ERROR a2ce6f24-488c-4fe6-8b19-500a8b70be97
+CHECK unchanged 2ce4c66e7c3baa8047cb456b7eab415b
+CHECK P07 roomCode field length 7 and 9
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CODE_INVALID 9a381bab-3a69-4991-a5f1-f8624ff0c4d0
+CHECK P07 code points 7 invalid, 8 wrong
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CODE_INVALID 92312a68-e289-466c-a09e-e66c0219c31f
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CODE_INVALID 2c526a9a-560c-4472-bbba-9bde6272ba38
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CODE_INVALID 411b409c-df32-4c2e-bf0b-fdb4c8a48e06
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 422 CODE_INVALID 00234844-74a5-491f-aa24-359199cf21f9
+clock 2026-12-21T08:50:00+08:00 False
+api_matrix_checkin.py 0c69c420373477c93fe5e3199c97f51f410c7dbe8dbf1fa3f2c4c61900f98018
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:39.587391+08:00 d6e9281256a4fd03127d15a54821e5e2
+GET admin/accounts 200 OK 68b1e8d1-a007-4579-9d29-a42c24a06c2e
+POST admin/accounts 201 OK 00ff913d-8043-4837-b77c-364d0509c2e0
+POST reservations 201 OK e229361c-4140-4eb7-8175-66d979a66fe8
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 400 VALIDATION_ERROR 6906d2e2-9326-4684-970f-55fadc2b91ab
+CHECK unchanged f3a88b9a62841073ef130c98f5f91d6b
+PASS P07-26
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 400 VALIDATION_ERROR da9754f0-8064-4cde-b921-51bbc72ab5a7
+CHECK unchanged f3a88b9a62841073ef130c98f5f91d6b
+PASS P07-27
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 404 NOT_FOUND 287be0e8-6495-48f7-bd64-4d1bfa12bc88
+CHECK unchanged f3a88b9a62841073ef130c98f5f91d6b
+PASS P07-23
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 422 CODE_INVALID 54949cfe-2ecf-451d-b9c9-4d011166548c
+PASS P07-25
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 200 OK 984ca7d5-5d41-437f-8696-f2e5f801bd82
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 200 OK 984ca7d5-5d41-437f-8696-f2e5f801bd82
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+PASS P07-14
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 409 IDEMPOTENCY_CONFLICT 19204402-1be8-444b-8915-faa8d04ff10b
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+PASS P07-15
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 200 OK 3978ddb0-4343-4cef-8eb6-288780e23cdb
+PASS P07-04
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/cancel 409 STATE_CONFLICT 86cb096b-bdf2-445a-b176-0eefc8b4673b
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+PASS P06-21
+GET admin/accounts 200 OK 8d9bafe7-34b9-46bf-a969-edb08a4081c7
+PUT admin/accounts/c0d7179c-3fea-4c17-a655-ac8df4026f6a/roles 200 OK c5801df9-3d4e-4ebf-9c8d-e82a58ae2d99
+GET auth/me 200 OK 47e2ad8a-8868-4311-a624-df2e946e5463
+POST reservations/804f99dc-cb1a-452c-8d37-93ffea9d10ae/check-in 403 FORBIDDEN e9260439-c00e-447a-bf8d-fce5d469c47b
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+CHECK original key refused after removal of reservation:checkin
+PUT admin/accounts/c0d7179c-3fea-4c17-a655-ac8df4026f6a/roles 200 OK b5e3e56d-ac45-4630-a38e-1f87dbd66f21
+PASS P07-16
+clock 2026-12-21T08:50:59.999000+08:00 False
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/check-in 429 RATE_LIMITED 20041113-3b66-4f0f-a28e-8424e8ad554d
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+PASS P07-30
+clock 2026-12-21T09:00:00+08:00 False
+POST reservations/752495f4-6d85-433a-bd2c-955938324a82/cancel 409 STATE_CONFLICT f3b8adb2-afbe-43fa-bfa2-57c6153daa65
+CHECK unchanged 2898cb4cb7c0c8757c366bb8c2deb7c4
+PASS P06-02
+POST reservations 201 OK 00abe99e-cfd4-4668-8061-d5b1cc41a881
+clock 2026-12-21T10:50:00+08:00 False
+POST reservations/397de739-036c-4766-acf7-21ac504700d4/check-in 200 OK 845e0d39-271a-420a-9ad7-4295c44c3456
+POST admin/roles 201 OK d1b22656-7948-4aa5-a5b3-4be35f0c059c
+GET admin/accounts 200 OK b91d97c1-d258-4df2-a284-118ea559ce40
+POST admin/accounts 201 OK e600dd4a-1478-44f3-9327-1f1e7d2d4d44
+GET auth/me 200 OK 845c36ea-2e07-4e34-a0ac-6d0197826c21
+GET audit-events 200 OK 40799001-6372-475e-b0cb-7eec143e7ae4
+GET audit-events/63fb21a0-ea76-3adb-95aa-9c062a6a39ff 200 OK 397c7fc2-d8d3-4b01-a13e-9a912cea2519
+PASS AUD-01
+clock 2026-12-21T12:00:00+08:00 False
+GET reservations/397de739-036c-4766-acf7-21ac504700d4 200 OK 2920de96-4893-4ddd-97b3-fde7dc710d48
+POST reservations/397de739-036c-4766-acf7-21ac504700d4/cancel 409 STATE_CONFLICT f1e3ffd7-df69-4041-9c80-6dd50c816186
+CHECK unchanged 5e2701246fc2e5b533d54d82765747cd
+PASS P06-20
+POST reservations/397de739-036c-4766-acf7-21ac504700d4/check-in 409 STATE_CONFLICT a1bc291c-2fec-4fce-be98-0e96ebea6a48
+CHECK unchanged 5e2701246fc2e5b533d54d82765747cd
+PASS P07-22
+GET reservations/752495f4-6d85-433a-bd2c-955938324a82 200 OK de041088-c79e-4f18-9cdf-0b666bbb9a6d
+POST reservations 201 OK 2f1c80ed-fe1f-4e53-a6ce-326f9fd7389a
+POST reservations 201 OK aaede365-bc79-476f-a7c0-9567acf81c5d
+clock 2026-12-22T00:03:00+08:00 False
+GET violations 200 OK 426dd725-b42c-4bb7-be3f-1b1cbe4ec597
+GET violations 200 OK 1b3a7add-1976-4591-9f38-dfde09ee0508
+PASS P09-01
+GET auth/me 200 OK c9bc5705-d86e-4859-b261-ce0be9535df8
+POST admin/departments 201 OK c9dcaefd-5d95-4904-8122-0bfd1595752c
+PATCH admin/accounts/c6225ef5-17b9-49db-af84-7e1696fd6bb0 200 OK cee8fc63-65cb-4b26-aaa8-1564a228a481
+clock 2026-12-17T00:29:49.408371+08:00 True
+GET admin/rooms/45fe7614-5fd1-4147-ae66-6c6b80a3d608 200 OK 460d66ea-9e72-4575-a964-1dfb3ab9fb52
+POST admin/rooms/45fe7614-5fd1-4147-ae66-6c6b80a3d608/impact-preview 200 OK 75f28969-0ae6-4f3f-899b-8added2cd193
+PATCH admin/rooms/45fe7614-5fd1-4147-ae66-6c6b80a3d608 200 OK f5c2fe4f-9f7e-4418-91b4-78bf468f49fb
+GET auth/me 200 OK 1a00c3ee-cea4-4e5f-937f-2d4fa47746f3
+GET reservations/397de739-036c-4766-acf7-21ac504700d4 200 OK 3e19869b-a98f-4246-9524-dce31377a05a
+GET reservations/752495f4-6d85-433a-bd2c-955938324a82 200 OK aa8fef66-a756-4061-ba98-5902a20e2089
+PASS P05-01

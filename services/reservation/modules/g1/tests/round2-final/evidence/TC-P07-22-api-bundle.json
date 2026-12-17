@@ -1,0 +1,52 @@
+{
+  "case_id": "TC-P07-22-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/b125409c4598de9794f29caea63f29b81f652f59900d1c18fe09e6395d42c60c-lines.json",
+      "meta": null,
+      "markers": [
+        "CHECK P07-22 fresh key HTTP 200 COMPLETED original checkedInAt and version unchanged",
+        "CHECK P07-22 replay 200 other 404 completed cancel 409 no business changes",
+        "PASS P07-22"
+      ],
+      "locator": "CHECK P07-22 fresh key HTTP 200 COMPLETED original checkedInAt and version unchanged",
+      "used_extra_inputs": {
+        "sha256": "d9853dac9925825e04c99caa5b2f97c6103bf6ac6cbba15612a365205bc7e0c4",
+        "files": 1
+      },
+      "encoding": "utf8-lines",
+      "sha256": "7cdeb4df2cfeefd3c92a22a25bfaa9b979e72b485879e27d5c07edada69f8b18",
+      "metadata": {
+        "extra_revision": "sha256:d9853dac9925825e04c99caa5b2f97c6103bf6ac6cbba15612a365205bc7e0c4",
+        "extra_after": "sha256:d9853dac9925825e04c99caa5b2f97c6103bf6ac6cbba15612a365205bc7e0c4",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/p07_completed.py",
+        "executed_at": "2026-12-17T19:13:24.724524+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "b125409c4598de9794f29caea63f29b81f652f59900d1c18fe09e6395d42c60c",
+        "stack": "g1verify226"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "200，保留首次签到时间、COMPLETED 和原版本，无重复释放、历史、成功事件或违约"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "CHECK P07-22 fresh key HTTP 200 COMPLETED original checkedInAt and version unchanged",
+          "CHECK P07-22 replay 200 other 404 completed cancel 409 no business changes",
+          "PASS P07-22"
+        ]
+      }
+    ]
+  }
+}

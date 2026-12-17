@@ -1,0 +1,62 @@
+{
+  "case_id": "TC-MIG-02-operational",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": {
+        "label": "migrations",
+        "script": "migrations.py",
+        "script_sha256": "a72e98f841292bfaa1f95eb1fc01ce0d2c79fc2999f43862d300559c59044391",
+        "original": "services/reservation/modules/g1/tests/round2/fixtures/migrations.py",
+        "original_sha256": "b9b61a27344e3043477a38e42596b7ec45248bc1936f4b0326cabe506a3af7a4",
+        "transform": "exact allowlisted text transform",
+        "runtime_hash_captured": false,
+        "attestation": {
+          "script_sha256": "a72e98f841292bfaa1f95eb1fc01ce0d2c79fc2999f43862d300559c59044391",
+          "log_sha256": "7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1",
+          "executed_at": "2026-12-17T18:13:18.460020+08:00",
+          "reviewer": "主 Agent 直接执行并重核原脚本、运行命令与差异",
+          "statement": "preserved adapter is the executed script"
+        }
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS MIG-02"
+      ],
+      "locator": "PASS MIG-02",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "b548269452bbbf7046dd5350f9bfe99468a495b73ed7191567d4e0ac28d0fe3c",
+      "metadata": {
+        "command": "python3 -Bu \"$X/migrations.py\"",
+        "executed_at": "2026-12-17T18:13:18.460020+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1",
+        "stack": "g1verify180"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "旧房座ID、历史和已应用校验和不变"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS MIG-02"
+        ]
+      }
+    ]
+  }
+}

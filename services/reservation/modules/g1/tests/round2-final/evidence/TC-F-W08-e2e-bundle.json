@@ -1,0 +1,50 @@
+{
+  "case_id": "TC-F-W08-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/13556ca5ff76239cbf61c7c0346d774c3c39d904c093a25d98d65d1c4991ff54-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS F-W08 1280",
+        "PASS F-W08 390"
+      ],
+      "locator": "PASS F-W08 1280",
+      "used_extra_inputs": {
+        "sha256": "9e594f91de8da24b2465936df230a651e3ed5cd0fb0d1a4e4fa6effd142696d6",
+        "files": 3
+      },
+      "encoding": "utf8-lines",
+      "sha256": "a84829aeb205550b1eb2cc33cee7b08bad0e9e86dd3d5329a0b7325191587b2a",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/window_final.py",
+        "executed_at": "2026-12-17T18:38:23.621936+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "13556ca5ff76239cbf61c7c0346d774c3c39d904c093a25d98d65d1c4991ff54",
+        "stack": "g1verify214"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "新请求拒绝，无签到/来源/成功事件副作用，不使用旧授权缓存"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS F-W08 1280",
+          "PASS F-W08 390"
+        ]
+      }
+    ]
+  }
+}

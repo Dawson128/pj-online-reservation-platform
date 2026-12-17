@@ -1,0 +1,9 @@
+test sha256 b2f34342f27cd3a270d5fee6cea664ebe92547450b2bca6a85c44f1a3440f016 instrumented 9865031a46f138f2caedd1cb41298eaf8ae2a6d2670bafbb0222aa8e644bd27e
+worker 50bdf6bfc14e1c972c50416fd3473f0ee0e3fd21876458040e34af33d6352219 probe 88f1fecb1726edd9de3326e8f95e23c41f16527b6511c6b8938024fee0dfbd6d
+MAIL-15 before recovery DATA BLOCKED visible, attempts=3 delay=900 event=ec0defb8-2bc8-44db-8fc8-922a5e7b1c9a
+MAIL-15 before recovery UNKNOWN BLOCKED visible, attempts=3 delay=900 event=67b55f15-3a68-4ade-85ab-eedd384c01a8
+MAIL-15 verified 2 visible BLOCKED routes at +360s, deadlines retained
+PASS MAIL-15
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.05 s -- in cn.edu.campus.maintenance.g6.NotificationPostgresIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

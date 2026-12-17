@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "TC-P03-06-integration",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "没有可创建真实待审批申请的 G2 业务流程。"
+    },
+    {
+      "id": "TC-OPS-02-operational",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "缺少受审部署清单及运行版本与依赖就绪证明。"
+    },
+    {
+      "id": "TC-OPS-03-operational",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "缺少真实调度及跨八天备份、过期与恢复证据。"
+    },
+    {
+      "id": "TC-OPS-04-operational",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "缺少平台级撤权、匿名化及恢复后清除证据。"
+    },
+    {
+      "id": "TC-P13-21-integration",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "没有真实 G3 工单及对应权限正反链路，G4 维修占用不能代替工单。"
+    },
+    {
+      "id": "TC-P14-20-integration",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "没有真实 G3 工单及对应权限正反链路，G4 维修占用不能代替工单。"
+    },
+    {
+      "id": "TC-P13-23-integration",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "没有真实 G3 工单及对应权限正反链路，G4 维修占用不能代替工单。"
+    },
+    {
+      "id": "TC-P14-22-integration",
+      "status": "blocked",
+      "design_status": "ready",
+      "reason": "没有真实 G3 工单及对应权限正反链路，G4 维修占用不能代替工单。"
+    }
+  ]
+}

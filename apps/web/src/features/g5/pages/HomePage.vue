@@ -8,10 +8,23 @@ const principal = computed(() => session.state.principal);
 <template>
 
     <div class="campus-welcome"><section class="page-heading"><div><p class="eyebrow">学习 · 交流 · 共建</p><h1>下一段专注，<br><em>从这里开始。</em></h1><p>欢迎回来，{{ principal?.displayName }}。把校园生活，安排得从容一点。</p></div><span class="page-caption">校园资源服务</span></section><CampusScene class="welcome-scene" /></div>
-    <section class="search-bar" aria-label="空间预约状态"><div><span class="field-caption">预约日期</span><p>等待空间服务开放</p></div><span class="vertical-rule" aria-hidden="true"></span><div><span class="field-caption">学习时段</span><p>开放后选择</p></div><button class="button button-primary" type="button" disabled>座位查询尚未开放 <span aria-hidden="true">→</span></button></section>
-    <div class="section-heading home-section-heading"><h2>校园空间</h2><span class="quiet-label">服务准备中</span></div>
+    <section v-if="hasAction('room:read')" class="search-bar" aria-label="空间预约">
+      <div><h2>自习座位</h2><p>按日期、时段和插座类型查找可用座位。</p></div>
+      <RouterLink class="button button-primary" to="/study/search">查询自习空间 →</RouterLink>
+    </section>
+    <section v-else class="search-bar" aria-label="空间预约状态"><div><span class="field-caption">预约日期</span><p>等待空间服务开放</p></div><span class="vertical-rule" aria-hidden="true"></span><div><span class="field-caption">学习时段</span><p>开放后选择</p></div><button class="button button-primary" type="button" disabled>座位查询尚未开放 <span aria-hidden="true">→</span></button></section>
+    <div class="section-heading home-section-heading"><h2>校园空间</h2><span class="quiet-label">{{ hasAction('room:read') ? '自习空间已开放查询' : '服务准备中' }}</span></div>
     <div class="home-grid">
-      <section class="surface spaces-empty" data-state="not-connected"><div class="campus-service-grid" aria-label="校园服务建设进度">
+      <section v-if="hasAction('room:read')" class="surface spaces-empty">
+        <span class="section-label">学习安排</span><h2>我的自习</h2>
+        <RouterLink v-if="hasAction('reservation:read-own')" class="text-button inline-link" to="/study/reservations">查看预约、签到与取消 →</RouterLink>
+        <RouterLink v-if="hasAction('violation:read-own')" class="text-button inline-link" to="/study/violations">违约记录与申诉 →</RouterLink>
+        <RouterLink v-if="hasAction('room:display')" class="text-button inline-link" to="/rooms/display">展示教室签到码 →</RouterLink>
+        <RouterLink v-if="hasAction('statistics:read')" class="text-button inline-link" to="/statistics">预约运营统计 →</RouterLink>
+        <RouterLink v-if="hasAction('violation:review')" class="text-button inline-link" to="/admin/appeals">处理违约申诉 →</RouterLink>
+        <RouterLink class="text-button inline-link" to="/study/search">查看开放教室 →</RouterLink>
+      </section>
+      <section v-else class="surface spaces-empty" data-state="not-connected"><div class="campus-service-grid" aria-label="校园服务建设进度">
         <article><div class="campus-service-top"><span>01</span><span class="campus-service-tag">专注学习</span></div><h3>自习座位</h3><p>找到一处安静的空间，留给下一段专注。</p><span class="campus-service-status">待开放</span></article>
         <article><div class="campus-service-top"><span>02</span><span class="campus-service-tag">有序共享</span></div><h3>教室申请</h3><p>为交流与活动，安排合适的校园空间。</p><span class="campus-service-status">待开放</span></article>
         <article><div class="campus-service-top"><span>03</span><span class="campus-service-tag">共同维护</span></div><h3>设施报修</h3><p>反馈身边的问题，一起维护舒适环境。</p><span class="campus-service-status">待开放</span></article>

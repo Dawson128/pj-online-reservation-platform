@@ -1,0 +1,62 @@
+{
+  "case_id": "TC-P07-04-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": {
+        "label": "api_matrix_clock",
+        "script": "clock2.py",
+        "script_sha256": "98db6191ff219752477d880dcc2235e207f7ff295bcd690b8ddff6512f8e3f2e",
+        "original": "services/reservation/modules/g1/tests/round2/fixtures/api_matrix_clock.py",
+        "original_sha256": "89e44a3df598f4e8fcfdd66398d3348873d9b21342152272c0afed3b5abb82e4",
+        "transform": "exact allowlisted text transform",
+        "runtime_hash_captured": false,
+        "attestation": {
+          "script_sha256": "98db6191ff219752477d880dcc2235e207f7ff295bcd690b8ddff6512f8e3f2e",
+          "log_sha256": "23d9e18687e111980d250550a15ebab0595b99aeb7cb8a2a50368213a443b977",
+          "executed_at": "2026-12-17T18:14:11.309660+08:00",
+          "reviewer": "主 Agent 直接执行并重核原脚本、运行命令与差异",
+          "statement": "preserved adapter is the executed script"
+        }
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/23d9e18687e111980d250550a15ebab0595b99aeb7cb8a2a50368213a443b977-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P07-04"
+      ],
+      "locator": "PASS P07-04",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "5b20ddf70ecb99f0f2840fcb90e983597920c299b69e6b4613cd02f7fc777cda",
+      "metadata": {
+        "command": "python3 -Bu \"$X/clock2.py\"",
+        "executed_at": "2026-12-17T18:14:11.309660+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "23d9e18687e111980d250550a15ebab0595b99aeb7cb8a2a50368213a443b977",
+        "stack": "g1verify189"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "200 首次签到时刻不变"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P07-04"
+        ]
+      }
+    ]
+  }
+}

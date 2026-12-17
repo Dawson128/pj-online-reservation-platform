@@ -89,6 +89,7 @@ jobs:
       - name: Check G5 provider contracts
         run: |
           python3 -m pip install -r scripts/requirements-contracts.txt
+          python3 contracts/tests/g1/verify.py
           python3 scripts/verify-auth-contracts.py
           python3 scripts/verify-config-contracts.py
           python3 scripts/verify-operation-contracts.py --responses services/approval/target/local-port-results.json
@@ -166,8 +167,36 @@ jobs:
             .mvn/maven.config
             .github/workflows/ci.yml
             .mvn/integration-cache-key
-      - name: Verify G4 authorization with real PostgreSQL and production JDBC
+      - name: Verify G1 and G4 with real PostgreSQL and production JDBC
         run: mvn -B -ntp -pl services/reservation -am -Pg4-scope-it verify
+      - name: Verify G6 notification recovery on an empty database
+        env:
+          G6_IT_DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/pj_g6_notify_it_ci
+          G6_IT_USERNAME: pj_dev
+          G6_IT_PASSWORD: ci-g4-scope-ephemeral-only
+          PGPASSWORD: ci-g4-scope-ephemeral-only
+        run: |
+          createdb -h 127.0.0.1 -U pj_dev pj_g6_notify_it_ci
+          mvn -B -ntp -pl services/maintenance -am -Dtest=NotificationPostgresIT -Dsurefire.failIfNoSpecifiedTests=false test
+          grep -q 'Tests run: 1, Failures: 0, Errors: 0, Skipped: 0' services/maintenance/target/surefire-reports/*NotificationPostgresIT.txt
+      - name: Require every reservation IT class to run without skips
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          service = Path("services/reservation")
+          expected = {source.stem for source in service.glob("**/src/test/java/**/*IT.java")}
+          expected.update({"JdbcReservationIT", "JdbcReservationResourceIT", "JdbcResourceScopeIT", "JdbcIdempotentWritesIT"})
+          reports = (service / "target/failsafe-reports").glob("TEST-*.xml")
+          passed = set()
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              if int(suite.attrib["tests"]) > 0 and all(int(suite.attrib[k]) == 0 for k in ("failures", "errors", "skipped")):
+                  passed.add(suite.attrib["name"].split(".")[-1])
+          if missing := expected - passed:
+              raise SystemExit(f"Missing, skipped or failing reservation IT suites: {sorted(missing)}")
+          print(f"Verified reservation IT suites: {sorted(passed)}")
+          PY
   compose:
     runs-on: ubuntu-24.04
     needs: [web, backend]
@@ -186,11 +215,29 @@ jobs:
       - name: Generate isolated CI passwords
         shell: pwsh
         run: ./infra/scripts/init-env.ps1
+      - name: Ensure initialization preserves existing credentials
+        shell: pwsh
+        run: |
+          $before = (Get-FileHash .env).Hash
+          ./infra/scripts/init-env.ps1 -AddServiceTokens
+          if ((Get-FileHash .env).Hash -ne $before) { throw "Unexpected changes to initialized .env" }
+          $tokens = @(Get-Content .env | Where-Object { $_ -match '^(G[0-9]+_(SERVICE_G[0-9]+_TOKEN|IDEMPOTENCY_HMAC_KEY|SECRET))=' } | ForEach-Object { $_.Split('=', 2)[1] })
+          if ($tokens.Count -lt 13 -or ($tokens | Sort-Object -Unique).Count -ne $tokens.Count -or ($tokens -notmatch '^[a-f0-9]{64}$').Count -gt 0) {
+            throw "Missing or invalid service credentials"
+          }
       - name: Validate Compose
         run: docker compose --env-file .env config --quiet
       - name: Build and start all four components
         run: docker compose --env-file .env up --build --wait --wait-timeout 240
       - run: node infra/scripts/smoke-compose.mjs
+      - name: Verify internal SMTP and local inbox reachability
+        run: |
+          docker compose --env-file .env exec -T maintenance bash -ec '
+            exec 3<>"/dev/tcp/$SMTP_HOST/$SMTP_PORT"
+            read -rt 5 greeting <&3
+            [[ "$greeting" = 220* ]]
+            printf "QUIT\r\n" >&3'
+          curl -fsS --max-time 5 http://127.0.0.1:8025/readyz
       - name: Verify migration histories and schema-role separation
         run: |
           docker compose --env-file .env exec -T postgres psql -U postgres -d campus -v ON_ERROR_STOP=1 <<'SQL'

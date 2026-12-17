@@ -1,0 +1,281 @@
+[
+  {
+    "producer": "G1",
+    "roomId": "00000000-0000-0000-0000-000000000001",
+    "actorId": null,
+    "actorKind": "SYSTEM",
+    "traceId": "00000000-0000-0000-0000-000000000099",
+    "operationId": "00000000-0000-0000-0000-000000000700",
+    "eventId": "00000000-0000-0000-0000-000000000800",
+    "eventType": "ReservationReminderEarly",
+    "schemaVersion": 1,
+    "aggregate": {
+      "type": "PERSONAL",
+      "id": "00000000-0000-0000-0000-000000000050"
+    },
+    "aggregateVersion": "1",
+    "occurredAt": "2026-10-24T08:45:00.000+08:00",
+    "audit": {
+      "producer": "G1",
+      "roomId": "00000000-0000-0000-0000-000000000001",
+      "actorId": null,
+      "actorKind": "SYSTEM",
+      "traceId": "00000000-0000-0000-0000-000000000099",
+      "operationId": "00000000-0000-0000-0000-000000000700",
+      "id": "00000000-0000-0000-0000-000000000800",
+      "source": {
+        "type": "PERSONAL",
+        "id": "00000000-0000-0000-0000-000000000050"
+      },
+      "scopeKind": "ROOM",
+      "action": "RESERVATION_EARLY",
+      "before": [],
+      "after": [
+        {
+          "name": "status",
+          "value": "RESERVED"
+        }
+      ],
+      "reason": null,
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-10-24T08:45:00.000+08:00",
+      "processedAt": "2026-10-24T08:45:00.000+08:00"
+    },
+    "payload": {
+      "reservationId": "00000000-0000-0000-0000-000000000050",
+      "ownerId": "00000000-0000-0000-0000-000000000003",
+      "roomName": "自习室",
+      "seatCode": "A",
+      "start": "2026-10-24T09:00:00.000+08:00",
+      "end": "2026-10-24T10:00:00.000+08:00",
+      "deadline": "2026-10-24T09:15:00.000+08:00"
+    }
+  },
+  {
+    "producer": "G1",
+    "roomId": "00000000-0000-0000-0000-000000000001",
+    "actorId": null,
+    "actorKind": "SYSTEM",
+    "traceId": "00000000-0000-0000-0000-000000000099",
+    "operationId": "00000000-0000-0000-0000-000000000701",
+    "eventId": "00000000-0000-0000-0000-000000000801",
+    "eventType": "ReservationReminderLate",
+    "schemaVersion": 1,
+    "aggregate": {
+      "type": "PERSONAL",
+      "id": "00000000-0000-0000-0000-000000000050"
+    },
+    "aggregateVersion": "1",
+    "occurredAt": "2026-10-24T09:10:00.000+08:00",
+    "audit": {
+      "producer": "G1",
+      "roomId": "00000000-0000-0000-0000-000000000001",
+      "actorId": null,
+      "actorKind": "SYSTEM",
+      "traceId": "00000000-0000-0000-0000-000000000099",
+      "operationId": "00000000-0000-0000-0000-000000000701",
+      "id": "00000000-0000-0000-0000-000000000801",
+      "source": {
+        "type": "PERSONAL",
+        "id": "00000000-0000-0000-0000-000000000050"
+      },
+      "scopeKind": "ROOM",
+      "action": "RESERVATION_LATE",
+      "before": [],
+      "after": [
+        {
+          "name": "status",
+          "value": "RESERVED"
+        }
+      ],
+      "reason": null,
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-10-24T09:10:00.000+08:00",
+      "processedAt": "2026-10-24T09:10:00.000+08:00"
+    },
+    "payload": {
+      "reservationId": "00000000-0000-0000-0000-000000000050",
+      "ownerId": "00000000-0000-0000-0000-000000000003",
+      "roomName": "自习室",
+      "seatCode": "A",
+      "start": "2026-10-24T09:00:00.000+08:00",
+      "end": "2026-10-24T10:00:00.000+08:00",
+      "deadline": "2026-10-24T09:15:00.000+08:00"
+    }
+  },
+  {
+    "producer": "G1",
+    "roomId": "00000000-0000-0000-0000-000000000001",
+    "actorId": "00000000-0000-0000-0000-000000000003",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-0000-0000-000000000099",
+    "operationId": "00000000-0000-0000-0000-000000000702",
+    "eventId": "00000000-0000-0000-0000-000000000802",
+    "eventType": "ReservationCancelled",
+    "schemaVersion": 1,
+    "aggregate": {
+      "type": "PERSONAL",
+      "id": "00000000-0000-0000-0000-000000000050"
+    },
+    "aggregateVersion": "2",
+    "occurredAt": "2026-10-24T08:05:00.000+08:00",
+    "audit": {
+      "producer": "G1",
+      "roomId": "00000000-0000-0000-0000-000000000001",
+      "actorId": "00000000-0000-0000-0000-000000000003",
+      "actorKind": "USER",
+      "traceId": "00000000-0000-0000-0000-000000000099",
+      "operationId": "00000000-0000-0000-0000-000000000702",
+      "id": "00000000-0000-0000-0000-000000000802",
+      "source": {
+        "type": "PERSONAL",
+        "id": "00000000-0000-0000-0000-000000000050"
+      },
+      "scopeKind": "ROOM",
+      "action": "G1-P06",
+      "before": [
+        {
+          "name": "status",
+          "value": "RESERVED"
+        }
+      ],
+      "after": [
+        {
+          "name": "status",
+          "value": "CANCELLED_USER"
+        }
+      ],
+      "reason": "取消原因已记录",
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-10-24T08:05:00.000+08:00",
+      "processedAt": "2026-10-24T08:05:00.000+08:00"
+    },
+    "payload": {
+      "reservationId": "00000000-0000-0000-0000-000000000050",
+      "ownerId": "00000000-0000-0000-0000-000000000003",
+      "roomName": "自习室",
+      "seatCode": "A",
+      "start": "2026-10-24T09:00:00.000+08:00",
+      "end": "2026-10-24T10:00:00.000+08:00",
+      "deadline": "2026-10-24T09:15:00.000+08:00",
+      "status": "CANCELLED_USER",
+      "reason": "测试原因",
+      "maintenanceSource": null
+    }
+  },
+  {
+    "producer": "G1",
+    "roomId": "00000000-0000-0000-0000-000000000001",
+    "actorId": "00000000-0000-0000-0000-000000000004",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-0000-0000-000000000099",
+    "operationId": "00000000-0000-0000-0000-000000000703",
+    "eventId": "00000000-0000-0000-0000-000000000803",
+    "eventType": "AppealDecided",
+    "schemaVersion": 1,
+    "aggregate": {
+      "type": "PERSONAL",
+      "id": "00000000-0000-0000-0000-000000000050"
+    },
+    "aggregateVersion": "2",
+    "occurredAt": "2026-10-24T09:30:00.000+08:00",
+    "audit": {
+      "producer": "G1",
+      "roomId": "00000000-0000-0000-0000-000000000001",
+      "actorId": "00000000-0000-0000-0000-000000000004",
+      "actorKind": "USER",
+      "traceId": "00000000-0000-0000-0000-000000000099",
+      "operationId": "00000000-0000-0000-0000-000000000703",
+      "id": "00000000-0000-0000-0000-000000000803",
+      "source": {
+        "type": "PERSONAL",
+        "id": "00000000-0000-0000-0000-000000000050"
+      },
+      "scopeKind": "ROOM",
+      "action": "G1-P13",
+      "before": [
+        {
+          "name": "status",
+          "value": "PENDING"
+        }
+      ],
+      "after": [
+        {
+          "name": "status",
+          "value": "KEPT"
+        }
+      ],
+      "reason": "已核对关联证据并登记处理理由",
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-10-24T09:30:00.000+08:00",
+      "processedAt": "2026-10-24T09:30:00.000+08:00"
+    },
+    "payload": {
+      "reservationId": "00000000-0000-0000-0000-000000000050",
+      "ownerId": "00000000-0000-0000-0000-000000000003",
+      "violationId": "00000000-0000-0000-0000-000000000051",
+      "reason": "记录有效",
+      "appealId": "00000000-0000-0000-0000-000000000052",
+      "decision": "KEEP"
+    }
+  },
+  {
+    "producer": "G1",
+    "roomId": "00000000-0000-0000-0000-000000000001",
+    "actorId": "00000000-0000-0000-0000-000000000004",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-0000-0000-000000000099",
+    "operationId": "00000000-0000-0000-0000-000000000704",
+    "eventId": "00000000-0000-0000-0000-000000000804",
+    "eventType": "ViolationCorrected",
+    "schemaVersion": 1,
+    "aggregate": {
+      "type": "PERSONAL",
+      "id": "00000000-0000-0000-0000-000000000050"
+    },
+    "aggregateVersion": "2",
+    "occurredAt": "2026-10-24T09:30:00.000+08:00",
+    "audit": {
+      "producer": "G1",
+      "roomId": "00000000-0000-0000-0000-000000000001",
+      "actorId": "00000000-0000-0000-0000-000000000004",
+      "actorKind": "USER",
+      "traceId": "00000000-0000-0000-0000-000000000099",
+      "operationId": "00000000-0000-0000-0000-000000000704",
+      "id": "00000000-0000-0000-0000-000000000804",
+      "source": {
+        "type": "PERSONAL",
+        "id": "00000000-0000-0000-0000-000000000050"
+      },
+      "scopeKind": "ROOM",
+      "action": "G1-P14",
+      "before": [
+        {
+          "name": "status",
+          "value": "ACTIVE"
+        }
+      ],
+      "after": [
+        {
+          "name": "status",
+          "value": "CORRECTED"
+        }
+      ],
+      "reason": "已核对关联证据并登记处理理由",
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-10-24T09:30:00.000+08:00",
+      "processedAt": "2026-10-24T09:30:00.000+08:00"
+    },
+    "payload": {
+      "reservationId": "00000000-0000-0000-0000-000000000050",
+      "ownerId": "00000000-0000-0000-0000-000000000003",
+      "violationId": "00000000-0000-0000-0000-000000000051",
+      "reason": "已核实维修影响"
+    }
+  }
+]

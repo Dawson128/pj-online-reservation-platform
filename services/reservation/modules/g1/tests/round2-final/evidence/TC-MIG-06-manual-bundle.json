@@ -1,0 +1,91 @@
+{
+  "case_id": "TC-MIG-06-manual",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/c13cf4a345628305d55f4f882c0c2ce2e2fa7f2f29661442c1f79c67a42670cf.md",
+      "meta": null,
+      "markers": [
+        "A2 结论为未发现跨组直接查表、跨 schema 外键、内部类型导入、持锁网络调用或脱离协调器的资源业务写事务。"
+      ],
+      "locator": "A2 结论为未发现跨组直接查表、跨 schema 外键、内部类型导入、持锁网络调用或脱离协调器的资源业务写事务。",
+      "audit_mode": "AI_SIMULATED_MANUAL",
+      "reviewer": "round2_arch_review",
+      "sha256": "c13cf4a345628305d55f4f882c0c2ce2e2fa7f2f29661442c1f79c67a42670cf",
+      "metadata": {
+        "command": "AI read-only static review of SQL, imports, migrations, transaction and lock paths by round2_arch_review; owner sign-off excluded. Rechecked server hashes against reviewed sources.",
+        "executed_at": "2026-12-17T18:46:07.700338+08:00",
+        "sha256": "c13cf4a345628305d55f4f882c0c2ce2e2fa7f2f29661442c1f79c67a42670cf",
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "exit_code": 0,
+        "kind": "AI_SIMULATED_MANUAL",
+        "reviewed_revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "unchanged_scope": "server",
+        "reviewer": "round2_arch_review"
+      }
+    },
+    {
+      "adapter_validation": {
+        "label": "migrations",
+        "script": "migrations.py",
+        "script_sha256": "a72e98f841292bfaa1f95eb1fc01ce0d2c79fc2999f43862d300559c59044391",
+        "original": "services/reservation/modules/g1/tests/round2/fixtures/migrations.py",
+        "original_sha256": "b9b61a27344e3043477a38e42596b7ec45248bc1936f4b0326cabe506a3af7a4",
+        "transform": "exact allowlisted text transform",
+        "runtime_hash_captured": false,
+        "attestation": {
+          "script_sha256": "a72e98f841292bfaa1f95eb1fc01ce0d2c79fc2999f43862d300559c59044391",
+          "log_sha256": "7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1",
+          "executed_at": "2026-12-17T18:13:18.460020+08:00",
+          "reviewer": "主 Agent 直接执行并重核原脚本、运行命令与差异",
+          "statement": "preserved adapter is the executed script"
+        }
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS MIG-01"
+      ],
+      "locator": "PASS MIG-01",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "b548269452bbbf7046dd5350f9bfe99468a495b73ed7191567d4e0ac28d0fe3c",
+      "metadata": {
+        "command": "python3 -Bu \"$X/migrations.py\"",
+        "executed_at": "2026-12-17T18:13:18.460020+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "7166ef6e20087b2001f9057ea7b0dda9c2ad4bff5753f2d0b9c152adfddbe5d1",
+        "stack": "g1verify180"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "无G4表直查、跨schema外键、对方内部实体、锁内网络或独立写事务"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "A2 结论为未发现跨组直接查表、跨 schema 外键、内部类型导入、持锁网络调用或脱离协调器的资源业务写事务。"
+        ]
+      },
+      {
+        "proof": 1,
+        "markers": [
+          "PASS MIG-01"
+        ]
+      }
+    ]
+  }
+}

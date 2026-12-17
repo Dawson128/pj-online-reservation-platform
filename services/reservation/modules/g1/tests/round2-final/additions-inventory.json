@@ -1,0 +1,572 @@
+{
+  "baseline_id": "G1-R2-FINAL-v2-20261217-P07",
+  "obligations": [
+    {
+      "id": "O-F-H01",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "历史开放不同：昨日09:00–10:00，今日09:00–11:00；查询昨日 → 显示昨日版本和09:00–10:00，单座分母60，不能套今日120",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H02",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "多段开放：单座昨日开放09:00–10:00及14:00–16:00，查询全天 → 显示两段且分母180，不把中间关闭区间计入",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H03",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "全天关闭：单座日历全天关闭且无预约 → 保留该房日行；分母0、占用率null，页面显示不适用",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H04",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "半日维修：单座09:00–11:00开放，10:00–11:00真实维修限制 → 显示维修建立/解除和来源；分母60，限制外区间保持",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H05",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "整室占用：两座09:00–11:00开放，10:00–11:00 WHOLE → 两座均扣60分钟；分母120，展示WHOLE来源和时段",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H06",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "重叠去重：单座09:00–12:00开放，REPAIR 10:00–11:00与ADMIN 10:30–11:30重叠 → 并集90分钟仅扣一次，分母90，各独立来源可追溯",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H07",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "解除仍追溯：建立并解除维修/个人来源后查询其曾生效时段 → 返回建立/解除时间和原因，不因当前released删除历史有效区间",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H08",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "跨日切分：开放23:00–次日01:00，单座有效个人占用覆盖两小时 → 按Asia/Shanghai每日各60分钟，不重复或遗漏午夜边界",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H09",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "越权：仅statistics:read R1用户查询R1、显式R2及R2详情；另用学生/无会话访问 → R1可读；R2统计与basis查询403、预约详情404；无会话401；无权用户不可取得来源或他人私密描述",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H10",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "明细复算：两座09:00–10:00开放，其中一座有效占用60分钟 → 依据开放/限制/个人来源明细独立并集复算分子60分母120占用率50%，页面与API一致",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H11",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "取消与历史：一座09:00–10:00先占30分钟，09:30维修取消并封锁剩余30分钟 → 当前有效预约计数排除取消；历史个人有效30分钟不抹掉，分子30分母30占用率100%",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H12",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #H；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "截至查询：两座09:00–11:00开放；第一座09:00–11:00已签到，第二座10:00–11:00未来预约；查询09:30 → 分子30分母60，占用率50%；reservationCount=2、futureReservationCount=1；measuredUntil=asOf=09:30，所有作用切片measuredTo不超过查询时刻；未来个人来源尚无已发生切片，未来记录仍保留在数量和预约明细",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "integration",
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-H13",
+      "requirement_ids": [
+        "FINAL-H"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "contracts/local/g1.md G1-P18 L82；技术v2 §4.1；业务验收补充.md #H",
+      "behavior": "P18输入与分页边界：对GET /api/m1/statistics/basis逐项测试必填缺失、非法UUID/日期、不存在日历日期、page=0/1000001、pageSize=0/101、重复及未知参数、未知房间及登记前日期；再测试page=1000000、pageSize=1/100和末页之外 → 无效格式/分页请求400 VALIDATION_ERROR；未知房间及登记前日期404 NOT_FOUND；合法边界200，分页items/total正确且汇总不因分页丢失；末页之外items=[]保留total",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C01",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "本人取消：开始前本人取消RESERVED，再查统计及历史 → 当前预约计数排除CANCELLED_USER；取消原因时间保留，无新增违约",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C02",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "未签到取消：截止后结算为CANCELLED_NO_SHOW，再查统计及历史 → 预约计数排除取消，未签到违约独立计一次；已发生有效来源区间仍保留",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C03",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "系统取消：维护将未结束预约系统取消，再查统计及历史 → 预约计数排除CANCELLED_SYSTEM；系统取消数保留；历史实际占用不按终态归零",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C04",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "混合状态：同日建立RESERVED、CHECKED_IN、COMPLETED及三类取消各一条 → 预约计数仅前三条共3；三类取消各自历史仍可查，无重复计数",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C05",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "已完成：已签到预约到end结算COMPLETED后再查统计 → COMPLETED计入预约/已签到统计，保留首次签到和历史实际占用，不因释放来源丢失",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C06",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "冲正：对未签到违约由授权人员合法CORRECT后查询 → 有效违约数减少一次，取消状态不复活为有效预约，原违约和纠错历史保留",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C07",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "签到后取消：CHECKED_IN本人取消被拒，另以维护系统取消 → 普通取消拒绝且统计不变；维护取消后排除有效预约计数，首次签到事实和实际历史占用保留",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C08",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "当日未来：查询当天09:30，存在10:00–11:00未来RESERVED及已取消未来记录 → 未来有效记录计入数量与明细；未来取消不计有效数量；未来段不进入占用率",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-C09",
+      "requirement_ids": [
+        "FINAL-C"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #C；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "明细一致：同一日期房间范围查询统计和MANAGED列表所有页 → 分类计数与逐条状态可复算；列表保留取消记录并明确状态，不能因计数排除而删除历史",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-W01",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "提前进入：08:44:59进入09:00预约签到页 → 展示尚未开窗，按钮不可提交；服务端拒绝提前签到且无副作用",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W02",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "提前预填：08:44:59预填正确当日码，保持页面等待到08:45 → 保留输入；开窗后可签到，无需重新输入触发校验",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W03",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "开窗刷新：08:44:59打开页面，服务端时钟推进到08:45 → 页面自动重新核验并允许合法提交，不要求人工刷新；提交200且首次时间正确",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W04",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "焦点恢复：开窗前切后台，08:45后重新激活页面 → 重新获取当前预约与服务端时间，窗口状态刷新且输入保留",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W05",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "时钟偏差与新授权：浏览器时钟分别快/慢5分钟，在开窗/截止边界及服务端合法最后5分钟读取新详情；旧授权状态下跳跃本地时钟 → 旧授权到期仍禁用；收到服务端新allowedActions后允许合法签到/开始前取消，本地偏差不能遮蔽新授权；服务器已截止时即使旧页可点也拒绝且无签到副作用；与UI29仅本地时钟跳跃的旧授权到期校验分开",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W06",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "请求乱序：延迟开窗前详情响应，使开窗后新响应先到 → 迟到旧响应不覆盖新窗口/状态；不重复提交或复活已取消状态",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W07",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "断网恢复：开窗刷新请求断网或503，再恢复并点击重试 → 明确错误和重试入口，保留输入，不把故障当有效资格或自动换键提交",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W08",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "撤权：页面已开时撤销本人签到权限，再恢复焦点并提交 → 新请求拒绝，无签到/来源/成功事件副作用，不使用旧授权缓存",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W09",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "取消竞态：页面开着时另一入口系统取消该预约，再刷新/提交 → 显示取消并禁提交，后端拒绝，不能恢复预约或重复释放来源",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-W10",
+      "requirement_ids": [
+        "FINAL-W"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #W；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "截止边界：独立预约分别在09:14:59.999、09:15:00、09:15:00.001提交；截止前已开页面保留 → 仅截止前成功；等于/之后拒绝；迟到请求即使旧页面可点也不成功",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "e2e"
+      ]
+    },
+    {
+      "id": "O-F-R01",
+      "requirement_ids": [
+        "FINAL-R"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #R；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "完成后重签：本人已签到后自然COMPLETED，用新key和当前version重复check-in → HTTP200；首次签到时间不变，保持COMPLETED；无新增释放/历史/事件/违约",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-R02",
+      "requirement_ids": [
+        "FINAL-R"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #R；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "取消后签到：三类CANCELLED记录本人以新key当前version签到 → 拒绝，不恢复取消记录，不产生成功签到/释放/历史/事件/违约副作用",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-R03",
+      "requirement_ids": [
+        "FINAL-R"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #R；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "完成后取消：COMPLETED本人新key当前version调用普通cancel → 拒绝，终态/首次签到/来源历史不变",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    },
+    {
+      "id": "O-F-R04",
+      "requirement_ids": [
+        "FINAL-R"
+      ],
+      "acceptance_ids": [],
+      "source_id": "FINAL",
+      "locator": "业务验收补充.md #R；对照需求v2 §3.3–3.7/6.5–6.6、技术v2 §6.1/9.1",
+      "behavior": "他人重签：他人对已签到及COMPLETED记录用新key当前version签到 → 不可见404或动作范围拒绝；不返回他人成功详情，无副作用",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "api",
+        "integration"
+      ]
+    }
+  ],
+  "origin": "由原文与确认验收补充独立提取，先于coverage生成"
+}

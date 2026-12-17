@@ -1,0 +1,7 @@
+Probe fixture SHA256 99ac2ec303df375744edc21b6b09239fc274d3bdf58d17f3e37ed700476c2d16
+NotificationWorker SHA256 3814149ba611954a66b749798bc2c022f56ae5708deb6c696aa2a8672b2a0aba
+MAIL-15 DATA=250 after simulated recovery +360s, pending: QUEUED/FAILED,UNKNOWN/UNKNOWN
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.59 s -- in cn.edu.campus.maintenance.g6.NotificationPostgresIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+GAP MAIL-15 reproduced with no acceptance signal. Sibling acceptance then recovers both.

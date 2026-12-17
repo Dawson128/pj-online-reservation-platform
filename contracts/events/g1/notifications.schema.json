@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../g5/IncomingNotificationEvent.schema.json",
+  "title": "G1-E01 至 G1-E05，沿用 G6 EventIntake 消费基线，待会签",
+  "properties": {
+    "producer": {
+      "const": "G1"
+    },
+    "eventType": {
+      "enum": [
+        "ReservationReminderEarly",
+        "ReservationReminderLate",
+        "ReservationCancelled",
+        "AppealDecided",
+        "ViolationCorrected"
+      ]
+    }
+  },
+  "x-eventIds": {
+    "ReservationReminderEarly": "G1-E01",
+    "ReservationReminderLate": "G1-E02",
+    "ReservationCancelled": "G1-E03",
+    "AppealDecided": "G1-E04",
+    "ViolationCorrected": "G1-E05"
+  }
+}

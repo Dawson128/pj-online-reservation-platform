@@ -1,0 +1,17 @@
+PostgreSQL 17.9 (Debian 17.9-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit|2026-12-16 16:29:46.509611+00
+R01 PASS denied, 14 rows intact (period still active)
+R02 PASS denied, 14 rows intact (invalid authorization)
+R03 PASS denied, 14 rows intact (invalid authorization)
+R04 PASS denied, 14 rows intact (invalid authorization)
+R05 PASS denied, 14 rows intact (invalid mode)
+R06 PASS denied, 14 rows intact (invalid mode)
+R07 PASS denied, 14 rows intact (identity restore denied)
+R08 PASS denied, 14 rows intact (invalid mode)
+R13 PASS denied, 14 rows intact (invalid authorization)
+R14 PASS denied, 14 rows intact (invalid authorization)
+R15 PASS denied, 14 rows intact (invalid authorization)
+R09 PASS pre-expiry restore precheck, 14 rows intact
+R10 PASS denied, 14 rows intact (synthetic post-truncate failure)
+R11 PASS G1_PURGED|85511718-5aa4-4e2f-afa2-ba661d2d9840|2026-12-16 16:29:49.761232+00|019dd5f1692d0ae6bd8913b504a30c4706ef8c8c53cf75462156e2b5029943de|14
+R11 PASS G1_PURGED|85511718-5aa4-4e2f-afa2-ba661d2d9840|2026-12-16 16:29:49.985298+00|019dd5f1692d0ae6bd8913b504a30c4706ef8c8c53cf75462156e2b5029943de|0
+R12 PASS post-purge expired identity restore precheck denied, 14 tables empty, sentinel intact

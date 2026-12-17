@@ -1,0 +1,50 @@
+{
+  "case_id": "TC-F-H09-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/c919198ad667f22789623a5999f2695b02060348094b6b92b338f448ca98ade1-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS F-H09 1280",
+        "PASS F-H09 390"
+      ],
+      "locator": "PASS F-H09 1280",
+      "used_extra_inputs": {
+        "sha256": "1a6773f5990addc78be5019539b347d3391558f20a50d7ef8cc6867a11da41f7",
+        "files": 3
+      },
+      "encoding": "utf8-lines",
+      "sha256": "e8c4a6b80145e880d5d0fdb7a0fd0d7e0338584bc5b26b11e9a02b7756f3ce07",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2-final/fixtures/basis_final.py",
+        "executed_at": "2026-12-17T18:39:49.660744+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "c919198ad667f22789623a5999f2695b02060348094b6b92b338f448ca98ade1",
+        "stack": "g1verify218"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "R1可读；R2统计与basis查询403、预约详情404；无会话401；无权用户不可取得来源或他人私密描述"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS F-H09 1280",
+          "PASS F-H09 390"
+        ]
+      }
+    ]
+  }
+}

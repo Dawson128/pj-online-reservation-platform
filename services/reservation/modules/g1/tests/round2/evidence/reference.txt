@@ -1,0 +1,27 @@
+GET rooms 200 OK a208282b-c04b-4336-881d-f1c74b5f7651
+ Container g1verify64-approval-1 Stopping
+ Container g1verify64-approval-1 Stopped
+GET rooms 503 AUTH_UNAVAILABLE f62a24d2-5de7-4d90-8daa-3586e750a4e6
+ Container g1verify64-postgres-1 Waiting
+ Container g1verify64-postgres-1 Healthy
+ Container g1verify64-approval-1 Starting
+ Container g1verify64-approval-1 Started
+GET rooms 200 OK 6ad40a6f-750e-4b7e-81a8-2338e202617d
+PASS AUTH-12
+GET auth/me 200 OK 873661d1-8246-4df6-bccb-ae289ee56cdd
+POST admin/roles 201 OK 953b7616-87e8-4839-9ddf-7f73a4cc5173
+GET admin/accounts 200 OK aac0f5cf-07cf-480b-b5a7-4dfe430bd873
+POST admin/accounts 201 OK e1771a55-995c-42d4-81ee-55eaa4296f94
+GET auth/me 200 OK 505bd34e-4be8-42a1-a794-5b00a267c0d6
+POST admin/roles 201 OK c298aa4c-38f7-407e-b7b3-fe22f11371e0
+GET admin/accounts 200 OK f6f00b7b-a5ce-48e5-bcf8-99d3718a9e82
+POST admin/accounts 201 OK 6ae37165-9067-4519-8221-df79796259c2
+GET auth/me 200 OK d48ea88f-d938-4bea-8e46-7e8c938e7c67
+GET admin/metrics 200 OK cf435110-41ea-439b-a05b-f3151f3b80fe
+GET admin/outbox-references/5ab4d7e3-1971-49ec-814a-b3fb1c6c8564 200 OK 7c77a059-50d1-486e-8ba6-179af9648b3e
+GET operations/eddeca74-12e3-47a3-936d-c6c3d85bd4db 200 OK 300bdf83-1025-41b4-8199-60dec65abae8
+PASS L09-01
+GET admin/outbox-references/5ab4d7e3-1971-49ec-814a-b3fb1c6c8564 404 NOT_FOUND 44f0e20e-e241-42d5-abb0-0b83ae5f1f35
+PASS L09-02
+GET auth/me 200 OK ecd06f52-28c4-476e-9d63-c198dd2b88f4
+PASS L09-03

@@ -7,9 +7,14 @@ import { randomUUID } from 'node:crypto'
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const approval = process.env.APPROVAL_PROXY_TARGET ?? 'http://127.0.0.1:8082'
 if (!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}$/.test(approval)) throw new Error('Local approval proxy must use loopback HTTP')
+function localService(name: string, port: number) {
+  const target = process.env[name] ?? 'http://127.0.0.1:' + port
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):[0-9]{1,5}$/.test(target)) throw new Error('Local service proxy must use loopback HTTP')
+  return { target, timeout: 8000, proxyTimeout: 8000 }
+}
 const allowed = /^\/api\/m2\/(?:auth\/(?:login|logout|me|change-password)|departments|admin\/(?:accounts(?:\/[0-9a-f-]{36}(?:\/roles)?)?|roles(?:\/[0-9a-f-]{36})?|permissions|config|departments(?:\/[0-9a-f-]{36})?))$/
 const proxy: Record<string, string | ProxyOptions> = {
-  '/api/m1': 'http://127.0.0.1:8081',
+  '/api/m1': localService('RESERVATION_PROXY_TARGET', 8081),
   '/api/m2': { target: approval, changeOrigin: false, timeout: 8000, proxyTimeout: 8000,
     configure(instance) {
       instance.prependListener('error', (_error: unknown, _request: unknown, response: any) => {
@@ -20,9 +25,10 @@ const proxy: Record<string, string | ProxyOptions> = {
       })
     },
   },
-  '/api/m3': 'http://127.0.0.1:8083',
+  '/api/m3': localService('MAINTENANCE_PROXY_TARGET', 8083),
 }
-function boundary(request: { url?: string }, response: { statusCode: number; end: (body: string) => void }, next: () => void) {
+function boundary(request: { url?: string; headers?: Record<string, unknown> }, response: { statusCode: number; end: (body: string) => void }, next: () => void) {
+  if (request.headers) delete request.headers['x-actor-session']
   const path = new URL(request.url ?? '/', 'http://localhost').pathname
   if (/^\/(internal|actuator)(\/|$)/.test(path) || path.startsWith('/api/m2/') && !allowed.test(path)) { response.statusCode = 404; response.end('Not found') } else next()
 }

@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationScopeIT" time="10.441" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="p16_03_noFallbackWhenConfigurationOffline" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.024">
+    </testcase>
+  <testcase name="p17_01_sortedDirectoryContainsHistoricalRoomsOnly" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.034" />
+  <testcase name="p15_25_lateNoShowQuarterOfOpenHour" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.037" />
+  <testcase name="auth_07_expiredAfterWaitingReauthorizesOutsideLock" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="5.206" />
+  <testcase name="auth_05_restartCandidateScan" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="1.085" />
+  <testcase name="p15_24_registrationAndClosureDates" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.076" />
+  <testcase name="p15_23_singleGrantMatchesDirectoryAndRecords" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.068" />
+  <testcase name="auth_08_managementDetailFailsWhenG4FactsUnavailable" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.054" />
+  <testcase name="p17_02_registrationAtNextMidnightExcluded" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.018" />
+  <testcase name="auth_06_secondVersionChangeFailsClosed" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="2.939" />
+  <testcase name="p15_10_repeatableDirectoryAndSlicesWhenRulesChange" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.566" />
+  <testcase name="p16_02_newLimitsKeepExistingSnapshot" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.043" />
+  <testcase name="p17_03_departmentTransferRevokesHistoricalVisibility" classname="cn.edu.campus.reservation.integration.ReservationScopeIT" time="0.049" />
+</testsuite>

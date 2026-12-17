@@ -1,0 +1,540 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] campus-platform                                                    [pom]
+[INFO] auth-client                                                        [jar]
+[INFO] reservation-service                                                [jar]
+[INFO] approval-service                                                   [jar]
+[INFO] maintenance-service                                                [jar]
+[INFO] auth-acceptance                                                    [jar]
+[INFO]
+[INFO] -------------------< cn.edu.campus:campus-platform >--------------------
+[INFO] Building campus-platform 0.1.0-SNAPSHOT                            [1/6]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] ---------------------< cn.edu.campus:auth-client >----------------------
+[INFO] Building auth-client 0.1.0-SNAPSHOT                                [2/6]
+[INFO]   from shared/auth-client/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-client ---
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/main/resources
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-client ---
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-client ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.security.G5IntrospectionClientTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.936 s -- in cn.edu.campus.security.G5IntrospectionClientTest
+[INFO] Running cn.edu.campus.security.ApiAccessRuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in cn.edu.campus.security.ApiAccessRuleTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ auth-client ---
+[INFO]
+[INFO] -----------------< cn.edu.campus:reservation-service >------------------
+[INFO] Building reservation-service 0.1.0-SNAPSHOT                        [3/6]
+[INFO]   from services/reservation/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ reservation-service ---
+[INFO] Source directory: <repo>/services/reservation/modules/g1/src/main/java added.
+[INFO] Source directory: <repo>/services/reservation/modules/g4/src/main/java added.
+[INFO] Source directory: <repo>/services/reservation/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ reservation-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 6 resources from ../../db/m1 to target/classes/db/migration
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ reservation-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 129 source files with javac [debug parameters release 21] to target/classes
+[INFO] <repo>/services/reservation/modules/g1/src/main/java/cn/edu/campus/reservation/g1/application/OutboxDelivery.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] <repo>/services/reservation/modules/g1/src/main/java/cn/edu/campus/reservation/g1/application/OutboxDelivery.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ reservation-service ---
+[INFO] Test Source directory: <repo>/services/reservation/modules/g1/src/test/java added.
+[INFO] Test Source directory: <repo>/services/reservation/modules/g4/src/test/java added.
+[INFO] Test Source directory: <repo>/services/reservation/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ reservation-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/reservation/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ reservation-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 51 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] <repo>/services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/JdbcReservationIT.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] <repo>/services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/JdbcReservationIT.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ reservation-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.reservation.RemoteAuthenticationTest
+00:27:42.195 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.RemoteAuthenticationTest
+00:27:42.234 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.RemoteAuthenticationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:27:42.498+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : Starting RemoteAuthenticationTest using Java 21.0.13.1 with PID 88567 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:27:42.499+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : The following 1 profile is active: "shell"
+2026-12-17T00:27:43.709+08:00  INFO 88567 --- [reservation-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:43.709+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:43.716+08:00  INFO 88567 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:27:43.725+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 16 ms
+2026-12-17T00:27:43.797+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : Started RemoteAuthenticationTest in 1.514 seconds (process running for 2.283)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.507 s -- in cn.edu.campus.reservation.RemoteAuthenticationTest
+[INFO] Running cn.edu.campus.reservation.g1.http.ReservationRulesTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in cn.edu.campus.reservation.g1.http.ReservationRulesTest
+[INFO] Running cn.edu.campus.reservation.g1.http.OperationScopeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g1.http.OperationScopeTest
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationIntentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in cn.edu.campus.reservation.g1.application.ReservationIntentTest
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Running cn.edu.campus.reservation.BootstrapBoundaryTest
+2026-12-17T00:27:44.738+08:00  INFO 88567 --- [reservation-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.reservation.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:27:44.739+08:00  INFO 88567 --- [reservation-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.BootstrapBoundaryTest
+2026-12-17T00:27:44.742+08:00  INFO 88567 --- [reservation-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.reservation.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:27:44.743+08:00  INFO 88567 --- [reservation-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:27:44.756+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 88567 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:27:44.756+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : The following 1 profile is active: "shell"
+2026-12-17T00:27:45.126+08:00  INFO 88567 --- [reservation-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.127+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.132+08:00  INFO 88567 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:27:45.133+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 6 ms
+2026-12-17T00:27:45.157+08:00  INFO 88567 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : Started BootstrapBoundaryTest in 0.411 seconds (process running for 3.643)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.450 s -- in cn.edu.campus.reservation.BootstrapBoundaryTest
+[INFO] Running cn.edu.campus.reservation.g4.persistence.ClaimRowTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in cn.edu.campus.reservation.g4.persistence.ClaimRowTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.RoomAdminControllerTest
+2026-12-17T00:27:45.629+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.629+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.629+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.697+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.698+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.698+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.763+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.764+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.764+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.786+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.787+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.787+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.811+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.811+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.811+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.837+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.838+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.838+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.856+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.857+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.858+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.670 s -- in cn.edu.campus.reservation.g4.api.http.RoomAdminControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.ClaimTraceControllerTest
+2026-12-17T00:27:45.900+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.900+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.900+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.930+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.930+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.930+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.948+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.949+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.949+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.968+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.968+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.968+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:45.989+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:45.990+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:45.991+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:27:46.007+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.007+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.007+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.023+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.023+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.023+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.030+08:00  WARN 88567 --- [reservation-service] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MissingServletRequestParameterException: Required request parameter 'start' for method parameter type Instant is not present]
+2026-12-17T00:27:46.037+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.037+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.038+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:27:46.056+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.057+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.057+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.076+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.077+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.077+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.086+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.087+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.087+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.226 s -- in cn.edu.campus.reservation.g4.api.http.ClaimTraceControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.ImpactPreviewControllerTest
+2026-12-17T00:27:46.150+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.150+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.151+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:27:46.168+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.168+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.168+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.208+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.208+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.208+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.224+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.224+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.225+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:27:46.235+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.235+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.235+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.249+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.249+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.249+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s -- in cn.edu.campus.reservation.g4.api.http.ImpactPreviewControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.AdminRestrictionControllerTest
+2026-12-17T00:27:46.287+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.287+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.288+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:27:46.304+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.304+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.304+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.315+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.315+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.315+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.324+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.324+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.324+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.329+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.330+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.330+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.334+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.334+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.334+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in cn.edu.campus.reservation.g4.api.http.AdminRestrictionControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.SeatAdminControllerTest
+2026-12-17T00:27:46.375+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.376+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.376+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.389+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.389+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.389+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.397+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.399+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.399+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:27:46.405+08:00  INFO 88567 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:46.405+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:46.405+08:00  INFO 88567 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in cn.edu.campus.reservation.g4.api.http.SeatAdminControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.ResourceChangeViewTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in cn.edu.campus.reservation.g4.api.ResourceChangeViewTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ResourceMasterCoordinatorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in cn.edu.campus.reservation.g4.application.ResourceMasterCoordinatorTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ClaimTraceServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in cn.edu.campus.reservation.g4.application.ClaimTraceServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ImpactPreviewServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in cn.edu.campus.reservation.g4.application.ImpactPreviewServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ManagementScopeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cn.edu.campus.reservation.g4.application.ManagementScopeTest
+[INFO] Running cn.edu.campus.reservation.g4.application.RoomReadScopeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cn.edu.campus.reservation.g4.application.RoomReadScopeTest
+[INFO] Running cn.edu.campus.reservation.g4.application.SourceClaimCoordinatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in cn.edu.campus.reservation.g4.application.SourceClaimCoordinatorTest
+[INFO] Running cn.edu.campus.reservation.g4.application.AvailabilityServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in cn.edu.campus.reservation.g4.application.AvailabilityServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.AdminRestrictionServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g4.application.AdminRestrictionServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.G4EventFactoryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in cn.edu.campus.reservation.g4.application.G4EventFactoryTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.OpeningCalendarTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in cn.edu.campus.reservation.g4.domain.OpeningCalendarTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.IntervalTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cn.edu.campus.reservation.g4.domain.IntervalTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.AvailabilityEvaluatorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cn.edu.campus.reservation.g4.domain.AvailabilityEvaluatorTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.ImpactCalculatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in cn.edu.campus.reservation.g4.domain.ImpactCalculatorTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.ClaimPolicyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in cn.edu.campus.reservation.g4.domain.ClaimPolicyTest
+[INFO] Running cn.edu.campus.reservation.g4.G4ComponentShapeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in cn.edu.campus.reservation.g4.G4ComponentShapeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 293, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ reservation-service ---
+[INFO] Building jar: <repo>/services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ reservation-service ---
+[INFO] Replacing main artifact <repo>/services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] -------------------< cn.edu.campus:approval-service >-------------------
+[INFO] Building approval-service 0.1.0-SNAPSHOT                           [4/6]
+[INFO]   from services/approval/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ approval-service ---
+[INFO] Source directory: <repo>/services/approval/modules/g2/src/main/java added.
+[INFO] Source directory: <repo>/services/approval/modules/g5/src/main/java added.
+[INFO] Source directory: <repo>/services/approval/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ approval-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 6 resources from ../../db/m2 to target/classes/db/migration
+[INFO] Copying 2 resources from ../../contracts/events/g5 to target/classes/g5/events
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ approval-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- exec:3.5.0:java (compose-g5-config-contract) @ approval-service ---
+G5 configuration contract composed: five bounded integer parameters; owner review remains pending.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ approval-service ---
+[INFO] Test Source directory: <repo>/services/approval/modules/g2/src/test/java added.
+[INFO] Test Source directory: <repo>/services/approval/modules/g5/src/test/java added.
+[INFO] Test Source directory: <repo>/services/approval/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ approval-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/approval/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ approval-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ approval-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.approval.ReservationConfigurationTest
+G5 configuration contract composed: five bounded integer parameters; owner review remains pending.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.166 s -- in cn.edu.campus.approval.ReservationConfigurationTest
+[INFO] Running cn.edu.campus.approval.BootstrapBoundaryTest
+00:27:48.116 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [cn.edu.campus.approval.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:27:48.160 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.approval.Application for test class cn.edu.campus.approval.BootstrapBoundaryTest
+00:27:48.189 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [cn.edu.campus.approval.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:27:48.191 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.approval.Application for test class cn.edu.campus.approval.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:27:48.326+08:00  INFO 88737 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 88737 (started by <local> in <repo>/services/approval)
+2026-12-17T00:27:48.327+08:00  INFO 88737 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : The following 1 profile is active: "shell"
+2026-12-17T00:27:49.101+08:00  INFO 88737 --- [approval-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:49.101+08:00  INFO 88737 --- [approval-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:49.107+08:00  INFO 88737 --- [approval-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:27:49.110+08:00  INFO 88737 --- [approval-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 8 ms
+2026-12-17T00:27:49.168+08:00  INFO 88737 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : Started BootstrapBoundaryTest in 0.955 seconds (process running for 1.574)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.571 s -- in cn.edu.campus.approval.BootstrapBoundaryTest
+[INFO] Running cn.edu.campus.approval.g5.api.IntrospectionBodyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in cn.edu.campus.approval.g5.api.IntrospectionBodyTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ approval-service ---
+[INFO] Building jar: <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ approval-service ---
+[INFO] Replacing main artifact <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] -----------------< cn.edu.campus:maintenance-service >------------------
+[INFO] Building maintenance-service 0.1.0-SNAPSHOT                        [5/6]
+[INFO]   from services/maintenance/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ maintenance-service ---
+[INFO] Source directory: <repo>/services/maintenance/modules/g3/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/modules/g6/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ maintenance-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from ../../db/m3 to target/classes/db/migration
+[INFO] Copying 2 resources from ../../contracts/events/g5 to target/classes/g6/events
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ maintenance-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ maintenance-service ---
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g3/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g6/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ maintenance-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/maintenance/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maintenance-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ maintenance-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.maintenance.RemoteAuthenticationTest
+00:27:50.463 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.RemoteAuthenticationTest
+00:27:50.516 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.RemoteAuthenticationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:27:50.751+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : Starting RemoteAuthenticationTest using Java 21.0.13.1 with PID 88860 (started by <local> in <repo>/services/maintenance)
+2026-12-17T00:27:50.752+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : The following 1 profile is active: "shell"
+2026-12-17T00:27:51.658+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:51.658+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:51.667+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:27:51.670+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 12 ms
+2026-12-17T00:27:51.754+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : Started RemoteAuthenticationTest in 1.181 seconds (process running for 1.846)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.266 s -- in cn.edu.campus.maintenance.RemoteAuthenticationTest
+[INFO] Running cn.edu.campus.maintenance.g6.OverviewControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in cn.edu.campus.maintenance.g6.OverviewControllerTest
+[INFO] Running cn.edu.campus.maintenance.g6.NotificationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.341 s -- in cn.edu.campus.maintenance.g6.NotificationTest
+[INFO] Running cn.edu.campus.maintenance.g6.RuntimeControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.405 s -- in cn.edu.campus.maintenance.g6.RuntimeControllerTest
+[INFO] Running cn.edu.campus.maintenance.BootstrapBoundaryTest
+2026-12-17T00:27:53.391+08:00  INFO 88860 --- [maintenance-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.maintenance.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:27:53.401+08:00  INFO 88860 --- [maintenance-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.BootstrapBoundaryTest
+2026-12-17T00:27:53.404+08:00  INFO 88860 --- [maintenance-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.maintenance.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:27:53.409+08:00  INFO 88860 --- [maintenance-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:27:53.459+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 88860 (started by <local> in <repo>/services/maintenance)
+2026-12-17T00:27:53.460+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : The following 1 profile is active: "shell"
+2026-12-17T00:27:54.036+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:27:54.037+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:27:54.042+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:27:54.044+08:00  INFO 88860 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 7 ms
+2026-12-17T00:27:54.075+08:00  INFO 88860 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : Started BootstrapBoundaryTest in 0.66 seconds (process running for 4.167)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.741 s -- in cn.edu.campus.maintenance.BootstrapBoundaryTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ maintenance-service ---
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ maintenance-service ---
+[INFO] Replacing main artifact <repo>/services/maintenance/target/maintenance-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/maintenance/target/maintenance-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] -------------------< cn.edu.campus:auth-acceptance >--------------------
+[INFO] Building auth-acceptance 0.1.0-SNAPSHOT                            [6/6]
+[INFO]   from tests/auth-acceptance/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-acceptance ---
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/main/resources
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-acceptance ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-acceptance ---
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-acceptance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java: <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java使用或覆盖了已过时的 API。
+[INFO] <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-acceptance ---
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ auth-acceptance ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for campus-platform 0.1.0-SNAPSHOT:
+[INFO]
+[INFO] campus-platform .................................... SUCCESS [  0.001 s]
+[INFO] auth-client ........................................ SUCCESS [  2.592 s]
+[INFO] reservation-service ................................ SUCCESS [  8.495 s]
+[INFO] approval-service ................................... SUCCESS [  2.405 s]
+[INFO] maintenance-service ................................ SUCCESS [  4.725 s]
+[INFO] auth-acceptance .................................... SUCCESS [  0.259 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.664 s
+[INFO] Finished at: 2026-12-17T00:27:54+08:00
+[INFO] ------------------------------------------------------------------------

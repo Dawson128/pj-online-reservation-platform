@@ -1,0 +1,47 @@
+{
+  "case_id": "TC-E02-06-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/8a8b7df2c8a55c7b666e538b98aa0b0898eff64f2d2453d85197771bd23ba1dd-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS E02-06"
+      ],
+      "locator": "PASS E02-06",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "94ea14d1be0cf7ee5e1c69cf719959a4646d8f90d34a11e929a3f4644708e58f",
+      "metadata": {
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/reminder_window.py",
+        "executed_at": "2026-12-17T18:11:01.070850+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "8a8b7df2c8a55c7b666e538b98aa0b0898eff64f2d2453d85197771bd23ba1dd",
+        "stack": "g1verify183"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "仅业务本人实收对应eventId的邮件，事件与收件记录一致，时点起60秒内送达"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS E02-06"
+        ]
+      }
+    ]
+  }
+}

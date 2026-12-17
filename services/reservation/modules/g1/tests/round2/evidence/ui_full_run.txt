@@ -1,0 +1,161 @@
+ui_full.cjs 4ffe3977824aafab8a1fa939b9e3ed507a768c929cf3ee082096cb7ee1971901
+ui_full_midnight.cjs a945fc11cacc2fecb8de7c9bbd233661024e6b145fef23e354db577e961d4b85
+ui_full_reviews.cjs 9a9d18b12ab70389aec26d3c16520e873ee862d5afa0e03def9f99f826e811d3
+ui_full_run.py 78e494f48330fd7d718b9f6b7c7d25d8d5414e7c1b10cc5edbe3625722a0d1ae
+ui_full_search.cjs 266d913de4c1db11cd322f4cea161436bc8abe929344b8ed5b43085c7fc06433
+RUN ui_full_reviews.cjs 1280
+2026-12-17 00:38:16 200 /api/m1/violations 4d0ede05-2fad-48ff-a072-b5c3c68256e8
+2026-12-17 00:38:16 201 /api/m1/violations/97bcefeb-bf70-4415-a61a-482297e3dd1e/appeals 88b22677-e3ad-4469-b05c-2c984c2e5401
+2026-12-17 00:38:17 200 /api/m1/admin/appeals 04e5940a-1539-4ef4-818c-34c89521e354
+2026-12-17 00:38:17 200 /api/m1/violations d5857b2b-be8e-4fc2-bb63-a9646dbb839c
+2026-12-17 00:38:17 200 /api/m1/violations 3069b729-c1c8-41a9-96d4-67a91d7978c4
+CHECK correction reason retained after focus
+2026-12-17 00:38:18 200 /api/m1/admin/violations/97bcefeb-bf70-4415-a61a-482297e3dd1e/correct 9823bbd7-8767-44ae-b9ff-4df02c3d70ce
+2026-12-17 00:38:18 200 /api/m1/violations 491fa5d0-7df6-43e5-89d0-e48347699471
+2026-12-17 00:38:19 200 /api/m1/violations d305b7dc-cd23-4f34-bc04-fee3cc6a2d27
+2026-12-17 00:38:19 200 /api/m1/appeals/a25af770-fd88-42b2-9c79-ac26126ab9c5 6ef415b5-e260-4495-a723-7675bc7a644e
+CHECK M 97bcefeb-bf70-4415-a61a-482297e3dd1e 1 2 a5c4a806-5a93-48c7-802f-1a85a4d1b1ae a25af770-fd88-42b2-9c79-ac26126ab9c5 1 2
+2026-12-17 00:38:19 200 /api/m1/violations b351cbaa-05f9-452a-838e-b396b24fcb46
+2026-12-17 00:38:19 200 /api/m1/appeals/a25af770-fd88-42b2-9c79-ac26126ab9c5 e1b91166-6768-4f2b-ac01-ecac1789e2a8
+CHECK U 97bcefeb-bf70-4415-a61a-482297e3dd1e 1 2 a5c4a806-5a93-48c7-802f-1a85a4d1b1ae a25af770-fd88-42b2-9c79-ac26126ab9c5 1 2
+CHECK UI-28 width 1280 CORRECTED { P09: 6, P12: 2, P14: 1 }
+RUN ui_full_reviews.cjs 390
+2026-12-17 00:38:20 200 /api/m1/violations f8488b0b-26b0-4604-9989-dcdbff6ac8d1
+2026-12-17 00:38:20 201 /api/m1/violations/e0279777-1444-44fa-9e9e-27dd264e1cc2/appeals c63da10c-16b3-4955-a25b-bef86aa0791d
+2026-12-17 00:38:21 200 /api/m1/admin/appeals b2e09159-1ebd-4d24-bff6-f132a1236268
+2026-12-17 00:38:21 200 /api/m1/violations 177733d8-ff6a-4b45-aa71-4924d89aa5b8
+2026-12-17 00:38:21 200 /api/m1/violations 713bc359-e401-4284-a849-2343c32c3098
+CHECK correction reason retained after focus
+2026-12-17 00:38:23 200 /api/m1/admin/violations/e0279777-1444-44fa-9e9e-27dd264e1cc2/correct 451bd263-12fa-4ef7-a9a0-808939e9a11e
+2026-12-17 00:38:23 200 /api/m1/violations 0f2f0694-981b-4895-9490-6ccae65ca913
+2026-12-17 00:38:23 200 /api/m1/violations adc81cb9-4ebf-444f-9945-f51070d66ec7
+2026-12-17 00:38:23 200 /api/m1/appeals/8e155e51-ddbc-414b-a376-5dd6142b600e eed90f0e-17d6-4ec8-a6b3-dde5712d99d3
+CHECK M e0279777-1444-44fa-9e9e-27dd264e1cc2 1 2 e5656f35-cd9a-454e-9909-d9ad740f492f 8e155e51-ddbc-414b-a376-5dd6142b600e 1 2
+2026-12-17 00:38:23 200 /api/m1/violations 82b70f28-b15d-428d-ba75-1b1abfee3516
+2026-12-17 00:38:23 200 /api/m1/appeals/8e155e51-ddbc-414b-a376-5dd6142b600e ae3a09bc-cb6f-4de3-9d50-fb657c0a9865
+CHECK U e0279777-1444-44fa-9e9e-27dd264e1cc2 1 2 e5656f35-cd9a-454e-9909-d9ad740f492f 8e155e51-ddbc-414b-a376-5dd6142b600e 1 2
+CHECK UI-28 width 390 CORRECTED { P09: 6, P12: 2, P14: 1 }
+PASS UI-28
+RUN ui_full_reviews.cjs scoped
+2026-12-17 00:38:24 200 /api/m1/violations 3b59d5b5-ead5-4229-a30f-93e415a251d5
+2026-12-17 00:38:24 201 /api/m1/violations/e20aeada-80e5-41f9-aabb-d726fb775d28/appeals 0fcac383-3238-4276-b037-5a83d74e2ffa
+2026-12-17 00:38:25 200 /api/m1/rooms 38b890ab-e272-460d-9275-adde13108a2c
+2026-12-17 00:38:25 201 /api/m2/admin/roles 700310fc-0fe7-4782-9ba6-e44835a47e2b
+2026-12-17 00:38:25 200 /api/m2/admin/accounts faa6347d-34d9-485c-ad3d-9ee9846447ce
+2026-12-17 00:38:25 201 /api/m2/admin/accounts fdb4c11b-3528-413b-a9ee-68ef678ee398
+2026-12-17 00:38:25 200 /api/m1/admin/appeals db6c1524-fb93-44aa-a835-663a6cfcda46
+2026-12-17 00:38:25 200 /api/m1/admin/appeals 989f4637-02d2-4651-8b78-3738f2058d6a
+PASS UI-19 d60a2998-1e77-4c49-980b-63b55ef576a5 outside pending 7d3acb82-48f5-4fe5-9bbb-dd7cd4ca3fbe
+RUN ui_full_search.cjs recovery rebook rules
+2026-12-17 00:38:26 200 /api/m2/admin/accounts 9e982c39-6260-4c52-b0c5-fbe2a59b556e
+2026-12-17 00:38:26 201 /api/m2/admin/accounts 6723da3b-a053-4611-a0d8-4be6b75e9774
+2026-12-17 00:38:26 200 /api/m1/reservations 733d0d07-6832-461c-8ae9-9f17eb84f7ab
+2026-12-17 00:38:26 200 /api/m1/reservation-rules c7181e3e-7858-4239-96b7-6cd76e915b15
+2026-12-17 00:38:27 201 /api/m1/reservations b9fd7081-66a0-4acf-b65c-72c9ab98379f
+2026-12-17 00:38:27 201 /api/m1/reservations b9fd7081-66a0-4acf-b65c-72c9ab98379f
+2026-12-17 00:38:27 200 /api/m1/reservations/965ab5e1-fa8e-4eca-b1c1-27005a2df258 a5bf4f39-24f2-4acb-9ad8-5b9030a11a2e
+2026-12-17 00:38:27 200 /api/m1/reservations 7f5b15f5-fa4e-4097-a87e-03c354315f7e
+PASS UI-22 965ab5e1-fa8e-4eca-b1c1-27005a2df258 same key+body digest, attempts=2 P05=1 P04=+1
+2026-12-17 00:38:27 200 /api/m1/reservations/965ab5e1-fa8e-4eca-b1c1-27005a2df258/cancel 02cc5e9c-db9f-4a07-a851-47e32cd90378
+2026-12-17 00:38:28 200 /api/m2/admin/accounts 307e812c-c149-40dd-aa67-4ecd5632c041
+2026-12-17 00:38:28 201 /api/m2/admin/accounts b3117aee-3ff4-44ba-a395-37dcfc050e3b
+2026-12-17 00:38:28 200 /api/m1/reservation-rules 35842309-5e60-4cf2-853f-79f146f693fc
+2026-12-17 00:38:28 201 /api/m1/reservations 45fac9d6-3cb6-42a3-98a1-0ac1e29cef4e
+2026-12-17 00:38:28 200 /api/m1/reservations a0515118-6d3b-4a13-a1c5-5d2992905e39
+2026-12-17 00:38:29 200 /api/m1/reservations f8e9223d-3099-4bde-925a-24a77a4c4f06
+PASS UI-20 d29e0a03-251b-48fb-8d5d-afa518b56a85
+2026-12-17 00:38:29 200 /api/m1/admin/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5 519b3d5d-ad08-4327-b275-e1c3675dc657
+2026-12-17 00:38:29 200 /api/m1/admin/seats/9f4e05d3-25c1-416f-a2d2-55cd477ff362 be2b967b-77cc-41be-b37b-2f2040055a7c
+2026-12-17 00:38:29 200 /api/m1/admin/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/impact-preview 3c820d01-5233-43aa-b8fb-4c16c037ec77
+2026-12-17 00:38:29 200 /api/m1/admin/seats/9f4e05d3-25c1-416f-a2d2-55cd477ff362 1dcb9a40-5b84-4844-8be6-7a123ed1a147
+2026-12-17 00:38:29 200 /api/m1/reservations/d29e0a03-251b-48fb-8d5d-afa518b56a85 88beec7d-ca66-4491-bf70-6003a04201ac
+2026-12-17 00:38:29 200 /api/m1/reservations 8598fe4f-1537-42a0-8034-aeeb205029b2
+2026-12-17 00:38:29 200 /api/m1/reservation-rules fe394542-b23c-4870-b7e0-a34b1ff01d14
+CHECK disabled 409 RESOURCE_CONFLICT 083ef440-bb9b-46c6-a94c-68207d30b549
+2026-12-17 00:38:29 200 /api/m1/reservations 1cb0d285-6081-4cec-add6-a7b4cb50203f
+CHECK G4 claims RELEASED=1 ACTIVE=0
+PASS UI-03 d29e0a03-251b-48fb-8d5d-afa518b56a85
+2026-12-17 00:38:29 200 /api/m1/admin/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5 e5f0549d-7996-469f-ad92-de39bc8575b1
+2026-12-17 00:38:29 200 /api/m1/admin/seats/9f4e05d3-25c1-416f-a2d2-55cd477ff362 78e56072-d8c9-4cb9-815f-98d815124a26
+2026-12-17 00:38:29 200 /api/m1/admin/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/impact-preview 9e30b6cb-7b3f-45fa-a4ca-8f352cb77485
+2026-12-17 00:38:29 200 /api/m1/admin/seats/9f4e05d3-25c1-416f-a2d2-55cd477ff362 832e4907-7177-4cf1-807d-232c461d9ab0
+2026-12-17 00:38:29 200 /api/m1/reservations/d29e0a03-251b-48fb-8d5d-afa518b56a85 58067eb4-1d18-4325-856c-45e7d322544f
+2026-12-17 00:38:29 200 /api/m1/reservations 103c2033-c6de-4ef4-9061-6a2a5010b110
+2026-12-17 00:38:30 200 /api/m1/reservation-rules 1de1bed8-7841-4a8a-ac54-4cf61fc14913
+2026-12-17 00:38:30 201 /api/m1/reservations 1ef57fa7-557e-4ec6-9e44-040e8c4c5ea3
+2026-12-17 00:38:30 200 /api/m1/reservations/d29e0a03-251b-48fb-8d5d-afa518b56a85 82c0b112-f6f9-4a75-99ba-053511760e9d
+2026-12-17 00:38:30 200 /api/m1/reservations ac9ec56e-c555-4df0-bc82-c28fe0a78db7
+CHECK G4 claims RELEASED=1 ACTIVE=1
+PASS UI-02 d29e0a03-251b-48fb-8d5d-afa518b56a85 70bf4a5b-1e89-44f8-a699-505def7333cd
+2026-12-17 00:38:30 200 /api/m1/reservations/70bf4a5b-1e89-44f8-a699-505def7333cd/cancel 4f9c9bd8-d34a-41e5-a39c-f679e4258d07
+2026-12-17 00:38:31 200 /api/m2/admin/accounts 08adf440-df74-426f-9105-4f27b6462197
+2026-12-17 00:38:31 201 /api/m2/admin/accounts e3f3446b-9faa-4d7d-bf49-1e7d7b06c74c
+2026-12-17 00:38:31 200 /api/m2/admin/accounts 7dac61e7-ea32-44f3-a09b-9d3d4c27e37c
+2026-12-17 00:38:31 201 /api/m2/admin/accounts 5d049bcd-81ea-4dfd-bc48-9679569b3be6
+2026-12-17 00:38:31 200 /api/m2/admin/config 37eace1a-820f-4214-9da3-3d3cf1b79c64
+2026-12-17 00:38:31 200 /api/m1/reservation-rules d0142dc9-aa4d-4d30-a0d3-e0b2c0bb84ad
+2026-12-17 00:38:32 200 /api/m1/reservation-rules ae77feda-9691-4096-b87b-fbf53bb0ffcc
+2026-12-17 00:38:32 200 /api/m2/admin/config 25c94d36-486b-48b3-a981-a12cad3c3f48
+2026-12-17 00:38:32 200 /api/m1/reservation-rules 3fa7bd12-7ef6-4079-b542-abf6ef7df843
+PASS P16-06 1 2 2026-12-17T00:38:32.123+08:00
+2026-12-17 00:38:32 200 /api/m1/reservation-rules 19091f0e-6efb-4c5d-978c-e1a71e2f1602
+PASS UI-21 5546a200-e66d-4fd3-b9d8-f263a12313fa TIME_RULE_VIOLATION [ 'P03', 422, 'P16' ] 10065 ms
+2026-12-17 00:38:42 200 /api/m2/admin/config 540e155d-d9f3-48e9-b0e3-e250d8e5df64
+ Container g1verify65-reservation-1 Recreate
+ Container g1verify65-reservation-1 Recreated
+ Container g1verify65-reservation-1 Starting
+ Container g1verify65-reservation-1 Started
+ Container g1verify65-reservation-1 Waiting
+ Container g1verify65-reservation-1 Healthy
+clock 2026-12-18T08:50:00+08:00 False
+RUN ui_full.cjs checkin
+2026-12-18 08:50:00 200 /api/m2/admin/accounts 8cc686b9-41cf-4b94-a4a0-8a5e3e6ea8d8
+2026-12-18 08:50:00 201 /api/m2/admin/accounts e0b37dd1-c7e3-4267-8235-a1095d29d3ae
+2026-12-18 08:50:00 200 /api/m1/reservations 2e7d9743-e68c-40fc-995d-21391f7df738
+2026-12-18 08:50:00 200 /api/m1/reservations 4a154924-fdf9-42a5-9f03-1eebd8c83316
+PASS UI-18
+2026-12-18 08:50:00 200 /api/m1/reservation-rules b1dc22fa-68bb-46e0-beb8-12b9f0b2262a
+2026-12-18 08:50:00 201 /api/m1/reservations 1d3c2d61-1d01-4a61-b544-38b3a148f4fe
+2026-12-18 08:50:00 200 /api/m1/reservations/c10677b0-65df-4124-822d-b409260c6578/cancel fe5e8348-e6d0-4aa6-abd9-d41b8fc1f344
+2026-12-18 08:50:00 200 /api/m1/reservation-rules 507db63d-86bb-48a9-8927-a5f4d46be0ea
+2026-12-18 08:50:00 201 /api/m1/reservations ac87fb75-014d-4e65-aba2-f398f032c7e9
+CHECK local checkin deadline and Unicode 1280
+2026-12-18 08:50:00 200 /api/m1/reservations/8a58b2cb-a312-478b-9a93-ef2a0659c0f1/check-in 8eedb139-c34d-49c0-88a4-19f16662e3da
+2026-12-18 08:50:00 200 /api/m1/reservations b8667ad4-18e0-4656-8480-6203ab36f588
+CHECK UI-10 1280 c10677b0-65df-4124-822d-b409260c6578 8a58b2cb-a312-478b-9a93-ef2a0659c0f1 2026-12-18T08:50:00.000+08:00
+2026-12-18 08:50:00 200 /api/m1/statistics 5ba68141-b5e8-493e-8dd2-dd30e5b66d7a
+2026-12-18 08:50:00 200 /api/m1/statistics bfecc5a0-2e7d-4421-a04b-0ae5cc8055f2
+PASS UI-25
+2026-12-18 08:50:00 200 /api/m2/admin/accounts 1f6fa176-c315-48b5-9db5-2b1ae9c74388
+2026-12-18 08:50:00 201 /api/m2/admin/accounts 702a2db1-a34e-422d-b9c6-208e621c302f
+2026-12-18 08:50:00 200 /api/m1/reservation-rules 7d75670b-9c7a-42eb-80d7-d427ed4a338c
+2026-12-18 08:50:00 201 /api/m1/reservations 957876a7-cd58-406a-98bc-ce025208dc3e
+2026-12-18 08:50:00 200 /api/m1/reservations/a97fa5f3-0cad-465c-bcb8-f3201f78f11f/cancel afe47be6-0f01-4758-b0ba-c1b26bf827ce
+2026-12-18 08:50:00 200 /api/m1/reservation-rules 59b8d7d3-e19f-4619-b5dc-5f5f3b6f863b
+2026-12-18 08:50:00 201 /api/m1/reservations be982f80-db36-45c8-8fbc-bd1c73f01d77
+CHECK local checkin deadline and Unicode 390
+2026-12-18 08:50:00 200 /api/m1/reservations/8dfc5909-dcd1-4b6d-a64e-28e9f803b7d1/check-in fdb663df-d8f9-4dec-89b9-0e3190cd4e95
+2026-12-18 08:50:00 200 /api/m1/reservations 2d85127e-ef7e-422b-92e0-e8c1875167ad
+CHECK UI-10 390 a97fa5f3-0cad-465c-bcb8-f3201f78f11f 8dfc5909-dcd1-4b6d-a64e-28e9f803b7d1 2026-12-18T08:50:00.000+08:00
+PASS UI-10
+RUN ui_full_midnight.cjs
+2026-12-17 00:39:02 200 /api/m1/rooms fb0f39dc-324a-40fd-bf03-cc11a20996ee
+clock 2026-12-18T23:57:50+08:00 False
+2026-12-17 00:39:02 200 /api/m1/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/display-code d4297888-52ae-4e35-a3d2-2c23bdbf5f8a
+CHECK P08 2026-12-18 23:57:50 1 page matches=true
+clock 2026-12-18T23:58:20+08:00 False
+2026-12-17 00:39:03 200 /api/m1/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/display-code 36c00c12-4555-42da-ab7e-330846bc613e
+CHECK P08 2026-12-18 23:58:20 2 page matches=true
+clock 2026-12-18T23:58:50+08:00 False
+2026-12-17 00:39:03 200 /api/m1/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/display-code 132dc873-1d9c-4607-a763-bf2b667451d7
+CHECK P08 2026-12-18 23:58:50 3 page matches=true
+clock 2026-12-18T23:59:50+08:00 False
+2026-12-17 00:39:03 200 /api/m1/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/display-code f9aa6641-3021-4300-9449-29c780750b51
+CHECK P08 2026-12-18 23:59:50 4 page matches=true
+clock 2026-12-19T00:00:00+08:00 False
+2026-12-17 00:39:03 200 /api/m1/rooms/d60a2998-1e77-4c49-980b-63b55ef576a5/display-code e05566f1-984f-4dbc-b7a8-4919a96b9ceb
+CHECK P08 2026-12-19 00:00:00 5 page matches=true
+PASS UI-08
+PASS P08-08
+clock 2026-12-17T00:39:03.886017+08:00 True
+CHECK business clock restored

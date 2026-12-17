@@ -1,0 +1,131 @@
+{
+  "mode": "full-regression",
+  "scope": "G1 B–H 及相关 G4/G5/G6 对接。A保留原独立分母，运行证据不跨版本复用。其他模块独立流程和远程发布不在本轮内。",
+  "project_root": ".",
+  "github_url_from_user": "https://github.com/Dawson128/pj-online-reservation-platform",
+  "base_revision": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+  "candidate_revision": "sha256:10cc01645e0468e2d88802da0029eef0154b968ca6c4146ee580edfbd84c3fb4",
+  "source_files": [
+    {
+      "id": "R",
+      "path": "需求与技术文档/需求文档v2.md",
+      "sha256": "372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3",
+      "version": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+      "title": "需求文档v2.md"
+    },
+    {
+      "id": "T",
+      "path": "需求与技术文档/技术文档v2.md",
+      "sha256": "6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf",
+      "version": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+      "title": "技术文档v2.md"
+    },
+    {
+      "id": "A",
+      "path": "services/reservation/modules/g1/tests/planning/inventory.json",
+      "sha256": "00c40054e2b8ff4e52aaf4d1e40b3dc15f073ed10d2880c340df196eafa0832c",
+      "version": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+      "title": "inventory.json"
+    },
+    {
+      "id": "J",
+      "path": "services/reservation/pom.xml",
+      "sha256": "141dd8bdb463e5698ab00c374b538ab6bf8b0a92fcdb434d66c42727d0f6f0ab",
+      "version": "worktree-sha256:141dd8bdb463e5698ab00c374b538ab6bf8b0a92fcdb434d66c42727d0f6f0ab",
+      "title": "pom.xml"
+    },
+    {
+      "id": "W",
+      "path": "apps/web/package.json",
+      "sha256": "1f4bbf9087fa642d853919d52d1decb1d5f9134d06acbafa2ef5de599d0f5438",
+      "version": "b02418cbc999dc6e38cd957e0bdd2a351ffee34d",
+      "title": "package.json"
+    }
+  ],
+  "historical_defects": [
+    "A 阶段已签到在结束后重试漏结算，O-L02-02 回归"
+  ],
+  "known_problem_versions": [],
+  "test_frameworks": [
+    "JUnit",
+    "Vitest",
+    "Playwright"
+  ],
+  "commands": {
+    "unit": "mvn -B -ntp -o -Pg4-scope-it verify",
+    "integration": "mvn -B -ntp -o -Pg4-scope-it verify",
+    "e2e": "G1_REAL_E2E=1 npm exec -- playwright test -c \"$RUN/ui/playwright.config.cjs\"",
+    "required_checks": [
+      "npm ci",
+      "npm run check",
+      "npm test",
+      "npm run build",
+      "mvn -B -ntp verify"
+    ],
+    "auth": "mvn -B -ntp -o -Pauth-it verify",
+    "web": "npm run check && npm test && npm run build",
+    "http": "G1_VERIFY_EFFECTS=1 G1_REAL_E2E=1 python3 -B services/reservation/modules/g1/tests/round2/fixtures/flow.py",
+    "reviews": "G1_VERIFY_EFFECTS=1 G1_REAL_E2E=1 python3 -B services/reservation/modules/g1/tests/round2/fixtures/reviews.py",
+    "scale": "G1_VERIFY_EFFECTS=1 G1_REAL_E2E=1 python3 -B services/reservation/modules/g1/tests/round2/fixtures/scale.py",
+    "checkin": "G1_REAL_E2E=1 node services/reservation/modules/g1/tests/round2/fixtures/checkin.cjs",
+    "identity": "node \"$D/identity_probe.cjs\"",
+    "window": "python3 -Bu \"$D/reminder_window.py\"",
+    "cutoff": "python3 -Bu \"$D/cutoff_probe.py\"",
+    "mail_full_retry": "python3 -Bu \"$D/retry_probe.py\"",
+    "api_matrix_operations": "python3 -Bu \"$D/operations_probe.py\""
+  },
+  "environment": {
+    "profile_path": null,
+    "fixture_command": "psql -X -v g1_demo=1 -f infra/test/g1/demo.sql -f infra/test/g1/due.sql，基础场景结束后在同一专用库执行 psql -X -v g1_demo=1 -f infra/test/g1/scale.sql",
+    "clock_control": "测试用隔离数据库受控时钟，Asia/Shanghai",
+    "failure_injection": "见cases.md",
+    "mail_observation_seconds": 60,
+    "performance_profile": null,
+    "browser_origin": "G1_E2E_ORIGIN（本机 HTTPS，端口按隔离运行配置）"
+  },
+  "execution_preference": "local",
+  "output_directory": "services/reservation/modules/g1/tests/round2",
+  "coverage_gate": "passed",
+  "baseline_change": {
+    "original": 407,
+    "added": 82,
+    "applicable": 489,
+    "audit": "A3-04 + T1 + A3-followup + independent design check + P15-27 and MAIL-15 + UI-29 through UI-32",
+    "prior_core_sha256": "95e376ee6c415e73ea005bff047e7f67d6a8198a7a679db48a18f9fe659c5186",
+    "core_sha256": "4002bdfd156816cb5c15c02e77830ba127e0ad0cd846538688cce0e8f752b1e6",
+    "previous_applicable": 485,
+    "previous_core_sha256": "cd8ff854defe0b44ec662d6f3e99ecf4cf18177cff579de6b3b3036f93d0a495",
+    "increments": {
+      "A3-04": 9,
+      "T1": 53,
+      "A3-followup": 5,
+      "local-full": 9,
+      "post-audit": 2,
+      "ui-recheck": 4
+    },
+    "history": [
+      {
+        "applicable": 416,
+        "core_sha256": "f2bb2499909c3d81f67a275be5bc0fd234385616189573dbdee70e433c9345cc"
+      },
+      {
+        "applicable": 469,
+        "core_sha256": "6ac80d191b9489d0f3639bdf9298269dc39946575d5fbb1050ef3b3ee50d8dbe"
+      },
+      {
+        "applicable": 474,
+        "core_sha256": "8954b06d0b427c45d77263c49c04640ef8d1c0044a0254e8ef204e85ab54f037"
+      },
+      {
+        "applicable": 483,
+        "core_sha256": "7ff1bb6e92a51223a168e30468b8ab5a33c8073425cee3be567905a35de37431"
+      }
+    ]
+  },
+  "semantic_review": {
+    "status": "complete",
+    "reviewer": "独立设计审计 Agent design_check（含通知与四项浏览器增量）",
+    "artifact": "services/reservation/modules/g1/tests/round2/design-review.md",
+    "sha256": "1144cf0c9f93184a4781e5a3d1382d82eab9d26a9e55e9dbe55a09f2b508a2a0"
+  }
+}

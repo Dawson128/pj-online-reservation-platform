@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-L06-04-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/3be5ba8535528c7eeba29b6c77f028f65db576ac1fcb7a3cb09b30a5f4592cac.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "name": "l06_04_boundRepairUsesLockTimeAndWholeRoom"
+      },
+      "locator": "l06_04_boundRepairUsesLockTimeAndWholeRoom",
+      "sha256": "3be5ba8535528c7eeba29b6c77f028f65db576ac1fcb7a3cb09b30a5f4592cac",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "3be5ba8535528c7eeba29b6c77f028f65db576ac1fcb7a3cb09b30a5f4592cac",
+        "stack": "g1verify180",
+        "original_sha256": "600956913adf58d1caecfd8a240b64dd865f2467b31d471b66947df881c4f6c6"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "无需room:manage，仅接受锁后实际时间起、seatId及end为空的RESTRICT"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationRepairIT#l06_04_boundRepairUsesLockTimeAndWholeRoom"
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "revision": "sha256:d9853dac9925825e04c99caa5b2f97c6103bf6ac6cbba15612a365205bc7e0c4",
+  "files": {
+    "services/reservation/modules/g1/tests/round2-final/fixtures/p07_completed.py": "56bb6955f0002731fc9d95ec5ef1b6a028db15aba2a0ea9bcb01129d5d93ffd2"
+  }
+}
