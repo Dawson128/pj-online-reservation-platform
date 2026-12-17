@@ -46,3 +46,28 @@ JUnit 控制台在每份输出末尾附加一个空行。仓库副本仅去除�
 | green.txt | 73e5e25c20407df08fbc70af5c7c2c475451df7b1982d077e3e5903739cb7840 |
 | mutant.txt | 1ed72d19d92db4d0f2cb420da6b814ef0d0324b6af4b1eddd36a6547c1229f0c |
 | restored.txt | 3636672b5f3125a413b52d309afedc7740450f418890d059dc16ac2c3264e171 |
+
+
+## 2026-12-17: completed check-in regression repair
+
+The leader explicitly authorized AI review, repair and integration. PR10 baseline:
+5406b17. Merged current main@3585aa0 (including PR9) without conflicts.
+
+An already checked-in COMPLETED reservation now returns its original successful
+result with no repeated release or violation. Cancelled records remain rejected.
+Added TC_A_ACTION_15_repeatAfterBackgroundCompletionKeepsSuccessWithoutEffects
+and TC_A_ACTION_19_secondRepeatAfterEndRemainsSuccessfulWithoutSecondRelease.
+These two invocations extend existing ACTION-15/19 obligations. The original
+55-case inventory and historical console logs are preserved, not relabelled.
+
+Full backend mvn -o -B -ntp verify: 292 unit/security invocations passed,
+including 88 G1 invocations; zero failures, errors or skips. The independent
+review probe exits 1 on original PR code and exits 0 on repaired code for both
+settlement orders and a second retry. The probe and outputs are retained in
+the leader workspace output/PR9-10-REVIEW.
+
+This changes pure domain rules only. Local frontend, database and Compose
+acceptance were not repeated; remote checks must match the new candidate.
+sources.sha256 now matches this repair. The original stage-A source manifest
+is preserved as sources-before-completed-checkin-fix.sha256; original console
+outputs still refer to that earlier source snapshot.

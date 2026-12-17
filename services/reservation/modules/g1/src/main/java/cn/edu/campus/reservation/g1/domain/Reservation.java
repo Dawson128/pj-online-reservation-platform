@@ -125,6 +125,9 @@ public record Reservation(UUID ownerId, UUID roomId, Instant start, Instant end,
 
     public CheckInResult checkIn(Instant now, CodeMatch code) {
         if (status == Status.CHECKED_IN) return new CheckInResult(settle(now), null);
+        // A completed reservation still has a successful original check-in.
+        // Returning it must not repeat completion, release, or violation effects.
+        if (status == Status.COMPLETED && checkedInAt != null) return new CheckInResult(unchanged(), null);
         if (status != Status.RESERVED) return new CheckInResult(unchanged(), Reason.STATE_CONFLICT);
         if (now.isBefore(start.minus(WINDOW)) || !now.isBefore(deadline())) {
             return new CheckInResult(settle(now), Reason.CHECKIN_WINDOW_CLOSED);

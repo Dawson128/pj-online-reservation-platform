@@ -166,6 +166,32 @@ class ReservationLifecycleTest {
     }
 
     @Test
+    void TC_A_ACTION_15_repeatAfterBackgroundCompletionKeepsSuccessWithoutEffects() {
+        var original = signed();
+        var completed = original.settle(at("10:00")).next();
+        var repeat = completed.checkIn(at("10:01"), null);
+        assertNull(repeat.failure());
+        unchanged(completed, repeat.transition());
+        assertEquals(COMPLETED, repeat.transition().next().status());
+        assertEquals(at("08:50"), repeat.transition().next().checkedInAt());
+        assertEquals(at("10:00"), repeat.transition().next().endedAt());
+    }
+
+    @Test
+    void TC_A_ACTION_19_secondRepeatAfterEndRemainsSuccessfulWithoutSecondRelease() {
+        var original = signed();
+        var first = original.checkIn(at("10:01"), MATCH);
+        assertNull(first.failure());
+        assertEquals(at("10:00"), first.transition().releaseAt());
+        var completed = first.transition().next();
+        var second = completed.checkIn(at("10:02"), null);
+        assertNull(second.failure());
+        unchanged(completed, second.transition());
+        assertEquals(at("08:50"), second.transition().next().checkedInAt());
+        assertEquals(at("10:00"), second.transition().next().endedAt());
+    }
+
+    @Test
     void TC_A_ACTION_18_noRepeatedViolation() {
         var cancelled = booked.settle(at("09:15")).next();
         unchanged(cancelled, cancelled.settle(at("09:16")));
