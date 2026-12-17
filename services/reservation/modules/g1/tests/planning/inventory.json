@@ -1,0 +1,1377 @@
+{
+  "schema_version": 1,
+  "baseline_id": "G1-A-domain-6fd6166",
+  "sources": [
+    {
+      "id": "R",
+      "path": "需求与技术文档/需求文档v2.md",
+      "sha256": "372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3"
+    },
+    {
+      "id": "T",
+      "path": "需求与技术文档/技术文档v2.md",
+      "sha256": "6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf"
+    },
+    {
+      "id": "L",
+      "path": "contracts/local/g4.md",
+      "sha256": "0c1b7c2d95c7b98b875d921e7da8591bc43fe1601d2085b43cc7e0b56712142a"
+    },
+    {
+      "id": "C",
+      "path": "contracts/config/g5/baseline/g1.schema.json",
+      "sha256": "03618e6df4808154aee18ef3d0ed5050af837ad59f0c667db3376509e0e424af"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "A-CREATE",
+      "source_id": "R",
+      "locator": "§1.4、§3.2、§6.4，仅个人时间与本人重叠判定",
+      "acceptance_ids": []
+    },
+    {
+      "id": "A-ACTION",
+      "source_id": "R",
+      "locator": "§3.3–3.5，本人取消、签到和到期判定",
+      "acceptance_ids": []
+    },
+    {
+      "id": "A-MAINT",
+      "source_id": "R",
+      "locator": "§7.2–7.4，已核验影响范围后的维护与到期判定",
+      "acceptance_ids": []
+    }
+  ],
+  "obligations": [
+    {
+      "id": "A-CREATE-01",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-02",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "09:30 开始即使时长为 1 小时也拒绝。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-03",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "09:00 开始、10:30 结束，拒绝非整点结束。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-04",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "开始与结束均为 09:00，拒绝零时长。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-05",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "10:00 开始、09:00 结束，拒绝负时长。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-06",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "上限 4 小时时接受连续 4 小时。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-07",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "上限 4 小时时拒绝连续 5 小时。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-08",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "上限 8 小时时接受连续 8 小时。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-09",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "上限 8 小时时拒绝连续 9 小时。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-10",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "开始恰等于当前时刻时拒绝。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-11",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "开始比当前时刻早 1 毫秒时拒绝。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-12",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "开始比当前时刻晚 1 毫秒，且为整点，接受合法区间。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-13",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "提前窗口为 7 天时接受恰好 7 天后的整点开始。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-14",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "提前窗口为 7 天时拒绝超出 1 毫秒的整点开始。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-15",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§6.4",
+      "behavior": "提前窗口收紧至 1 天后，拒绝提前 2 天的新请求。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-16",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§6.4",
+      "behavior": "时长上限从 4 改 3，新的 4 小时请求拒绝。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-17",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§6.4",
+      "behavior": "原有 4 小时合法预约保持原规则版本与状态。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-18",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§1.4、§3.2",
+      "behavior": "同一人原预约 09:00–10:00，新预约 10:00–11:00 不重叠。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-19",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.2",
+      "behavior": "同一人跨房间的两个有效时段相交时判定用户时间冲突。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-CREATE-20",
+      "requirement_ids": [
+        "A-CREATE"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "其他条件合格时，23:00–次日 01:00 按 2 小时判断。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-01",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.3",
+      "behavior": "已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-02",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.3",
+      "behavior": "开始整点发起新取消，拒绝且不释放。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-03",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.3",
+      "behavior": "已签到即使尚未开始，也拒绝本人取消。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-04",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.3",
+      "behavior": "重复处理已取消的预约不再产生释放效果。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-05",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "09:00 开始，08:44:59.999 仍不可签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-06",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "08:45:00 用有效码签到成功，状态为已签到且不释放。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-07",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "09:14:59.999 仍可签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-08",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "09:15:00 即使后台未扫描也拒绝签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-09",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "09:15:00.001 即使状态尚未更新也拒绝签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-10",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "00:00 开始的预约在前日 23:45 按前一日码判定。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-11",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "00:00 起拒绝昨日码。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-12",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "00:00 起接受本房当日有效码。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-13",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "其他房间的编码无效，预约不进入已签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-14",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "已系统取消的预约不能签到。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-15",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4",
+      "behavior": "同一本人重复签到，返回原首次签到时刻。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-16",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "已预约且到达截止，转未签到取消并产生一次违约判定。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-17",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "扫描延迟至结束后，未签到仍按原截止取消，释放生效时刻为原截止。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-18",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "重复到期判定不再产生违约与释放效果。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-19",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "已签到在结束整点完成，不新增违约，释放生效时刻为结束。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-20",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "已签到在结束前 1 毫秒不得提前完成。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-21",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "创建时恰在开始前 15 分钟，仍有效未签到时具备早提醒资格。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-22",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "早提醒时点已过 1 毫秒才创建，不补早提醒。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-23",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "开始后 10 分钟仍未签且有效，具备晚提醒资格。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-24",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§8.3",
+      "behavior": "截止整点起不再产生晚提醒。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-25",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.4–3.5",
+      "behavior": "已签到预约不再产生未签到提醒。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-ACTION-26",
+      "requirement_ids": [
+        "A-ACTION"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§3.5",
+      "behavior": "已取消预约不产生提醒。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-01",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-02",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "09:15:00 维护生效，先按截止处理并保留违约。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-03",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "09:15:30 维护生效，仍按 09:15 截止处理并保留违约。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-04",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "延迟扫描与维护按两种顺序处理同一生效事实，违约结果一致且至多一次。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-05",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "已签到未结束的受影响预约系统取消，保留已发生的有效区间。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-06",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "已签到且结束与维护同刻时先完成，不改为系统取消。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-07",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "拒绝用重复维护消息覆盖已有终态。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-08",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "T",
+      "locator": "§6.1",
+      "behavior": "确认未来停用影响时以当前确认时刻作为取消生效时刻。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    },
+    {
+      "id": "A-MAINT-09",
+      "requirement_ids": [
+        "A-MAINT"
+      ],
+      "acceptance_ids": [],
+      "source_id": "R",
+      "locator": "§7.4",
+      "behavior": "解除维护后旧预约不自动恢复。",
+      "applicability": "applicable",
+      "reason": "",
+      "required_layers": [
+        "unit"
+      ]
+    }
+  ],
+  "dimension_decisions": [
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "normal",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。",
+      "obligation_ids": [
+        "A-CREATE-01",
+        "A-CREATE-06",
+        "A-CREATE-08",
+        "A-CREATE-12",
+        "A-CREATE-18",
+        "A-CREATE-20"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "branches",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:30 开始即使时长为 1 小时也拒绝。",
+      "obligation_ids": [
+        "A-CREATE-02",
+        "A-CREATE-03",
+        "A-CREATE-07",
+        "A-CREATE-15",
+        "A-CREATE-16",
+        "A-CREATE-17",
+        "A-CREATE-19"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "boundaries",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。",
+      "obligation_ids": [
+        "A-CREATE-01",
+        "A-CREATE-02",
+        "A-CREATE-03",
+        "A-CREATE-04",
+        "A-CREATE-06",
+        "A-CREATE-07",
+        "A-CREATE-08",
+        "A-CREATE-09",
+        "A-CREATE-10",
+        "A-CREATE-12",
+        "A-CREATE-13",
+        "A-CREATE-14",
+        "A-CREATE-18",
+        "A-CREATE-20"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "invalid",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:30 开始即使时长为 1 小时也拒绝。",
+      "obligation_ids": [
+        "A-CREATE-02",
+        "A-CREATE-03",
+        "A-CREATE-04",
+        "A-CREATE-05",
+        "A-CREATE-07",
+        "A-CREATE-09",
+        "A-CREATE-10",
+        "A-CREATE-11",
+        "A-CREATE-14",
+        "A-CREATE-19"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "permissions",
+      "status": "na",
+      "reason": "此处仅测已完成身份和对象校验后的领域判定，接口权限由 C 至 G 的 T-AUTH 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "states",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：原有 4 小时合法预约保持原规则版本与状态。",
+      "obligation_ids": [
+        "A-CREATE-17"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "idempotency",
+      "status": "na",
+      "reason": "此处只验证创建前时间合法性，创建意图重放另归 B、D。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "concurrency",
+      "status": "na",
+      "reason": "本项仅判定给定快照，真实锁序与并发写另归 B、D、E。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "recovery",
+      "status": "na",
+      "reason": "本项仅计算一次输入的结果，重启和响应丢失由 D、H 覆盖。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "time",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。",
+      "obligation_ids": [
+        "A-CREATE-01",
+        "A-CREATE-02",
+        "A-CREATE-03",
+        "A-CREATE-04",
+        "A-CREATE-05",
+        "A-CREATE-10",
+        "A-CREATE-11",
+        "A-CREATE-12",
+        "A-CREATE-13",
+        "A-CREATE-14",
+        "A-CREATE-15",
+        "A-CREATE-18",
+        "A-CREATE-19",
+        "A-CREATE-20"
+      ]
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "persistence",
+      "status": "na",
+      "reason": "本项不含存取，唯一约束和事务由 B 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "notifications",
+      "status": "na",
+      "reason": "此条不决定通知是否触发，事件与投递另归 E 和 H。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "interactions",
+      "status": "na",
+      "reason": "本项只描述领域判定，页面交互在 C 至 G 验收。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-CREATE",
+      "dimension": "nonfunctional",
+      "status": "na",
+      "reason": "本条仅处理状态和时间输入，响应、时限、恢复和审计在 H 验收。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "normal",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "obligation_ids": [
+        "A-ACTION-01",
+        "A-ACTION-06",
+        "A-ACTION-07",
+        "A-ACTION-10",
+        "A-ACTION-12",
+        "A-ACTION-16",
+        "A-ACTION-19",
+        "A-ACTION-21",
+        "A-ACTION-23"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "branches",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：开始整点发起新取消，拒绝且不释放。",
+      "obligation_ids": [
+        "A-ACTION-02",
+        "A-ACTION-03",
+        "A-ACTION-04",
+        "A-ACTION-05",
+        "A-ACTION-08",
+        "A-ACTION-09",
+        "A-ACTION-11",
+        "A-ACTION-13",
+        "A-ACTION-14",
+        "A-ACTION-15",
+        "A-ACTION-17",
+        "A-ACTION-18",
+        "A-ACTION-20",
+        "A-ACTION-22",
+        "A-ACTION-24",
+        "A-ACTION-25",
+        "A-ACTION-26"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "boundaries",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "obligation_ids": [
+        "A-ACTION-01",
+        "A-ACTION-02",
+        "A-ACTION-05",
+        "A-ACTION-06",
+        "A-ACTION-07",
+        "A-ACTION-08",
+        "A-ACTION-10",
+        "A-ACTION-11",
+        "A-ACTION-12",
+        "A-ACTION-16",
+        "A-ACTION-19",
+        "A-ACTION-20",
+        "A-ACTION-21",
+        "A-ACTION-22",
+        "A-ACTION-23",
+        "A-ACTION-24"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "invalid",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：开始整点发起新取消，拒绝且不释放。",
+      "obligation_ids": [
+        "A-ACTION-02",
+        "A-ACTION-03",
+        "A-ACTION-05",
+        "A-ACTION-08",
+        "A-ACTION-09",
+        "A-ACTION-11",
+        "A-ACTION-13",
+        "A-ACTION-14"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "permissions",
+      "status": "na",
+      "reason": "此处仅测已完成身份和对象校验后的领域判定，接口权限由 C 至 G 的 T-AUTH 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "states",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "obligation_ids": [
+        "A-ACTION-01",
+        "A-ACTION-02",
+        "A-ACTION-03",
+        "A-ACTION-04",
+        "A-ACTION-06",
+        "A-ACTION-13",
+        "A-ACTION-14",
+        "A-ACTION-15",
+        "A-ACTION-16",
+        "A-ACTION-17",
+        "A-ACTION-18",
+        "A-ACTION-19",
+        "A-ACTION-20",
+        "A-ACTION-25",
+        "A-ACTION-26"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "idempotency",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：重复处理已取消的预约不再产生释放效果。",
+      "obligation_ids": [
+        "A-ACTION-04",
+        "A-ACTION-15",
+        "A-ACTION-18"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "concurrency",
+      "status": "na",
+      "reason": "本项仅判定给定快照，真实锁序与并发写另归 B、D、E。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "recovery",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：扫描延迟至结束后，未签到仍按原截止取消，释放生效时刻为原截止。",
+      "obligation_ids": [
+        "A-ACTION-17"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "time",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "obligation_ids": [
+        "A-ACTION-01",
+        "A-ACTION-02",
+        "A-ACTION-05",
+        "A-ACTION-06",
+        "A-ACTION-07",
+        "A-ACTION-08",
+        "A-ACTION-09",
+        "A-ACTION-10",
+        "A-ACTION-11",
+        "A-ACTION-12",
+        "A-ACTION-15",
+        "A-ACTION-16",
+        "A-ACTION-17",
+        "A-ACTION-19",
+        "A-ACTION-20",
+        "A-ACTION-21",
+        "A-ACTION-22",
+        "A-ACTION-23",
+        "A-ACTION-24"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "persistence",
+      "status": "na",
+      "reason": "本项不含存取，唯一约束和事务由 B 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "notifications",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：创建时恰在开始前 15 分钟，仍有效未签到时具备早提醒资格。",
+      "obligation_ids": [
+        "A-ACTION-21",
+        "A-ACTION-22",
+        "A-ACTION-23",
+        "A-ACTION-24",
+        "A-ACTION-25",
+        "A-ACTION-26"
+      ]
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "interactions",
+      "status": "na",
+      "reason": "本项只描述领域判定，页面交互在 C 至 G 验收。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-ACTION",
+      "dimension": "nonfunctional",
+      "status": "na",
+      "reason": "本条仅处理状态和时间输入，响应、时限、恢复和审计在 H 验收。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "normal",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "obligation_ids": [
+        "A-MAINT-01",
+        "A-MAINT-05"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "branches",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:15:00 维护生效，先按截止处理并保留违约。",
+      "obligation_ids": [
+        "A-MAINT-02",
+        "A-MAINT-03",
+        "A-MAINT-04",
+        "A-MAINT-06",
+        "A-MAINT-07",
+        "A-MAINT-08",
+        "A-MAINT-09"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "boundaries",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "obligation_ids": [
+        "A-MAINT-01",
+        "A-MAINT-02",
+        "A-MAINT-03",
+        "A-MAINT-06"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "invalid",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：拒绝用重复维护消息覆盖已有终态。",
+      "obligation_ids": [
+        "A-MAINT-07"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "permissions",
+      "status": "na",
+      "reason": "此处仅测已完成身份和对象校验后的领域判定，接口权限由 C 至 G 的 T-AUTH 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "states",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "obligation_ids": [
+        "A-MAINT-01",
+        "A-MAINT-02",
+        "A-MAINT-03",
+        "A-MAINT-04",
+        "A-MAINT-05",
+        "A-MAINT-06",
+        "A-MAINT-07",
+        "A-MAINT-09"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "idempotency",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：延迟扫描与维护按两种顺序处理同一生效事实，违约结果一致且至多一次。",
+      "obligation_ids": [
+        "A-MAINT-04",
+        "A-MAINT-07",
+        "A-MAINT-09"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "concurrency",
+      "status": "na",
+      "reason": "本项仅判定给定快照，真实锁序与并发写另归 B、D、E。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "recovery",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：延迟扫描与维护按两种顺序处理同一生效事实，违约结果一致且至多一次。",
+      "obligation_ids": [
+        "A-MAINT-04"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "time",
+      "status": "applicable",
+      "reason": "按本条的判定条件验证：09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "obligation_ids": [
+        "A-MAINT-01",
+        "A-MAINT-02",
+        "A-MAINT-03",
+        "A-MAINT-04",
+        "A-MAINT-05",
+        "A-MAINT-06",
+        "A-MAINT-08"
+      ]
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "persistence",
+      "status": "na",
+      "reason": "本项不含存取，唯一约束和事务由 B 验证。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "notifications",
+      "status": "na",
+      "reason": "此条不决定通知是否触发，事件与投递另归 E 和 H。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "interactions",
+      "status": "na",
+      "reason": "本项只描述领域判定，页面交互在 C 至 G 验收。",
+      "obligation_ids": []
+    },
+    {
+      "requirement_id": "A-MAINT",
+      "dimension": "nonfunctional",
+      "status": "na",
+      "reason": "本条仅处理状态和时间输入，响应、时限、恢复和审计在 H 验收。",
+      "obligation_ids": []
+    }
+  ],
+  "review": {
+    "status": "complete",
+    "reviewer": "Agent g1_stage_a_review",
+    "artifact": "services/reservation/modules/g1/tests/evidence/review.md",
+    "sha256": "9b4b04a88340a1b35e59437c13ce86c7f05027787ed3f8d37812bf73748c51e1"
+  }
+}

@@ -1,0 +1,26 @@
+# G1 阶段 A。未使用的集成与环境字段保留为空。
+mode: new-feature
+scope: "G1-A 纯领域判定；不含完整 G1、其他模块及数据库和网络执行"
+project_root: "."
+github_url_from_user: https://github.com/Dawson128/pj-online-reservation-platform
+base_revision: 6fd61668d5b07ba1ae842c42b1d043dcfe4e3ded
+candidate_revision: "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949"
+source_files: [{"id": "R", "path": "需求与技术文档/需求文档v2.md", "sha256": "372386785d442024e5fbb54bf47a45e39edcdfbff5779277f159a7b6a7ea91f3"}, {"id": "T", "path": "需求与技术文档/技术文档v2.md", "sha256": "6a90aedc2a9ddec3b0988f19f66dc7e9e6475762a68f70abf49cf0a20a058ccf"}, {"id": "L", "path": "contracts/local/g4.md", "sha256": "0c1b7c2d95c7b98b875d921e7da8591bc43fe1601d2085b43cc7e0b56712142a"}, {"id": "C", "path": "contracts/config/g5/baseline/g1.schema.json", "sha256": "03618e6df4808154aee18ef3d0ed5050af837ad59f0c667db3376509e0e424af"}]
+historical_defects: []
+known_problem_versions: []
+test_frameworks: [JUnit]
+commands:
+  unit: "mvn -B -ntp -pl services/reservation -am test"
+  integration: null
+  e2e: null
+  required_checks: ["npm ci", "npm run check", "npm test", "npm run build", "mvn -B -ntp verify"]
+environment:
+  profile_path: null
+  fixture_command: null
+  clock_control: "显式传入 Instant，业务日按 Asia/Shanghai 计算"
+  failure_injection: "隔离副本将签到截止上界改为包含，验证 ACTION-08 后恢复"
+  mail_observation_seconds: null
+  performance_profile: null
+execution_preference: local
+output_directory: services/reservation/modules/g1/tests/planning
+coverage_gate: passed

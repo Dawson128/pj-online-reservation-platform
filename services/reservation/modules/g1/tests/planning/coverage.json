@@ -1,0 +1,1941 @@
+{
+  "schema_version": 1,
+  "baseline_id": "G1-A-domain-6fd6166",
+  "inventory_sha256": "00c40054e2b8ff4e52aaf4d1e40b3dc15f073ed10d2880c340df196eafa0832c",
+  "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+  "cases": [
+    {
+      "id": "TC-A-CREATE-01",
+      "title": "08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "08:00 判定 09:00–10:00，其他条件合格时允许 1 小时。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-02",
+      "title": "09:30 开始即使时长为 1 小时也拒绝。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:30 开始即使时长为 1 小时也拒绝。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-03",
+      "title": "09:00 开始、10:30 结束，拒绝非整点结束。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:00 开始、10:30 结束，拒绝非整点结束。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-04",
+      "title": "开始与结束均为 09:00，拒绝零时长。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始与结束均为 09:00，拒绝零时长。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-05",
+      "title": "10:00 开始、09:00 结束，拒绝负时长。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "10:00 开始、09:00 结束，拒绝负时长。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-06",
+      "title": "上限 4 小时时接受连续 4 小时。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "上限 4 小时时接受连续 4 小时。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-07",
+      "title": "上限 4 小时时拒绝连续 5 小时。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "上限 4 小时时拒绝连续 5 小时。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-08",
+      "title": "上限 8 小时时接受连续 8 小时。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "上限 8 小时时接受连续 8 小时。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-09",
+      "title": "上限 8 小时时拒绝连续 9 小时。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "上限 8 小时时拒绝连续 9 小时。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-10",
+      "title": "开始恰等于当前时刻时拒绝。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始恰等于当前时刻时拒绝。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-11",
+      "title": "开始比当前时刻早 1 毫秒时拒绝。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始比当前时刻早 1 毫秒时拒绝。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-12",
+      "title": "开始比当前时刻晚 1 毫秒，且为整点，接受合法区间。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始比当前时刻晚 1 毫秒，且为整点，接受合法区间。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-13",
+      "title": "提前窗口为 7 天时接受恰好 7 天后的整点开始。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "提前窗口为 7 天时接受恰好 7 天后的整点开始。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-14",
+      "title": "提前窗口为 7 天时拒绝超出 1 毫秒的整点开始。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "提前窗口为 7 天时拒绝超出 1 毫秒的整点开始。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-15",
+      "title": "提前窗口收紧至 1 天后，拒绝提前 2 天的新请求。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "提前窗口收紧至 1 天后，拒绝提前 2 天的新请求。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-16",
+      "title": "时长上限从 4 改 3，新的 4 小时请求拒绝。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "时长上限从 4 改 3，新的 4 小时请求拒绝。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-17",
+      "title": "原有 4 小时合法预约保持原规则版本与状态。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "原有 4 小时合法预约保持原规则版本与状态。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#TC_A_CREATE_17_snapshotSurvivesConfigChange",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-18",
+      "title": "同一人原预约 09:00–10:00，新预约 10:00–11:00 不重叠。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "同一人原预约 09:00–10:00，新预约 10:00–11:00 不重叠。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#sameOwnerAcrossRooms",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-19",
+      "title": "同一人跨房间的两个有效时段相交时判定用户时间冲突。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "同一人跨房间的两个有效时段相交时判定用户时间冲突。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#sameOwnerAcrossRooms",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-CREATE-20",
+      "title": "其他条件合格时，23:00–次日 01:00 按 2 小时判断。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "其他条件合格时，23:00–次日 01:00 按 2 小时判断。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationCreationTest.java",
+        "symbol": "ReservationCreationTest#timeRules",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-01",
+      "title": "已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已预约且开始前 1 毫秒取消，转本人取消并要求释放本来源。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_01_cancelBeforeStart",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-02",
+      "title": "开始整点发起新取消，拒绝且不释放。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始整点发起新取消，拒绝且不释放。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_02_atStartIsTooLateToCancel",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-03",
+      "title": "已签到即使尚未开始，也拒绝本人取消。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到即使尚未开始，也拒绝本人取消。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_03_noCancelAfterCheckIn",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-04",
+      "title": "重复处理已取消的预约不再产生释放效果。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "重复处理已取消的预约不再产生释放效果。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_04_newCancelCannotReleaseTwice",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-05",
+      "title": "09:00 开始，08:44:59.999 仍不可签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:00 开始，08:44:59.999 仍不可签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#window",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-06",
+      "title": "08:45:00 用有效码签到成功，状态为已签到且不释放。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "08:45:00 用有效码签到成功，状态为已签到且不释放。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#window",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-07",
+      "title": "09:14:59.999 仍可签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:14:59.999 仍可签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#window",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-08",
+      "title": "09:15:00 即使后台未扫描也拒绝签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:15:00 即使后台未扫描也拒绝签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#window",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-09",
+      "title": "09:15:00.001 即使状态尚未更新也拒绝签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:15:00.001 即使状态尚未更新也拒绝签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#window",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-10",
+      "title": "00:00 开始的预约在前日 23:45 按前一日码判定。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "00:00 开始的预约在前日 23:45 按前一日码判定。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#midnight",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-11",
+      "title": "00:00 起拒绝昨日码。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "00:00 起拒绝昨日码。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#midnight",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-12",
+      "title": "00:00 起接受本房当日有效码。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "00:00 起接受本房当日有效码。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#midnight",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-13",
+      "title": "其他房间的编码无效，预约不进入已签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "其他房间的编码无效，预约不进入已签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_13_wrongRoomOrInvalidCode",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-14",
+      "title": "已系统取消的预约不能签到。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已系统取消的预约不能签到。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_14_noCheckInAfterMaintenance",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-15",
+      "title": "同一本人重复签到，返回原首次签到时刻。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "同一本人重复签到，返回原首次签到时刻。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_15_repeatKeepsFirstTimestamp",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-16",
+      "title": "已预约且到达截止，转未签到取消并产生一次违约判定。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已预约且到达截止，转未签到取消并产生一次违约判定。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#noShow",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-17",
+      "title": "扫描延迟至结束后，未签到仍按原截止取消，释放生效时刻为原截止。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "扫描延迟至结束后，未签到仍按原截止取消，释放生效时刻为原截止。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#noShow",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-18",
+      "title": "重复到期判定不再产生违约与释放效果。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "重复到期判定不再产生违约与释放效果。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_18_noRepeatedViolation",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-19",
+      "title": "已签到在结束整点完成，不新增违约，释放生效时刻为结束。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到在结束整点完成，不新增违约，释放生效时刻为结束。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_19_completionAtEnd",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-20",
+      "title": "已签到在结束前 1 毫秒不得提前完成。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到在结束前 1 毫秒不得提前完成。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_20_noEarlyCompletion",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-21",
+      "title": "创建时恰在开始前 15 分钟，仍有效未签到时具备早提醒资格。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "创建时恰在开始前 15 分钟，仍有效未签到时具备早提醒资格。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#reminders",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-22",
+      "title": "早提醒时点已过 1 毫秒才创建，不补早提醒。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "早提醒时点已过 1 毫秒才创建，不补早提醒。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#reminders",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-23",
+      "title": "开始后 10 分钟仍未签且有效，具备晚提醒资格。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "开始后 10 分钟仍未签且有效，具备晚提醒资格。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#reminders",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-24",
+      "title": "截止整点起不再产生晚提醒。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "截止整点起不再产生晚提醒。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#reminders",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-25",
+      "title": "已签到预约不再产生未签到提醒。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到预约不再产生未签到提醒。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_25_noReminderAfterCheckIn",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-ACTION-26",
+      "title": "已取消预约不产生提醒。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已取消预约不产生提醒。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_ACTION_26_noReminderAfterCancel",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-01",
+      "title": "09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:00 开始、未签到，维护 09:14:30 生效，整条系统取消且豁免违约。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#maintenanceCutoff",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-02",
+      "title": "09:15:00 维护生效，先按截止处理并保留违约。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:15:00 维护生效，先按截止处理并保留违约。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#maintenanceCutoff",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-03",
+      "title": "09:15:30 维护生效，仍按 09:15 截止处理并保留违约。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "09:15:30 维护生效，仍按 09:15 截止处理并保留违约。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#maintenanceCutoff",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-04",
+      "title": "延迟扫描与维护按两种顺序处理同一生效事实，违约结果一致且至多一次。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "延迟扫描与维护按两种顺序处理同一生效事实，违约结果一致且至多一次。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#knownImpactAndDelayedScanAgree",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-05",
+      "title": "已签到未结束的受影响预约系统取消，保留已发生的有效区间。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到未结束的受影响预约系统取消，保留已发生的有效区间。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_MAINT_05_preserveTimeBeforeMaintenance",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-06",
+      "title": "已签到且结束与维护同刻时先完成，不改为系统取消。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "已签到且结束与维护同刻时先完成，不改为系统取消。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_MAINT_06_endWinsTie",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-07",
+      "title": "拒绝用重复维护消息覆盖已有终态。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "拒绝用重复维护消息覆盖已有终态。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_MAINT_07_noOverwriteOfTerminalState",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-08",
+      "title": "确认未来停用影响时以当前确认时刻作为取消生效时刻。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "确认未来停用影响时以当前确认时刻作为取消生效时刻。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_MAINT_08_confirmationIsEffectiveImmediately",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "TC-A-MAINT-09",
+      "title": "解除维护后旧预约不自动恢复。",
+      "layer": "unit",
+      "design_status": "ready",
+      "status": "passed",
+      "assertions": [
+        {
+          "id": "A1",
+          "expected": "解除维护后旧预约不自动恢复。"
+        }
+      ],
+      "target": {
+        "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/domain/ReservationLifecycleTest.java",
+        "symbol": "ReservationLifecycleTest#TC_A_MAINT_09_liftingRestrictionNeverRestoresReservation",
+        "command": "mvn -B -ntp -pl services/reservation -am test"
+      },
+      "execution": {
+        "result": "passed",
+        "artifact": "services/reservation/modules/g1/tests/evidence/green.txt",
+        "sha256": "c043412ecd334962e1ab80b9115852c15b8fffacec741641fcdd417f55777397",
+        "executed_at": "2026-12-16T15:04:10+08:00",
+        "command": "java -jar \"$JUNIT_JAR\" execute --class-path \"$CLASSES\" --scan-class-path --fail-if-no-tests --disable-ansi-colors --details=tree",
+        "environment": "macOS arm64, Corretto 21.0.13.1, JUnit Platform Console Standalone 1.13.4, synthetic fixtures, explicit Instants",
+        "revision": "sha256:31d80322d41f306e9e1cd712726b3dd56d289f12feccd964f44a86c5664e7949",
+        "exit_code": 0
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "obligation_id": "A-CREATE-01",
+      "case_id": "TC-A-CREATE-01",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-02",
+      "case_id": "TC-A-CREATE-02",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-03",
+      "case_id": "TC-A-CREATE-03",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-04",
+      "case_id": "TC-A-CREATE-04",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-05",
+      "case_id": "TC-A-CREATE-05",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-06",
+      "case_id": "TC-A-CREATE-06",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-07",
+      "case_id": "TC-A-CREATE-07",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-08",
+      "case_id": "TC-A-CREATE-08",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-09",
+      "case_id": "TC-A-CREATE-09",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-10",
+      "case_id": "TC-A-CREATE-10",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-11",
+      "case_id": "TC-A-CREATE-11",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-12",
+      "case_id": "TC-A-CREATE-12",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-13",
+      "case_id": "TC-A-CREATE-13",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-14",
+      "case_id": "TC-A-CREATE-14",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-15",
+      "case_id": "TC-A-CREATE-15",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-16",
+      "case_id": "TC-A-CREATE-16",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-17",
+      "case_id": "TC-A-CREATE-17",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-18",
+      "case_id": "TC-A-CREATE-18",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-19",
+      "case_id": "TC-A-CREATE-19",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-CREATE-20",
+      "case_id": "TC-A-CREATE-20",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-01",
+      "case_id": "TC-A-ACTION-01",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-02",
+      "case_id": "TC-A-ACTION-02",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-03",
+      "case_id": "TC-A-ACTION-03",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-04",
+      "case_id": "TC-A-ACTION-04",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-05",
+      "case_id": "TC-A-ACTION-05",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-06",
+      "case_id": "TC-A-ACTION-06",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-07",
+      "case_id": "TC-A-ACTION-07",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-08",
+      "case_id": "TC-A-ACTION-08",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-09",
+      "case_id": "TC-A-ACTION-09",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-10",
+      "case_id": "TC-A-ACTION-10",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-11",
+      "case_id": "TC-A-ACTION-11",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-12",
+      "case_id": "TC-A-ACTION-12",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-13",
+      "case_id": "TC-A-ACTION-13",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-14",
+      "case_id": "TC-A-ACTION-14",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-15",
+      "case_id": "TC-A-ACTION-15",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-16",
+      "case_id": "TC-A-ACTION-16",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-17",
+      "case_id": "TC-A-ACTION-17",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-18",
+      "case_id": "TC-A-ACTION-18",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-19",
+      "case_id": "TC-A-ACTION-19",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-20",
+      "case_id": "TC-A-ACTION-20",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-21",
+      "case_id": "TC-A-ACTION-21",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-22",
+      "case_id": "TC-A-ACTION-22",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-23",
+      "case_id": "TC-A-ACTION-23",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-24",
+      "case_id": "TC-A-ACTION-24",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-25",
+      "case_id": "TC-A-ACTION-25",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-ACTION-26",
+      "case_id": "TC-A-ACTION-26",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-01",
+      "case_id": "TC-A-MAINT-01",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-02",
+      "case_id": "TC-A-MAINT-02",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-03",
+      "case_id": "TC-A-MAINT-03",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-04",
+      "case_id": "TC-A-MAINT-04",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-05",
+      "case_id": "TC-A-MAINT-05",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-06",
+      "case_id": "TC-A-MAINT-06",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-07",
+      "case_id": "TC-A-MAINT-07",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-08",
+      "case_id": "TC-A-MAINT-08",
+      "assertion_ids": [
+        "A1"
+      ]
+    },
+    {
+      "obligation_id": "A-MAINT-09",
+      "case_id": "TC-A-MAINT-09",
+      "assertion_ids": [
+        "A1"
+      ]
+    }
+  ],
+  "review": {
+    "status": "complete",
+    "reviewer": "Agent g1_stage_a_review",
+    "artifact": "services/reservation/modules/g1/tests/evidence/review.md",
+    "sha256": "9b4b04a88340a1b35e59437c13ce86c7f05027787ed3f8d37812bf73748c51e1"
+  }
+}
