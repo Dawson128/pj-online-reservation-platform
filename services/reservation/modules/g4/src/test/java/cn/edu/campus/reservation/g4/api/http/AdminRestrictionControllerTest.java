@@ -66,7 +66,7 @@ class AdminRestrictionControllerTest {
     @Test
     @DisplayName("释放成功返回 200 与释放后的台账")
     void releaseReturnsClaim() throws Exception {
-        when(service.release(any(), eq(CLAIM), anyLong(), any())).thenReturn(traced());
+        when(service.release(any(), eq(CLAIM), anyLong(), any(),any())).thenReturn(traced());
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
                         .header("Idempotency-Key", UUID.randomUUID().toString())
@@ -86,7 +86,7 @@ class AdminRestrictionControllerTest {
     @Test
     @DisplayName("非 ADMIN 来源映射 403")
     void nonAdminSourceMapsTo403() throws Exception {
-        when(service.release(any(), eq(CLAIM), anyLong(), any()))
+        when(service.release(any(), eq(CLAIM), anyLong(), any(),any()))
                 .thenThrow(new RestrictionNotReleasableException(CLAIM, SourceType.REPAIR));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
@@ -102,7 +102,7 @@ class AdminRestrictionControllerTest {
     @Test
     @DisplayName("版本不符映射 409")
     void staleVersionMapsTo409() throws Exception {
-        when(service.release(any(), eq(CLAIM), anyLong(), any()))
+        when(service.release(any(), eq(CLAIM), anyLong(), any(),any()))
                 .thenThrow(new StaleResourceVersionException(ROOM, 9L));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())
@@ -118,7 +118,7 @@ class AdminRestrictionControllerTest {
     @Test
     @DisplayName("台账不存在映射 404")
     void missingClaimMapsTo404() throws Exception {
-        when(service.release(any(), eq(CLAIM), anyLong(), any()))
+        when(service.release(any(), eq(CLAIM), anyLong(), any(),any()))
                 .thenThrow(new ClaimNotFoundException(CLAIM));
 
         mvc.perform(post("/api/m1/admin/restrictions/{id}/release", CLAIM).with(asManager())

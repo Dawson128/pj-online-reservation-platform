@@ -368,7 +368,7 @@ class ReservationConcurrencyIT {
         assertEquals(101,jdbc.queryForObject("select count(*) from reservation_history where trace_id=?",
                 Integer.class,repair.traceId()));
         assertEquals(1,jdbc.queryForObject("""
-                select count(*) from g4_outbox where trace_id=? and operation_id=?
+                select count(*) from g4_outbox where event_type='MaintenanceImpactApplied' and trace_id=? and operation_id=?
                 and payload->>'traceId'=? and payload->'audit'->>'traceId'=?
                 """, Integer.class,repair.traceId(),repair.operationId(),repair.traceId().toString(),repair.traceId().toString()));
         assertEquals(101, jdbc.queryForObject("""

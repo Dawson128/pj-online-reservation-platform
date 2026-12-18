@@ -135,6 +135,18 @@ public class G4EventFactory {
         return new BuiltEvent(id, write(event));
     }
 
+    public BuiltEvent historyAudit(ClaimRecord claim,cn.edu.campus.reservation.g4.domain.model.ClaimState before,
+            cn.edu.campus.reservation.g4.domain.model.ClaimState after,Instant effective,Instant processed,
+            UUID operation,long sourceVersion,UUID actor,UUID trace,String action){
+        UUID id=UUID.randomUUID();
+        var source=ref(claim.sourceType().name(),claim.sourceId());
+        var ctx=new EventContext(claim.roomId(),actor,operation,trace,"Resource claim state transition");
+        var event=envelope(id,"AuditRecorded",source,Long.toString(sourceVersion),ctx,time(processed));
+        var audit=audit(id,source,ctx,time(effective),action,"claim.state",before==null?null:before.name(),after.name(),"SUCCESS",null);
+        audit.put("processedAt",time(processed));event.put("audit",audit);event.put("payload",Map.of());
+        return new BuiltEvent(id,write(event));
+    }
+
     private Map<String, Object> envelope(UUID eventId, String eventType, Map<String, Object> aggregate,
                                          String aggregateVersion, EventContext command,
                                          String occurredAt) {

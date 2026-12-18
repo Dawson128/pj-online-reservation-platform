@@ -50,7 +50,7 @@ public class AdminRestrictionController {
                 key, body, false, () -> service.authorizeRelease(principal, id),
                 ignored -> service.authorizeRelease(principal, id),
                 () -> {
-                    TracedClaim released = service.release(principal, id, body.expectedVersionAsLong(), body.reason());
+                    TracedClaim released = service.release(principal, id, body.expectedVersionAsLong(), body.reason(),TraceIds.of(request));
                     return new IdempotentWriteExecutor.Outcome(200, id,
                             new HttpViews.OkResponse<>(ClaimViews.of(released), TraceIds.of(request)));
                 }, ignored -> { throw new IllegalStateException("release is not a creation"); });

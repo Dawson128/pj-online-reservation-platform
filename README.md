@@ -72,3 +72,6 @@ GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 Pos
 ## G5 迁入版验收与独立预览
 
 详见 [迁入范围](docs/tasks/G5-MIGRATE-main-framework.md)、[验证记录](docs/verification/G5-MIGRATE-main-framework.md)、[前端指南](apps/web/README.md)、[服务指南](services/approval/README.md) 和 [建表/迁移指南](db/README.md)。本地迁入预览默认 5177/18102/18182，独立开发库 pj_g5_migration_dev；原 G5 预览不受影响。Windows 使用 scripts/Start-CampusLocal.ps1，需传入本机 JDK 和私有数据库凭据路径。
+
+## PR11 integration repair
+See [G4/G6 repair and acceptance notes](docs/reviews/PR11-REPAIR-20261218.md) for independent G2/G6 event delivery, historical audit links, strict repair validation, and G6 failure auditing.

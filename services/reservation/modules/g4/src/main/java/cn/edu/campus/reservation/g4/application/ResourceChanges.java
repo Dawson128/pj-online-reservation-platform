@@ -125,7 +125,8 @@ public class ResourceChanges {
             object=UUID.randomUUID();
             writes.insertClaim(new ClaimRecord(object,1L,room,r.seatId(),SourceType.ADMIN,source,r.start(),r.end(),
                     ClaimState.ACTIVE,now,null,r.reason(),null,1L,ctx.transactionId()));
-            writes.insertHistory(object,UUID.randomUUID(),ClaimState.ACTIVE,now,now,r.reason(),ctx.transactionId(),1L);
+            ClaimAudits.append(writes,journal,events,writes.findClaimById(object).orElseThrow(),null,ClaimState.ACTIVE,
+                    now,now,r.reason(),ctx.transactionId(),1L,user.userId(),ctx.traceId(),"G4-P12");
             writes.upsertCursor(SourceType.ADMIN,source,room,1L);
         }
         var personal=impacts.stream().filter(i -> i.sourceType()==SourceType.PERSONAL)
@@ -142,8 +143,8 @@ public class ResourceChanges {
             if (item.sourceType()!=SourceType.WHOLE) continue;
             var claim=writes.findClaimById(item.claimId()).orElseThrow();
             if (writes.invalidateClaim(claim.id(),claim.version())!=1) throw changed();
-            writes.insertHistory(claim.id(),UUID.randomUUID(),ClaimState.INVALIDATED,now,now,item.reason(),
-                    ctx.transactionId(),claim.sourceVersion());
+            ClaimAudits.append(writes,journal,events,claim,ClaimState.ACTIVE,ClaimState.INVALIDATED,now,now,item.reason(),
+                    ctx.transactionId(),claim.sourceVersion(),user.userId(),ctx.traceId(),action);
             var event=events.adminImpact(ctx,source,claim,item.reason(),0,1,action);
             enqueue(ctx,event,G4EventFactory.CLAIM_INVALIDATED,"WHOLE",item.sourceId(),claim.version()+1);
             whole++;

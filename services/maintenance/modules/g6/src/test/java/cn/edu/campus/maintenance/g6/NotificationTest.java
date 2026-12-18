@@ -52,6 +52,22 @@ class NotificationTest {
         assertThrows(G6Error.class,()->intake.validate("G1",NOTICE.replace("ReservationReminderLate","AuditRecorded")));
     }
 
+    @Test void ledgerAuditIsAcceptedOnlyForG4LedgerActions()throws Exception{
+        var intake=new EventIntake(null,null,null);
+        var original=JSON.readTree(NOTICE);
+        var event=(tools.jackson.databind.node.ObjectNode)original;
+        event.put("eventType","AuditRecorded").put("producer","G4");
+        ((tools.jackson.databind.node.ObjectNode)event.get("aggregate")).put("type","WHOLE");
+        var audit=(tools.jackson.databind.node.ObjectNode)event.get("audit");
+        audit.put("producer","G4").put("action","G4-I04");
+        ((tools.jackson.databind.node.ObjectNode)audit.get("source")).put("type","WHOLE");
+        audit.putArray("after").addObject().put("name","claim.state").put("value","ACTIVE");
+        event.putObject("payload");
+        assertEquals("G4",intake.validate("G4",JSON.writeValueAsString(event)).path("producer").asText());
+        audit.put("action","G2-P05");
+        assertThrows(G6Error.class,()->intake.validate("G4",JSON.writeValueAsString(event)));
+    }
+
     @Test void G6_SEND_failureAndUnknownUseConfiguredBatchBudget(){
         int[] minutes={1,5,15,60,60};
         for(int limit=0;limit<=5;limit++){

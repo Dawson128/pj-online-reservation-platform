@@ -107,9 +107,15 @@ public sealed interface SourceClaimCommand {
             long sourceVersion,
             UUID actorId,
             Instant now,
-            String reason) implements SourceClaimCommand {
+            String reason, UUID traceId) implements SourceClaimCommand {
+
+        public Release(SourceType sourceType,UUID sourceId,UUID roomId,UUID operationId,String requestDigest,
+                long sourceVersion,UUID actorId,Instant now,String reason){
+            this(sourceType,sourceId,roomId,operationId,requestDigest,sourceVersion,actorId,now,reason,operationId);
+        }
 
         public Release {
+            Objects.requireNonNull(traceId,"traceId");
             ClaimCommandValidation.validateCommon(sourceType, sourceId, roomId, operationId,
                     requestDigest, sourceVersion, now, reason);
             requireWholeRoomSource(sourceType);

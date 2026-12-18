@@ -54,7 +54,15 @@ class EventIntake {
                     case "ACCOUNT","CONFIG" -> "G5";
                     default -> producer;
                 };
-                check(producer.equals(owner));
+                boolean ledger="G4".equals(producer)&&(Set.of("WHOLE","REPAIR","ADMIN").contains(source.get("type").asText())
+                            ||"PERSONAL".equals(source.get("type").asText())&&"CLAIM_HISTORY_RECONCILE".equals(audit.get("action").asText()))
+                        &&Set.of("G4-I04","G4-I05","G4-P08","G4-P10","G4-P11","G4-P12","G4-P13","CLAIM_HISTORY_RECONCILE")
+                            .contains(audit.get("action").asText())
+                        &&audit.get("after").size()==1
+                        &&java.util.stream.Stream.concat(java.util.stream.StreamSupport.stream(audit.get("before").spliterator(),false),
+                            java.util.stream.StreamSupport.stream(audit.get("after").spliterator(),false))
+                            .allMatch(field->"claim.state".equals(field.path("name").asText()));
+                check(producer.equals(owner)||ledger);
             } else check(audit.get("result").asText().equals("SUCCESS"));
             if(type.equals("ConfigChanged"))check(payload.get("configVersion").equals(e.get("aggregateVersion"))
                     &&payload.get("effectiveAt").equals(audit.get("effectiveAt")));

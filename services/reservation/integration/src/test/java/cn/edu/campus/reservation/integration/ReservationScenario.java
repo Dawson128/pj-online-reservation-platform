@@ -109,6 +109,7 @@ abstract class ReservationScenario {
             props.put("server.port",0);
             props.put("server.address","127.0.0.1");
             props.put("G4_SERVICE_G5_TOKEN",g4Token);
+            props.put("G4_SERVICE_G3_TOKEN",g4Token);
             props.put("G1_JOBS_ENABLED",backgroundJobs());
             props.put("G4_OUTBOX_ENABLED",false);
             props.put("G5_AUTH_BASE_URL","http://127.0.0.1:"+server.getAddress().getPort());

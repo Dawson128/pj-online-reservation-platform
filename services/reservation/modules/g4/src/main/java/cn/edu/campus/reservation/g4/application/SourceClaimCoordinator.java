@@ -171,9 +171,8 @@ public class SourceClaimCoordinator {
                 command.now(), null, command.reason(), null,
                 command.sourceVersion(), command.operationId());
         repository.insertClaim(record);
-        repository.insertHistory(claimId, UUID.randomUUID(), ClaimState.ACTIVE,
-                command.now(), command.now(), command.reason(), command.operationId(),
-                command.sourceVersion());
+        ClaimAudits.append(repository,journal,events,record,null,ClaimState.ACTIVE,command.now(),command.now(),
+                command.reason(),command.operationId(),command.sourceVersion(),command.actorId(),command.traceId(),"G4-I04");
 
         // 维修优先：与之重叠的整室批准失效（系统取消）。
         int personalCount = command.sourceType() == SourceType.REPAIR && maintenance != null
@@ -188,9 +187,9 @@ public class SourceClaimCoordinator {
                 throw new IllegalStateException(
                         "整室批准失效时版本已变（claim=" + targetId + "），应回滚重试");
             }
-            repository.insertHistory(targetId, UUID.randomUUID(), ClaimState.INVALIDATED,
-                    command.now(), command.now(), "维修占用导致整室批准失效", command.operationId(),
-                    target.sourceVersion());
+            ClaimAudits.append(repository,journal,events,target,ClaimState.ACTIVE,ClaimState.INVALIDATED,
+                    command.now(),command.now(), "维修占用导致整室批准失效", command.operationId(),
+                    target.sourceVersion(),command.actorId(),command.traceId(),"G4-I04");
         }
 
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
@@ -251,9 +250,9 @@ public class SourceClaimCoordinator {
             throw new IllegalStateException(
                     "释放时版本已变（claim=" + claim.id() + "），应回滚重试");
         }
-        repository.insertHistory(claim.id(), UUID.randomUUID(), ClaimState.RELEASED,
-                command.now(), command.now(), command.reason(), command.operationId(),
-                command.sourceVersion());
+        ClaimAudits.append(repository,journal,events,claim,ClaimState.ACTIVE,ClaimState.RELEASED,
+                command.now(),command.now(),command.reason(),command.operationId(),command.sourceVersion(),
+                command.actorId(),command.traceId(),"G4-I04");
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
                 command.sourceVersion());
         repository.insertOperationResult(appliedResult(command, ClaimState.RELEASED, claim.version() + 1));
@@ -308,8 +307,9 @@ public class SourceClaimCoordinator {
                 command.now(), null, message, null,
                 command.sourceVersion(), command.operationId());
         repository.insertClaim(tombstone);
-        repository.insertHistory(claimId, UUID.randomUUID(), ClaimState.REJECTED,
-                command.now(), command.now(), message, command.operationId(), command.sourceVersion());
+        ClaimAudits.append(repository,journal,events,tombstone,null,ClaimState.REJECTED,
+                command.now(),command.now(),message,command.operationId(),command.sourceVersion(),
+                command.actorId(),command.traceId(),"G4-I04");
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
                 command.sourceVersion());
         repository.insertOperationResult(new OperationResultRow(

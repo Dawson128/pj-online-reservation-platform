@@ -51,6 +51,8 @@ services:
       G6_SERVICE_G1_TOKEN: ${G6_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G1_SERVICE_G6_TOKEN: ${G1_SERVICE_G6_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G6_SERVICE_G4_TOKEN: ${G6_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G2_SERVICE_G4_TOKEN: ${G2_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G2_BASE_URL: "${G2_BASE_URL:-http://approval:8082}"
       G6_BASE_URL: "${G6_BASE_URL:-http://maintenance:8083}"
       G5_AUTH_BASE_URL: http://approval:8082
       G5_AUTH_ALLOW_HTTP: 'true' # Local single-host development only; cross-host deployments use HTTPS.
@@ -84,6 +86,7 @@ services:
       G6_SERVICE_G5_TOKEN: ${G6_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G5_IDEMPOTENCY_HMAC_KEY: ${G5_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
       G4_BASE_URL: "${G4_BASE_URL:-http://reservation:8081}"
+      G2_SERVICE_G4_TOKEN: ${G2_SERVICE_G4_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G6_BASE_URL: "${G6_BASE_URL:-http://maintenance:8083}"
       G5_BOOTSTRAP_ENABLED: "${G5_BOOTSTRAP_ENABLED:-false}"
       G5_BOOTSTRAP_ACCOUNT: "${G5_BOOTSTRAP_ACCOUNT:-admin}"

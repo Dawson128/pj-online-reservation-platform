@@ -141,14 +141,14 @@ class ReservationRepairIT extends ReservationScenario {
         var invalid=new RepairClaimController.Command(randomUUID(),"1","SET_STATE","ACTIVE",
                 room,manager.userId(),"𠮷".repeat(1001),randomUUID(),null);
         var firstSource=source;
-        var failure=assertThrows(ReservationException.class,()->controller.update(firstSource,invalid));
+        var failure=assertThrows(ReservationException.class,()->controller.update(firstSource,invalid,new org.springframework.mock.web.MockHttpServletRequest()));
         assertEquals(400,failure.status());
         active(id);
         assertEquals(0,count("g4_operation where operation_id=?",invalid.operationId()));
         for (int length : List.of(501,1000)) {
             var cmd=new RepairClaimController.Command(randomUUID(),"1","SET_STATE","ACTIVE",
                     room,manager.userId(),"𠮷".repeat(length),randomUUID(),null);
-            var applied=controller.update(source,cmd);
+            var applied=controller.update(source,cmd,new org.springframework.mock.web.MockHttpServletRequest());
             assertEquals("ACTIVE",applied.data().state());
             assertEquals(cmd.reason(),applied.data().reason());
             assertEquals(length==501 ? 1 : 0,applied.data().impactCount());
@@ -169,7 +169,7 @@ class ReservationRepairIT extends ReservationScenario {
         var source=randomUUID();
         var command=new RepairClaimController.Command(randomUUID(),"7","SET_STATE","RELEASED",
                 room,manager.userId(),"解除维修",randomUUID(),null);
-        var first=controller.update(source,command);
+        var first=controller.update(source,command,new org.springframework.mock.web.MockHttpServletRequest());
         assertEquals("RELEASED",first.data().state());
         assertEquals("7",first.data().resultVersion());
         assertEquals(0,first.data().impactCount());
@@ -177,7 +177,7 @@ class ReservationRepairIT extends ReservationScenario {
         assertEquals("SUCCEEDED",operation.get("status"));
         assertEquals(manager.userId(),operation.get("actorId"));
         at(ZERO.plusSeconds(60));
-        assertEquals(first,controller.update(source,command));
+        assertEquals(first,controller.update(source,command,new org.springframework.mock.web.MockHttpServletRequest()));
         assertEquals(1,count("""
                 g4_operation o join claim_operation_result r using(operation_id)
                 join resource_claim c on c.id=o.result_ref_id
@@ -188,7 +188,8 @@ class ReservationRepairIT extends ReservationScenario {
                 """,command.operationId(),room,source,first.data().claimId()));
         assertEquals(1,count("g4_operation"));
         assertEquals(1,count("claim_history where claim_id=? and state='RELEASED'",first.data().claimId()));
-        assertEquals(0,count("g4_outbox"));
+        assertEquals(1,count("g4_outbox where event_type='AuditRecorded' and operation_id=?",command.operationId()));
+        assertEquals(0,count("g4_outbox where event_type<>'AuditRecorded'"));
     }
 
     @Test void l03_06_oldRepairDoesNotReviveAfterRelease() {

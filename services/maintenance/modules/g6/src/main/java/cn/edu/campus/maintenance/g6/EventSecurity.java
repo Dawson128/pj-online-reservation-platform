@@ -62,8 +62,14 @@ class EventController {
 @RestControllerAdvice(basePackageClasses=EventController.class)
 @Profile("!shell")
 class EventErrors {
+    private final G6DenialAudit audit;
+    EventErrors(G6DenialAudit audit){this.audit=audit;}
     @ExceptionHandler(G6Error.class)
     ResponseEntity<?> handle(G6Error e,HttpServletRequest request) {
+        if(e.status<500){
+            try{audit.record(request,e.code);}
+            catch(RuntimeException unavailable){e=G6Error.unavailable();}
+        }
         return ResponseEntity.status(e.status).body(G6Error.body(e.code,e.getMessage(),AuthErrors.trace(request),e.version));
     }
     @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)

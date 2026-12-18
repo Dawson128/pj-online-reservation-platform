@@ -43,7 +43,8 @@ class RepairServiceSecurity {
                 .csrf(c -> c.disable()).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a.anyRequest().access((auth, context) ->
                         new AuthorizationDecision(authorized(context.getRequest(), token))))
-                .exceptionHandling(e -> e.authenticationEntryPoint((req, res, x) -> res.sendError(403)))
+                .exceptionHandling(e -> e.authenticationEntryPoint((req,res,x) -> cn.edu.campus.security.AuthErrors.write(req,res,new cn.edu.campus.security.AuthFailure(403,"FORBIDDEN","Service identity mismatch")))
+                        .accessDeniedHandler((req,res,x) -> cn.edu.campus.security.AuthErrors.write(req,res,new cn.edu.campus.security.AuthFailure(403,"FORBIDDEN","Service identity mismatch"))))
                 .build();
     }
 
@@ -63,12 +64,14 @@ public class RepairClaimController {
     private final ResourceWriteRepository writes;
     private final SourceClaimCoordinator coordinator;
     private final TransactionJournal journal;
+    private final cn.edu.campus.reservation.g4.application.G4EventFactory events;
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
 
     public RepairClaimController(ResourceTransactionCoordinator transactions, PersonalLedger ledger, ResourceWriteRepository writes,
                                  SourceClaimCoordinator coordinator, TransactionJournal journal,
-                                 JdbcTemplate jdbc, ObjectMapper mapper) {
+                                 JdbcTemplate jdbc, ObjectMapper mapper, cn.edu.campus.reservation.g4.application.G4EventFactory events) {
+        this.events=events;
         this.transactions = transactions;
         this.ledger = ledger;
         this.writes = writes;
@@ -91,7 +94,8 @@ public class RepairClaimController {
 
     @PutMapping("/internal/claims/M3/{sourceId}")
     @Transactional
-    public HttpViews.OkResponse<Result> update(@PathVariable UUID sourceId, @RequestBody Command cmd) {
+    public HttpViews.OkResponse<Result> update(@PathVariable UUID sourceId, @RequestBody Command cmd, HttpServletRequest request) {
+        if(!request.getParameterMap().isEmpty()) throw new ReservationException(400,"VALIDATION_ERROR");
         if (cmd.operationId() == null || cmd.traceId() == null || cmd.roomId() == null || cmd.application() != null
                 || cmd.reason() == null || cmd.reason().isBlank() || cmd.reason().codePoints().anyMatch(Character::isISOControl)
                 || !"SET_STATE".equals(cmd.action()) || !validVersion(cmd.sourceVersion())
@@ -128,7 +132,9 @@ public class RepairClaimController {
             UUID id = UUID.randomUUID();
             writes.insertClaim(new ClaimRecord(id, 1, cmd.roomId(), null, REPAIR, sourceId, now, null,
                     ClaimState.RELEASED, now, now, cmd.reason(), cmd.reason(), version, cmd.operationId()));
-            writes.insertHistory(id, UUID.randomUUID(), ClaimState.RELEASED, now, now, cmd.reason(), cmd.operationId(), version);
+            cn.edu.campus.reservation.g4.application.ClaimAudits.append(writes,journal,events,
+                    writes.findClaimById(id).orElseThrow(),null,ClaimState.RELEASED,now,now,cmd.reason(),
+                    cmd.operationId(),version,cmd.actorUserId(),cmd.traceId(),"G4-I04");
             writes.upsertCursor(REPAIR, sourceId, cmd.roomId(), version);
             writes.insertOperationResult(new OperationResultRow(cmd.operationId(), REPAIR, sourceId, cmd.roomId(),
                     digest, "APPLIED", ClaimState.RELEASED, version, now, null, null, null));
@@ -142,7 +148,7 @@ public class RepairClaimController {
             }
             var outcome = coordinator.executeLocked(release
                     ? new SourceClaimCommand.Release(REPAIR, sourceId, cmd.roomId(), cmd.operationId(), digest,
-                            version, cmd.actorUserId(), now, cmd.reason())
+                            version, cmd.actorUserId(), now, cmd.reason(),cmd.traceId())
                     : new SourceClaimCommand.Create(REPAIR, sourceId, cmd.roomId(), cmd.operationId(), digest,
                             version, cmd.actorUserId(), now, now, null, cmd.reason()), context);
             if (outcome instanceof ClaimOutcome.Declined d) throw new ReservationException(d.httpStatus(), d.code().name());

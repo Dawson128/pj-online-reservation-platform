@@ -65,7 +65,7 @@ public class ResourceOperations {
     private Map<String,Object> reference(ResultSet rs,int n)throws SQLException{
         var m=common(rs);
         m.put("source",Map.of("type",rs.getString("aggregate_type"),"id",rs.getObject("aggregate_id")));
-        m.put("destination","G6");m.put("error",null);
+        m.put("destination",rs.getString("destination"));m.put("error",null);
         m.put("occurredAt",time(rs,"occurred_at"));m.put("acceptedAt",time(rs,"delivered_at"));
         return m;
     }

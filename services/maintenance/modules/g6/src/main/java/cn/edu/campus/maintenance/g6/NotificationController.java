@@ -224,8 +224,13 @@ class NotificationController {
         if(rows.isEmpty())throw missing();
         return rows.getFirst();
     }
+    private static void requestRoom(HttpServletRequest request,UUID room){
+        if(room!=null)request.setAttribute("g6.auditRoom",room);
+    }
+
     private Access require(HttpServletRequest r,String query,Map<String,Object> row){
         UUID room=(UUID)row.get("room_id");
+        requestRoom(r,room);
         var access=scopes(r,query,Collections.singleton(room)).get(room);
         if(!access.visible())throw missing();
         return access;

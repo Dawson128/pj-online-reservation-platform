@@ -177,8 +177,9 @@ jobs:
           PGPASSWORD: ci-g4-scope-ephemeral-only
         run: |
           createdb -h 127.0.0.1 -U pj_dev pj_g6_notify_it_ci
-          mvn -B -ntp -pl services/maintenance -am -Dtest=NotificationPostgresIT -Dsurefire.failIfNoSpecifiedTests=false test
+          mvn -B -ntp -pl services/maintenance -am -Dtest=NotificationPostgresIT,G6DenialAuditIT -Dsurefire.failIfNoSpecifiedTests=false test
           grep -q 'Tests run: 1, Failures: 0, Errors: 0, Skipped: 0' services/maintenance/target/surefire-reports/*NotificationPostgresIT.txt
+          grep -q 'Tests run: 1, Failures: 0, Errors: 0, Skipped: 0' services/maintenance/target/surefire-reports/*G6DenialAuditIT.txt
       - name: Require every reservation IT class to run without skips
         run: |
           python3 - <<'PY'

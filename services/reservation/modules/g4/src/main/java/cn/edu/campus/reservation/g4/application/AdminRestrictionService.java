@@ -47,11 +47,13 @@ public class AdminRestrictionService {
     private final ResourceQueryRepository queries;
     private final TransactionJournal journal;
     private final Clock clock;
+    private final G4EventFactory events;
 
     public AdminRestrictionService(ResourceWriteRepository writes,
                                    ResourceQueryRepository queries,
                                    TransactionJournal journal,
-                                   Clock clock) {
+                                   Clock clock,G4EventFactory events) {
+        this.events=events;
         this.writes = Objects.requireNonNull(writes, "writes 不能为空");
         this.queries = Objects.requireNonNull(queries, "queries 不能为空");
         this.journal = Objects.requireNonNull(journal, "journal 不能为空");
@@ -68,6 +70,11 @@ public class AdminRestrictionService {
      */
     @Transactional
     public TracedClaim release(CampusPrincipal principal, UUID claimId, long expectedVersion, String reason) {
+        return release(principal,claimId,expectedVersion,reason,UUID.randomUUID());
+    }
+
+    @Transactional
+    public TracedClaim release(CampusPrincipal principal,UUID claimId,long expectedVersion,String reason,UUID traceId){
         Objects.requireNonNull(principal, "principal 不能为空");
         Objects.requireNonNull(claimId, "claimId 不能为空");
         Objects.requireNonNull(reason, "reason 不能为空");
@@ -110,8 +117,8 @@ public class AdminRestrictionService {
         }
 
         UUID operationId = UUID.randomUUID();
-        writes.insertHistory(claimId, UUID.randomUUID(), ClaimState.RELEASED, now, now,
-                reason, operationId, claim.sourceVersion());
+        ClaimAudits.append(writes,journal,events,claim,ClaimState.ACTIVE,ClaimState.RELEASED,now,now,
+                reason,operationId,claim.sourceVersion(),principal.userId(),traceId,"G4-P13");
 
         // 写操作记录，让异常中心能查到"谁在什么时候解除了哪条限制"
         journal.recordOperation(new TransactionJournal.OperationRecord(
