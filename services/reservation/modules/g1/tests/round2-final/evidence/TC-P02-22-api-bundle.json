@@ -1,0 +1,49 @@
+{
+  "case_id": "TC-P02-22-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/19178dc3c9ac6a300263892f73c89fe421727984e441630fc8acade8f6e2f629-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P02-22"
+      ],
+      "locator": "PASS P02-22",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "7fd2742291a570395350c59d3a0871edc7874c3e0a4f838f610d43c2325ebebf",
+      "metadata": {
+        "extra_revision": "sha256:f34866824faac32691dbf2a5012cd86a76268295098629114a6af0487e3a33c0",
+        "extra_after": "sha256:f2c7839cc579f00a596cdc1e42e1eb5c57d328096ebbf996ca52b9df12128712",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/supplement.py",
+        "executed_at": "2026-12-17T18:19:25.707404+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "19178dc3c9ac6a300263892f73c89fe421727984e441630fc8acade8f6e2f629",
+        "stack": "g1verify185"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "200，完整列表仍有可用座位，A 消失，total 与列表长度一致。"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P02-22"
+        ]
+      }
+    ]
+  }
+}

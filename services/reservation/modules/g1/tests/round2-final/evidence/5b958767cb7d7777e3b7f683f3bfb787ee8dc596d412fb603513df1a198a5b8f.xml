@@ -1,0 +1,29 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.037" tests="27" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="P02_01" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P13_01" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.002" />
+  <testcase name="P13_02" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P14_01" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_01" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.002" />
+  <testcase name="P15_02" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_03" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_04" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_05" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_06" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_07" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P15_08" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P13_18_P14_17" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.007" />
+  <testcase name="auditUsesRegisteredOperationAtBothDenialStages" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="maintenanceConfirmationAndPlannedOverlapAreDistinct" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P13_20_P14_19" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.002" />
+  <testcase name="P13_19_P14_18" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.002" />
+  <testcase name="P15_20_P17_12" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P15_19_P17_11" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P15_overlap" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P13_terminal" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="P13_21_P14_20" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="E01_02" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="E02_02" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="E02_03" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+  <testcase name="E02_04" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.0" />
+  <testcase name="P01_minuteContract" classname="cn.edu.campus.reservation.g1.http.ReservationRulesTest" time="0.001" />
+</testsuite>

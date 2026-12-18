@@ -1,0 +1,49 @@
+{
+  "case_id": "TC-L04-03-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/9a776b7b0ed0aa837921d07e9846270ab68d8a7c2c87a2c53ed38beaa33bb3df-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS L04-03"
+      ],
+      "locator": "PASS L04-03",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "ee8df3f0bcdc6094550c532dd1ace9abf39e7a2594dfef8339dde6dc6cb12a59",
+      "metadata": {
+        "extra_revision": "sha256:f2c7839cc579f00a596cdc1e42e1eb5c57d328096ebbf996ca52b9df12128712",
+        "extra_after": "sha256:f2c7839cc579f00a596cdc1e42e1eb5c57d328096ebbf996ca52b9df12128712",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/operations_probe.py",
+        "executed_at": "2026-12-17T18:21:50.556719+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "9a776b7b0ed0aa837921d07e9846270ab68d8a7c2c87a2c53ed38beaa33bb3df",
+        "stack": "g1verify186"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "pendingCount=1，attentionCount=1，outboxCount=1，最老积压指向发件箱，年龄120秒"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS L04-03"
+        ]
+      }
+    ]
+  }
+}

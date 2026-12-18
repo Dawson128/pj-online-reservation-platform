@@ -1,0 +1,25 @@
+bash services/reservation/modules/g1/ops/test-retention.sh
+exit_code=0
+PostgreSQL 17.9 (Debian 17.9-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit|2026-12-16 10:59:31.332174+00
+R01 PASS denied, 14 rows intact (period still active)
+R02 PASS denied, 14 rows intact (invalid authorization)
+R03 PASS denied, 14 rows intact (invalid authorization)
+R04 PASS denied, 14 rows intact (invalid authorization)
+R05 PASS denied, 14 rows intact (invalid mode)
+R06 PASS denied, 14 rows intact (invalid mode)
+R07 PASS denied, 14 rows intact (identity restore denied)
+R08 PASS denied, 14 rows intact (invalid mode)
+R13 PASS denied, 14 rows intact (invalid authorization)
+R14 PASS denied, 14 rows intact (invalid authorization)
+R15 PASS denied, 14 rows intact (invalid authorization)
+R09 PASS pre-expiry restore precheck, 14 rows intact
+R10 PASS denied, 14 rows intact (synthetic post-truncate failure)
+R11 PASS G1_PURGED|aba35e58-9099-4c1b-9bd5-e388ac489630|2026-12-16 10:59:38.296261+00|019dd5f1692d0ae6bd8913b504a30c4706ef8c8c53cf75462156e2b5029943de|14
+R11 PASS G1_PURGED|aba35e58-9099-4c1b-9bd5-e388ac489630|2026-12-16 10:59:38.687439+00|019dd5f1692d0ae6bd8913b504a30c4706ef8c8c53cf75462156e2b5029943de|0
+R12 PASS post-purge expired identity restore precheck denied, 14 tables empty, sentinel intact
+b02418cbc999dc6e38cd957e0bdd2a351ffee34d
+7bcdde3505ad430ad7b51e3b13961b772c605cb811843d8c8ddd031a423d21a0  retention.sql
+6f0e20f1d84d9e8ac0eda947470022decb81ecae61a70e104e5c5c99c8f4ecb5  synthetic.sql
+a4931e4dc6439433c7c41d7eeccc27538f433f0653f0e213aa9286da06eea003  test-retention.sh
+6d70d28f6a09b0b6093bc2fa2d1563ef749431f91079114aabf676fc2569dd03  ../../../../../db/m1/g1/V20261216_084122_1_001__G1_reservation.sql
+55ac719780c204fea15aa88699c5a73c47a542fba9d0014945cc68e1f8cc2687  ../../../../../db/m1/g1/V20261216_103857_1_002__G1_event_recovery.sql

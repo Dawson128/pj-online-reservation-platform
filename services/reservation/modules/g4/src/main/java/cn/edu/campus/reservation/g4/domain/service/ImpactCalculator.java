@@ -93,8 +93,7 @@ public final class ImpactCalculator {
 
             // 单座停用：只命中该座位的个人预约；整室批准不因单座停用而失效
             case ImpactSubject.SeatBlocked blocked ->
-                    entry.sourceType() == SourceType.PERSONAL
-                            && blocked.seatId().equals(entry.seatId())
+                    (entry.sourceType() == SourceType.WHOLE || blocked.seatId().equals(entry.seatId()))
                             && blocked.window().overlaps(entry.interval());
 
             // 归属变更：个人预约全部进候选，由 G1 判定谁真的失去资格
@@ -132,9 +131,9 @@ public final class ImpactCalculator {
 
     /** 数据库列是 {@code varchar(1000)}，超长会直接抛错而不是截断，因此这里显式截断。 */
     private static String truncate(String text) {
-        if (text.length() <= MAX_REASON_LENGTH) {
+        if (text.codePointCount(0, text.length()) <= MAX_REASON_LENGTH) {
             return text;
         }
-        return text.substring(0, MAX_REASON_LENGTH - 1) + "…";
+        return text.substring(0, text.offsetByCodePoints(0, MAX_REASON_LENGTH - 1)) + "…";
     }
 }

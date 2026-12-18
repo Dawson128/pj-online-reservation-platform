@@ -59,7 +59,7 @@ class AdminRestrictionServiceTest {
         queries = new FakeQueryRepository(writes);
         journal = new FakeJournal();
         service = new AdminRestrictionService(writes, queries, journal,
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC),new G4EventFactory(new tools.jackson.databind.ObjectMapper()));
 
         queries.room = new RoomRow(ROOM, 1L, "R302", "302 自习室", "三教", "东区",
                 "CLASSROOM", 40, false, DEPT, true, NOW, NOW);
@@ -193,7 +193,8 @@ class AdminRestrictionServiceTest {
 
         @Override
         public void enqueue(OutboxDraft draft) {
-            throw new UnsupportedOperationException("P13 不发事件");
+            assertEquals("AuditRecorded",draft.eventType());
+            assertTrue(draft.payload().contains("claim.state"));
         }
     }
 
@@ -221,6 +222,14 @@ class AdminRestrictionServiceTest {
                     current.endAt(), ClaimState.RELEASED, current.effectiveAt(), releasedAt,
                     current.reason(), releaseReason, current.sourceVersion(), current.operationId()));
             return 1;
+        }
+
+        @Override
+        public void insertAuditedHistory(UUID claimId,UUID eventId,ClaimState state,Instant effectiveAt,
+                Instant processedAt,String reason,UUID operationId,long sourceVersion,UUID auditEventId){
+            org.junit.jupiter.api.Assertions.assertNotNull(auditEventId);
+            org.junit.jupiter.api.Assertions.assertEquals(eventId,auditEventId);
+            insertHistory(claimId,eventId,state,effectiveAt,processedAt,reason,operationId,sourceVersion);
         }
 
         @Override

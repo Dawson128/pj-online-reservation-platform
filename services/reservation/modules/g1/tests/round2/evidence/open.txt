@@ -1,0 +1,4 @@
+Dates {'startDate': '2026-12-16', 'endDate': '2026-12-17', 'pageSize': 100}
+statistics/rooms 2 ['code', 'enabled', 'name', 'registeredAt', 'roomId']
+statistics 4 ['activeViolationCount', 'checkedInCount', 'correctedViolationCount', 'date', 'denominatorSeatMinutes', 'futureReservationCount', 'numeratorSeatMinutes', 'occupancyRate', 'reservationCount', 'roomId', 'systemCancelledCount']
+GAP P15-27 No historical opening intervals in P15 or P17

@@ -31,6 +31,9 @@ public interface OutboxQueue {
      *
      * @param attempts 本次领取后的尝试次数（从 1 开始）
      */
-    record ClaimedEvent(UUID outboxId, UUID eventId, String eventType, String payload, int attempts) {
+    record ClaimedEvent(UUID outboxId, UUID eventId, String eventType, String payload, int attempts, String destination) {
+        public ClaimedEvent(UUID outboxId,UUID eventId,String eventType,String payload,int attempts){
+            this(outboxId,eventId,eventType,payload,attempts,"G6");
+        }
     }
 }

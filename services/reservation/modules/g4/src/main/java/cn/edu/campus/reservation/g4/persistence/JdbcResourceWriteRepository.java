@@ -78,7 +78,7 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
             FROM resource_claim c
             WHERE c.room_id = CAST(:roomId AS uuid)
               AND c.state = 'ACTIVE'
-              AND c.seat_id IS NULL
+              AND c.seat_id IS NULL AND c.source_type IN ('WHOLE', 'REPAIR')
               AND (c.end_at IS NULL OR c.end_at > CAST(:windowStart AS timestamptz))
               AND (CAST(:windowEnd AS timestamptz) IS NULL
                    OR c.start_at < CAST(:windowEnd AS timestamptz))
@@ -137,7 +137,7 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
                 CAST(:id AS uuid), CAST(:claimId AS uuid), CAST(:eventId AS uuid),
                 CAST(:state AS varchar), CAST(:effectiveAt AS timestamptz),
                 CAST(:processedAt AS timestamptz), :reason,
-                CAST(:operationId AS uuid), NULL, :sourceVersion)
+                CAST(:operationId AS uuid), CAST(:auditEventId AS uuid), :sourceVersion)
             """;
 
     static final String SQL_UPSERT_CURSOR = """
@@ -345,10 +345,17 @@ public class JdbcResourceWriteRepository implements ResourceWriteRepository {
     @Override
     public void insertHistory(UUID claimId, UUID eventId, ClaimState state, Instant effectiveAt,
                               Instant processedAt, String reason, UUID operationId, long sourceVersion) {
+        insertAuditedHistory(claimId,eventId,state,effectiveAt,processedAt,reason,operationId,sourceVersion,null);
+    }
+
+    @Override
+    public void insertAuditedHistory(UUID claimId, UUID eventId, ClaimState state, Instant effectiveAt,
+            Instant processedAt, String reason, UUID operationId, long sourceVersion, UUID auditEventId) {
         Map<String, Object> params = new HashMap<>();
         params.put("id", UUID.randomUUID());
         params.put("claimId", claimId);
         params.put("eventId", eventId);
+        params.put("auditEventId",auditEventId);
         params.put("state", state.name());
         params.put("effectiveAt", OffsetDateTime.ofInstant(effectiveAt, java.time.ZoneOffset.UTC));
         params.put("processedAt", OffsetDateTime.ofInstant(processedAt, java.time.ZoneOffset.UTC));

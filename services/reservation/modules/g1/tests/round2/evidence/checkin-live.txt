@@ -1,0 +1,1 @@
+PASS browser login -> search -> book -> separate room admin display -> check in -> reload CHECKED_IN

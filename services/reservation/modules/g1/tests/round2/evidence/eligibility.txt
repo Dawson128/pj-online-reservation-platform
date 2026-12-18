@@ -1,0 +1,40 @@
+Container g1verify123-reservation-1 Recreate
+ Container g1verify123-reservation-1 Recreated
+ Container g1verify123-reservation-1 Starting
+ Container g1verify123-reservation-1 Started
+ Container g1verify123-reservation-1 Waiting
+ Container g1verify123-reservation-1 Healthy
+clock 2026-12-20T08:45:00+08:00 False
+clock 2026-12-20T08:45:00.001000+08:00 False
+clock 2026-12-20T08:45:00.001000+08:00 True
+ Container g1verify123-reservation-1 Restarting
+ Container g1verify123-reservation-1 Started
+ Container g1verify123-reservation-1 Restarting
+ Container g1verify123-reservation-1 Started
+PASS E01-03
+ineligible bf36cc41-e8ef-4a1c-8469-07322420bd18 CHECKED_IN 2026-12-20T08:45:39.383+08:00
+ineligible 1055c68c-f899-45de-8272-7d9554f9a503 CANCELLED_USER 2026-12-20T08:45:40.991+08:00
+ Container g1verify123-reservation-1 Stopping
+ Container g1verify123-reservation-1 Stopped
+ Container g1verify123-postgres-1 Waiting
+ Container g1verify123-postgres-1 Healthy
+ Container g1verify123-reservation-1 Starting
+ Container g1verify123-reservation-1 Started
+PASS I01-04
+PASS E01-01
+CHECK I01-05 I01-06 EARLY
+PASS I01-03
+PASS E01-02
+clock 2026-12-20T09:10:00+08:00 True
+PASS E02-01
+ Container g1verify123-reservation-1 Restarting
+ Container g1verify123-reservation-1 Started
+PASS E02-05
+clock 2026-12-20T09:15:00+08:00 False
+ineligible 3adca561-5270-4005-8093-74ed695eac56 RESERVED 2026-12-20T09:15:00.000+08:00
+clock 2026-12-20T10:15:00+08:00 True
+ Container g1verify123-reservation-1 Restarting
+ Container g1verify123-reservation-1 Started
+PASS I01-07
+PASS E02-03
+PASS E02-04

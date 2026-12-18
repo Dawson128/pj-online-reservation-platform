@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-P08-05-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/a282410288fbf1260ad730d2a963408825f463e0b3b40f2e4fe45ca7ebbd2416.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationRotationIT",
+        "name": "p08_05_midnightFailureRaisesSchedulerErrorThenReadRepairs"
+      },
+      "locator": "p08_05_midnightFailureRaisesSchedulerErrorThenReadRepairs",
+      "sha256": "a282410288fbf1260ad730d2a963408825f463e0b3b40f2e4fe45ca7ebbd2416",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "a282410288fbf1260ad730d2a963408825f463e0b3b40f2e4fe45ca7ebbd2416",
+        "stack": "g1verify180",
+        "original_sha256": "9f5289d50d0dbbf5bb4a4fafb45aba5090078a4fa91d58830261d85cb7603848"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "告警，昨日码不续期，补建只有一条"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationRotationIT#p08_05_midnightFailureRaisesSchedulerErrorThenReadRepairs"
+      }
+    ]
+  }
+}

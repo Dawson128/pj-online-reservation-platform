@@ -46,7 +46,8 @@ public record RoomAvailabilityView(
         Instant start,
         Instant end,
         int availableSeatCount,
-        List<UnavailableReason> reasons) {
+        List<UnavailableReason> reasons,
+        cn.edu.campus.reservation.g4.api.http.HttpViews.RoomView room) {
 
     public RoomAvailabilityView {
         Objects.requireNonNull(id, "id 不能为空");

@@ -43,6 +43,20 @@ public class G4ExceptionHandler {
                 failure.getMessage(), request);
     }
 
+    @ExceptionHandler(cn.edu.campus.reservation.g1.api.ReservationException.class)
+    public ResponseEntity<HttpViews.ApiError> reservation(cn.edu.campus.reservation.g1.api.ReservationException failure,
+                                                          HttpServletRequest request) {
+        var details=details();
+        details.put("fields",failure.fields());details.put("conflicts",failure.conflicts());
+        details.put("currentVersion",failure.currentVersion());details.put("retryAfterSeconds",failure.retryAfterSeconds());
+        return ResponseEntity.status(failure.status()).body(new HttpViews.ApiError(failure.code(),failure.getMessage(),TraceIds.of(request),details));
+    }
+
+    @ExceptionHandler({org.springframework.dao.DataAccessResourceFailureException.class, org.springframework.dao.TransientDataAccessException.class})
+    public ResponseEntity<HttpViews.ApiError> unavailable(HttpServletRequest request) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "资源数据暂不可用", request);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<HttpViews.ApiError> validation(IllegalArgumentException failure, HttpServletRequest request) {
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", failure.getMessage(), request);
@@ -142,9 +156,16 @@ public class G4ExceptionHandler {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "服务内部错误", request);
     }
 
+    private static java.util.Map<String,Object> details(){
+        var details=new java.util.LinkedHashMap<String,Object>();
+        details.put("fields",java.util.List.of());details.put("conflicts",java.util.List.of());
+        details.put("currentVersion",null);details.put("operationId",null);details.put("retryAfterSeconds",null);
+        return details;
+    }
+
     private ResponseEntity<HttpViews.ApiError> error(HttpStatus status, String code, String message,
                                                       HttpServletRequest request) {
-        HttpViews.ApiError body = new HttpViews.ApiError(code, message, TraceIds.of(request), Map.of());
+        HttpViews.ApiError body = new HttpViews.ApiError(code, message, TraceIds.of(request), details());
         return ResponseEntity.status(status).body(body);
     }
 }

@@ -1,0 +1,45 @@
+api_matrix_mail.py e42ce361e37d55ce03fb3aa6c31bdffb7738e0e31d94ecc80d6dd83c3c105480
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:49.891459+08:00 827f1099d343e041f7f26d2f75ba6dbf
+NOTICE:  relation "lab_clock" already exists, skipping
+ Container g1verify125-reservation-1 Running
+ Container g1verify125-reservation-1 Waiting
+ Container g1verify125-reservation-1 Healthy
+POST admin/rooms 201 OK 9b7882bd-4431-4ba4-b11e-30be5dbaa75b
+POST admin/roles 201 OK eb60ee28-d2c5-4f8c-a2d3-b9b614c8621c
+POST admin/roles 201 OK 8e189f8c-95ea-4ac8-abb6-1df7bfa7470d
+GET admin/accounts 200 OK 6ba56c1d-4671-4f0d-8cb1-24af8da99b60
+POST admin/accounts 201 OK 1a7ed83b-6a7c-466f-a385-df794bbc511b
+GET auth/me 200 OK 3e5d2db6-8ef1-44d4-a2f1-40a745055cf1
+GET admin/metrics 200 OK d933df7e-72b7-4f42-a5c8-86bca6bd14fe
+ Container g1verify125-maintenance-1 Recreate
+ Container g1verify125-maintenance-1 Recreated
+ Container g1verify125-maintenance-1 Starting
+ Container g1verify125-maintenance-1 Started
+ Container g1verify125-maintenance-1 Waiting
+ Container g1verify125-maintenance-1 Healthy
+clock 2026-12-16T22:28:51+08:00 False
+POST reservations 201 OK 745583f5-8d18-4c18-a6ce-3512a5c245a8
+clock 2026-12-16T22:29:51+08:00 False
+POST reservations/1622812f-bb1b-41ea-8aa3-0c8964c73ebf/cancel 200 OK 4e8ee265-cab0-4d63-9307-4b722078644e
+GET admin/metrics 200 OK 7621a950-b919-48a1-aa85-12da2b0492e2
+GET operations/93383b75-6e5b-49e3-b1b5-7cb8d3b5c979 200 OK ea2256b4-a9f6-49f8-8061-94bdaddaaf66
+PASS MAIL-09
+GET admin/operations 200 OK af600140-7f87-4e5b-93d7-c1fdd8603520
+GET admin/accounts 200 OK f77b466a-aacd-484b-ad2b-240c40d76edd
+PUT admin/accounts/9f06a55d-9437-4c71-9dbf-79d839b2670d/roles 200 OK 5cf9c493-e0d6-47a3-be8d-8dc3ffcb5632
+GET auth/me 200 OK a35c3836-5fc2-4a4c-88ae-383ec6c38e5e
+GET admin/operations 200 OK 4646d6fe-2cd4-4986-a02f-dd5f1919de5a
+GET admin/metrics 200 OK f36062d5-af47-4404-9d43-2a15ccabfa54
+GET operations/93383b75-6e5b-49e3-b1b5-7cb8d3b5c979 404 NOT_FOUND f3332b8d-b117-4352-8f6a-db7648c21381
+PASS MAIL-10
+clock 2026-12-17T00:30:08.501576+08:00 True
+ Container g1verify125-maintenance-1 Recreate
+ Container g1verify125-maintenance-1 Recreated
+ Container g1verify125-maintenance-1 Starting
+ Container g1verify125-maintenance-1 Started
+ Container g1verify125-maintenance-1 Waiting
+ Container g1verify125-maintenance-1 Healthy
+CHECK real routing resumed after fixture release

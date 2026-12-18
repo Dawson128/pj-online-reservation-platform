@@ -28,8 +28,10 @@ onBeforeUnmount(() => { window.removeEventListener('focus', onFocus); document.r
 <template>
   <main v-if="initiallyLoading" class="connection-page" aria-live="polite"><span class="brand-mark" aria-hidden="true">校</span><p>正在确认你的校园身份…</p></main>
   <main v-else-if="session.state.phase === 'unavailable'" class="connection-page"><span class="brand-mark" aria-hidden="true">校</span><div class="surface connection-card" role="alert"><p class="eyebrow">稍候片刻</p><h1>暂时无法核实登录状态</h1><p>{{ session.state.error }}</p><button class="button button-primary" @click="retry">重新连接 →</button><p class="fine-print">确认身份后，即可继续使用。</p></div></main>
-  <RouterView v-else v-slot="{ Component, route: currentRoute }">
+  <RouterView v-if="!initiallyLoading && (session.state.phase !== 'unavailable' || session.state.principal)" v-slot="{ Component, route: currentRoute }">
     <component :is="Component" v-if="currentRoute.meta.public || currentRoute.meta.layout === 'auth'" />
-    <AppShell v-else><component :is="Component" /></AppShell>
+    <AppShell v-else v-show="session.state.phase === 'authenticated'" :inert="session.state.phase !== 'authenticated'">
+      <component :is="Component" />
+    </AppShell>
   </RouterView>
 </template>

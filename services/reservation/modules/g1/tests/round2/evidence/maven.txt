@@ -1,0 +1,860 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO]
+[INFO] campus-platform                                                    [pom]
+[INFO] auth-client                                                        [jar]
+[INFO] reservation-service                                                [jar]
+[INFO] approval-service                                                   [jar]
+[INFO] maintenance-service                                                [jar]
+[INFO] auth-acceptance                                                    [jar]
+[INFO]
+[INFO] -------------------< cn.edu.campus:campus-platform >--------------------
+[INFO] Building campus-platform 0.1.0-SNAPSHOT                            [1/6]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO]
+[INFO] ---------------------< cn.edu.campus:auth-client >----------------------
+[INFO] Building auth-client 0.1.0-SNAPSHOT                                [2/6]
+[INFO]   from shared/auth-client/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-client ---
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/main/resources
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-client ---
+[INFO] skip non existing resourceDirectory <repo>/shared/auth-client/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-client ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-client ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.security.G5IntrospectionClientTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.715 s -- in cn.edu.campus.security.G5IntrospectionClientTest
+[INFO] Running cn.edu.campus.security.ApiAccessRuleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in cn.edu.campus.security.ApiAccessRuleTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ auth-client ---
+[INFO]
+[INFO] -----------------< cn.edu.campus:reservation-service >------------------
+[INFO] Building reservation-service 0.1.0-SNAPSHOT                        [3/6]
+[INFO]   from services/reservation/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ reservation-service ---
+[INFO] Source directory: <repo>/services/reservation/modules/g1/src/main/java added.
+[INFO] Source directory: <repo>/services/reservation/modules/g4/src/main/java added.
+[INFO] Source directory: <repo>/services/reservation/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ reservation-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 6 resources from ../../db/m1 to target/classes/db/migration
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ reservation-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ reservation-service ---
+[INFO] Test Source directory: <repo>/services/reservation/modules/g1/src/test/java added.
+[INFO] Test Source directory: <repo>/services/reservation/modules/g4/src/test/java added.
+[INFO] Test Source directory: <repo>/services/reservation/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ reservation-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/reservation/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ reservation-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ reservation-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.reservation.RemoteAuthenticationTest
+00:30:17.265 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.RemoteAuthenticationTest
+00:30:17.292 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.RemoteAuthenticationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:30:17.433+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : Starting RemoteAuthenticationTest using Java 21.0.13.1 with PID 93147 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:30:17.433+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : The following 1 profile is active: "shell"
+2026-12-17T00:30:18.169+08:00  INFO 93147 --- [reservation-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:18.170+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:18.175+08:00  INFO 93147 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:30:18.179+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 9 ms
+2026-12-17T00:30:18.236+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.r.RemoteAuthenticationTest         : Started RemoteAuthenticationTest in 0.915 seconds (process running for 1.549)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.775 s -- in cn.edu.campus.reservation.RemoteAuthenticationTest
+[INFO] Running cn.edu.campus.reservation.g1.http.ReservationRulesTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in cn.edu.campus.reservation.g1.http.ReservationRulesTest
+[INFO] Running cn.edu.campus.reservation.g1.http.OperationScopeTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cn.edu.campus.reservation.g1.http.OperationScopeTest
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationIntentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g1.application.ReservationIntentTest
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Tests run: 46, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.077 s -- in cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest
+[INFO] Running cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in cn.edu.campus.reservation.g1.domain.ReservationCreationTest
+[INFO] Running cn.edu.campus.reservation.BootstrapBoundaryTest
+2026-12-17T00:30:19.127+08:00  INFO 93147 --- [reservation-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.reservation.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:30:19.128+08:00  INFO 93147 --- [reservation-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.BootstrapBoundaryTest
+2026-12-17T00:30:19.129+08:00  INFO 93147 --- [reservation-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.reservation.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:30:19.131+08:00  INFO 93147 --- [reservation-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.reservation.Application for test class cn.edu.campus.reservation.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:30:19.156+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 93147 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:30:19.156+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : The following 1 profile is active: "shell"
+2026-12-17T00:30:19.439+08:00  INFO 93147 --- [reservation-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.439+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.440+08:00  INFO 93147 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:30:19.441+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-17T00:30:19.454+08:00  INFO 93147 --- [reservation-service] [           main] c.e.c.reservation.BootstrapBoundaryTest  : Started BootstrapBoundaryTest in 0.319 seconds (process running for 2.767)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.368 s -- in cn.edu.campus.reservation.BootstrapBoundaryTest
+[INFO] Running cn.edu.campus.reservation.g4.persistence.ClaimRowTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g4.persistence.ClaimRowTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.RoomAdminControllerTest
+2026-12-17T00:30:19.864+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.864+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.865+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-17T00:30:19.907+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.907+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.907+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:19.937+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.937+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.937+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:19.948+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.949+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.949+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:19.961+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.961+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.961+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:19.976+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.976+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.976+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:19.986+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:19.986+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:19.986+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.488 s -- in cn.edu.campus.reservation.g4.api.http.RoomAdminControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.ClaimTraceControllerTest
+2026-12-17T00:30:20.019+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.019+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.019+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.032+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.032+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.032+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.045+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.045+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.045+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.055+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.055+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.055+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.067+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.067+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.067+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.076+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.077+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.077+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.086+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.086+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.086+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.089+08:00  WARN 93147 --- [reservation-service] [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.bind.MissingServletRequestParameterException: Required request parameter 'start' for method parameter type Instant is not present]
+2026-12-17T00:30:20.092+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.092+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.092+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.103+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.103+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.103+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.114+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.114+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.114+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.125+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.125+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.125+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.139 s -- in cn.edu.campus.reservation.g4.api.http.ClaimTraceControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.ImpactPreviewControllerTest
+2026-12-17T00:30:20.163+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.163+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.163+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.175+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.176+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.176+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.189+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.189+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.189+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.196+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.196+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.196+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.201+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.201+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.201+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.208+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.208+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.208+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in cn.edu.campus.reservation.g4.api.http.ImpactPreviewControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.AdminRestrictionControllerTest
+2026-12-17T00:30:20.235+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.235+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.235+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.245+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.245+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.245+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.250+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.250+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.250+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.256+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.257+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.257+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.261+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.261+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.261+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.265+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.265+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.265+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in cn.edu.campus.reservation.g4.api.http.AdminRestrictionControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.http.SeatAdminControllerTest
+2026-12-17T00:30:20.297+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.297+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.297+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.305+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.305+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.305+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.313+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.313+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.313+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-17T00:30:20.317+08:00  INFO 93147 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:30:20.317+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:30:20.317+08:00  INFO 93147 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in cn.edu.campus.reservation.g4.api.http.SeatAdminControllerTest
+[INFO] Running cn.edu.campus.reservation.g4.api.ResourceChangeViewTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in cn.edu.campus.reservation.g4.api.ResourceChangeViewTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ResourceMasterCoordinatorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in cn.edu.campus.reservation.g4.application.ResourceMasterCoordinatorTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ClaimTraceServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in cn.edu.campus.reservation.g4.application.ClaimTraceServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ImpactPreviewServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in cn.edu.campus.reservation.g4.application.ImpactPreviewServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.ManagementScopeTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cn.edu.campus.reservation.g4.application.ManagementScopeTest
+[INFO] Running cn.edu.campus.reservation.g4.application.RoomReadScopeTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in cn.edu.campus.reservation.g4.application.RoomReadScopeTest
+[INFO] Running cn.edu.campus.reservation.g4.application.SourceClaimCoordinatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in cn.edu.campus.reservation.g4.application.SourceClaimCoordinatorTest
+[INFO] Running cn.edu.campus.reservation.g4.application.AvailabilityServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in cn.edu.campus.reservation.g4.application.AvailabilityServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.AdminRestrictionServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g4.application.AdminRestrictionServiceTest
+[INFO] Running cn.edu.campus.reservation.g4.application.G4EventFactoryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g4.application.G4EventFactoryTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.OpeningCalendarTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cn.edu.campus.reservation.g4.domain.OpeningCalendarTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.IntervalTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in cn.edu.campus.reservation.g4.domain.IntervalTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.AvailabilityEvaluatorTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in cn.edu.campus.reservation.g4.domain.AvailabilityEvaluatorTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.ImpactCalculatorTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cn.edu.campus.reservation.g4.domain.ImpactCalculatorTest
+[INFO] Running cn.edu.campus.reservation.g4.domain.ClaimPolicyTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cn.edu.campus.reservation.g4.domain.ClaimPolicyTest
+[INFO] Running cn.edu.campus.reservation.g4.G4ComponentShapeTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in cn.edu.campus.reservation.g4.G4ComponentShapeTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 293, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ reservation-service ---
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ reservation-service ---
+[INFO] Replacing main artifact <repo>/services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/reservation/target/reservation-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] --- failsafe:3.5.4:integration-test (default) @ reservation-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.reservation.g1.http.OperationScanIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.937 s -- in cn.edu.campus.reservation.g1.http.OperationScanIT
+[INFO] Running cn.edu.campus.reservation.g1.http.ReservationStatisticsIT
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.622 s -- in cn.edu.campus.reservation.g1.http.ReservationStatisticsIT
+[INFO] Running cn.edu.campus.reservation.g1.application.JdbcReservationIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.806 s -- in cn.edu.campus.reservation.g1.application.JdbcReservationIT
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationCheckinIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.182 s -- in cn.edu.campus.reservation.g1.application.ReservationCheckinIT
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.894 s -- in cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationReminderIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.435 s -- in cn.edu.campus.reservation.g1.application.ReservationReminderIT
+[INFO] Running cn.edu.campus.reservation.g1.application.ReservationReplayIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.363 s -- in cn.edu.campus.reservation.g1.application.ReservationReplayIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationOrderingIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:30:29.967+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:30:29.968+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:30:30.430+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:30:30.437+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:30:30.438+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:30:30.452+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 476 ms
+2026-12-17T00:30:30.893+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:30:30.924+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62758 (http) with context path '/'
+2026-12-17T00:30:30.925+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:30:30.927+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 1.035 seconds (process running for 9.818)
+2026-12-17T00:30:30.968+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-17T00:30:30.978+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@7d6a9d5e
+2026-12-17T00:30:30.979+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-17T00:30:31.029+08:00  INFO 93320 --- [reservation-service] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:30:31.029+08:00  INFO 93320 --- [reservation-service] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:30:31.031+08:00  INFO 93320 --- [reservation-service] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-17T00:30:33.134+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:30:33.135+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:30:33.137+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-17T00:30:33.138+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.372 s -- in cn.edu.campus.reservation.integration.ReservationOrderingIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationRepairIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:30:33.235+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:30:33.235+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:30:33.329+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:30:33.329+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:30:33.329+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:30:33.333+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 97 ms
+2026-12-17T00:30:33.402+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:30:33.406+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62829 (http) with context path '/'
+2026-12-17T00:30:33.406+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:30:33.407+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.181 seconds (process running for 12.298)
+2026-12-17T00:30:33.408+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-17T00:30:33.413+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@5dfd4fac
+2026-12-17T00:30:33.414+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-17T00:30:34.475+08:00  INFO 93320 --- [reservation-service] [1-auto-2-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:30:34.475+08:00  INFO 93320 --- [reservation-service] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:30:34.475+08:00  INFO 93320 --- [reservation-service] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-17T00:30:37.400+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:30:37.401+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:30:37.402+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-17T00:30:37.404+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.270 s -- in cn.edu.campus.reservation.integration.ReservationRepairIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationScanIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:30:37.522+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:30:37.522+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:30:37.605+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:30:37.605+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:30:37.605+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:30:37.610+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 87 ms
+2026-12-17T00:30:37.692+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:30:37.701+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 62947 (http) with context path '/'
+2026-12-17T00:30:37.702+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:30:37.704+08:00  INFO 93320 --- [reservation-service] [   scheduling-3] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-17T00:30:37.704+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.189 seconds (process running for 16.594)
+2026-12-17T00:30:37.714+08:00  INFO 93320 --- [reservation-service] [   scheduling-3] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@5d537c0a
+2026-12-17T00:30:37.715+08:00  INFO 93320 --- [reservation-service] [   scheduling-3] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-17T00:30:37.732+08:00  INFO 93320 --- [reservation-service] [1-auto-3-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:30:37.732+08:00  INFO 93320 --- [reservation-service] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:30:37.732+08:00  INFO 93320 --- [reservation-service] [1-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+DUE-9 PostgreSQL samples=62 start=2026-10-24T01:59:59.002369Z end=2026-10-24T02:01:00.001737Z due=2026-10-24T02:00:00Z processed=2026-10-24T02:00:09.959170Z visible=2026-10-24T02:00:10.001180Z
+2026-12-17T00:31:38.828+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:31:38.829+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:31:38.832+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-17T00:31:38.832+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:31:38.971+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:31:38.971+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:31:39.123+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:31:39.123+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:31:39.123+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:31:39.127+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 155 ms
+2026-12-17T00:31:39.207+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:31:39.211+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 63971 (http) with context path '/'
+2026-12-17T00:31:39.211+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:31:39.212+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-12-17T00:31:39.212+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.258 seconds (process running for 78.102)
+2026-12-17T00:31:39.217+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@3132b216
+2026-12-17T00:31:39.217+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-12-17T00:31:39.229+08:00  INFO 93320 --- [reservation-service] [1-auto-4-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:31:39.229+08:00  INFO 93320 --- [reservation-service] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:31:39.230+08:00  INFO 93320 --- [reservation-service] [1-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+DUE-8 PostgreSQL samples=62 start=2026-10-24T01:14:59.000569Z end=2026-10-24T01:16:00.011466Z due=2026-10-24T01:15:00Z processed=2026-10-24T01:15:10.039955Z visible=2026-10-24T01:15:11.005728Z
+2026-12-17T00:32:40.279+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:32:40.280+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:32:40.282+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-12-17T00:32:40.283+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 122.9 s -- in cn.edu.campus.reservation.integration.ReservationScanIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationChangesIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:32:40.418+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:32:40.419+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:32:40.556+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:32:40.556+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:32:40.556+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:32:40.560+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 140 ms
+2026-12-17T00:32:40.627+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:32:40.630+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 49459 (http) with context path '/'
+2026-12-17T00:32:40.630+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:32:40.631+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.224 seconds (process running for 139.52)
+2026-12-17T00:32:40.631+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-12-17T00:32:40.636+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection org.postgresql.jdbc.PgConnection@515d6c9f
+2026-12-17T00:32:40.637+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-12-17T00:32:40.659+08:00  INFO 93320 --- [reservation-service] [1-auto-5-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:32:40.659+08:00  INFO 93320 --- [reservation-service] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:32:40.660+08:00  INFO 93320 --- [reservation-service] [1-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-17T00:32:41.977+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:32:41.978+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:32:41.979+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown initiated...
+2026-12-17T00:32:41.979+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown completed.
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.690 s -- in cn.edu.campus.reservation.integration.ReservationChangesIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationScopeIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:32:42.077+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:32:42.077+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:32:42.148+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:32:42.148+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:32:42.148+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:32:42.151+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 74 ms
+2026-12-17T00:32:42.213+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:32:42.216+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 49494 (http) with context path '/'
+2026-12-17T00:32:42.216+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:32:42.217+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.145 seconds (process running for 141.107)
+2026-12-17T00:32:42.217+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-12-17T00:32:42.224+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection org.postgresql.jdbc.PgConnection@49d94d67
+2026-12-17T00:32:42.224+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-12-17T00:32:42.243+08:00  INFO 93320 --- [reservation-service] [1-auto-6-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:32:42.244+08:00  INFO 93320 --- [reservation-service] [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:32:42.244+08:00  INFO 93320 --- [reservation-service] [1-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-17T00:32:50.241+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:32:50.241+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:32:50.242+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown initiated...
+2026-12-17T00:32:50.243+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown completed.
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.262 s -- in cn.edu.campus.reservation.integration.ReservationScopeIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationDeadlineIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:32:50.334+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:32:50.334+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:32:50.394+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:32:50.394+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:32:50.394+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:32:50.397+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 63 ms
+2026-12-17T00:32:50.461+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:32:50.464+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 49555 (http) with context path '/'
+2026-12-17T00:32:50.464+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:32:50.464+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.135 seconds (process running for 149.354)
+2026-12-17T00:32:50.465+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Starting...
+2026-12-17T00:32:50.469+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-7 - Added connection org.postgresql.jdbc.PgConnection@e2448b4
+2026-12-17T00:32:50.469+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Start completed.
+2026-12-17T00:32:50.489+08:00  INFO 93320 --- [reservation-service] [1-auto-7-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:32:50.489+08:00  INFO 93320 --- [reservation-service] [1-auto-7-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:32:50.489+08:00  INFO 93320 --- [reservation-service] [1-auto-7-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-17T00:32:51.531+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:32:51.532+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:32:51.532+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Shutdown initiated...
+2026-12-17T00:32:51.533+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Shutdown completed.
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.289 s -- in cn.edu.campus.reservation.integration.ReservationDeadlineIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationRotationIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:32:51.628+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:32:51.628+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:32:51.688+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:32:51.688+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:32:51.688+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:32:51.691+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 63 ms
+2026-12-17T00:32:51.744+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:32:51.747+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 49593 (http) with context path '/'
+2026-12-17T00:32:51.747+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:32:51.747+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Starting...
+2026-12-17T00:32:51.747+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.123 seconds (process running for 150.637)
+2026-12-17T00:32:51.752+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.pool.HikariPool        : HikariPool-8 - Added connection org.postgresql.jdbc.PgConnection@335aa885
+2026-12-17T00:32:51.752+08:00  INFO 93320 --- [reservation-service] [   scheduling-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Start completed.
+2026-12-17T00:32:51.763+08:00  INFO 93320 --- [reservation-service] [1-auto-8-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:32:51.763+08:00  INFO 93320 --- [reservation-service] [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:32:51.763+08:00  INFO 93320 --- [reservation-service] [1-auto-8-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-17T00:33:06.802+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:33:06.802+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:33:06.803+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Shutdown initiated...
+2026-12-17T00:33:06.803+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-8 - Shutdown completed.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.27 s -- in cn.edu.campus.reservation.integration.ReservationRotationIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationJointIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:33:06.891+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.4 using Java 21.0.13.1 with PID 93320 (started by <local> in <repo>/services/reservation)
+2026-12-17T00:33:06.891+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-17T00:33:07.004+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-17T00:33:07.004+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-17T00:33:07.004+08:00  INFO 93320 --- [reservation-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-17T00:33:07.008+08:00  INFO 93320 --- [reservation-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 117 ms
+2026-12-17T00:33:07.057+08:00  INFO 93320 --- [reservation-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:33:07.060+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 49683 (http) with context path '/'
+2026-12-17T00:33:07.060+08:00  INFO 93320 --- [reservation-service] [           main] c.e.c.r.g.a.G4OutboxDispatcher           : G4 发件箱发送器未启用（G4_OUTBOX_ENABLED=false）
+2026-12-17T00:33:07.061+08:00  INFO 93320 --- [reservation-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 0.175 seconds (process running for 165.95)
+2026-12-17T00:33:07.061+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Starting...
+2026-12-17T00:33:07.066+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-9 - Added connection org.postgresql.jdbc.PgConnection@563a32a2
+2026-12-17T00:33:07.066+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Start completed.
+2026-12-17T00:33:07.083+08:00  INFO 93320 --- [reservation-service] [1-auto-9-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-17T00:33:07.083+08:00  INFO 93320 --- [reservation-service] [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-17T00:33:07.083+08:00  INFO 93320 --- [reservation-service] [1-auto-9-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-12-17T00:33:07.470+08:00  INFO 93320 --- [reservation-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-17T00:33:07.471+08:00  INFO 93320 --- [reservation-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-17T00:33:07.472+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown initiated...
+2026-12-17T00:33:07.502+08:00  INFO 93320 --- [reservation-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Shutdown completed.
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.699 s -- in cn.edu.campus.reservation.integration.ReservationJointIT
+[INFO] Running cn.edu.campus.reservation.integration.ReservationConcurrencyIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.554 s -- in cn.edu.campus.reservation.integration.ReservationConcurrencyIT
+[INFO] Running cn.edu.campus.reservation.g4.persistence.JdbcResourceScopeIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.735 s -- in cn.edu.campus.reservation.g4.persistence.JdbcResourceScopeIT
+[INFO] Running cn.edu.campus.reservation.g4.persistence.JdbcReservationResourceIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.081 s -- in cn.edu.campus.reservation.g4.persistence.JdbcReservationResourceIT
+[INFO] Running cn.edu.campus.reservation.g4.api.http.JdbcIdempotentWritesIT
+2026-12-17T00:33:17.923+08:00  INFO 93320 --- [reservation-service] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:33:17.923+08:00  INFO 93320 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:33:17.923+08:00  INFO 93320 --- [reservation-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.104 s -- in cn.edu.campus.reservation.g4.api.http.JdbcIdempotentWritesIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 215, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- failsafe:3.5.4:verify (default) @ reservation-service ---
+[INFO]
+[INFO] -------------------< cn.edu.campus:approval-service >-------------------
+[INFO] Building approval-service 0.1.0-SNAPSHOT                           [4/6]
+[INFO]   from services/approval/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ approval-service ---
+[INFO] Source directory: <repo>/services/approval/modules/g2/src/main/java added.
+[INFO] Source directory: <repo>/services/approval/modules/g5/src/main/java added.
+[INFO] Source directory: <repo>/services/approval/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ approval-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 6 resources from ../../db/m2 to target/classes/db/migration
+[INFO] Copying 2 resources from ../../contracts/events/g5 to target/classes/g5/events
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ approval-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- exec:3.5.0:java (compose-g5-config-contract) @ approval-service ---
+G5 configuration contract composed: five bounded integer parameters; owner review remains pending.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ approval-service ---
+[INFO] Test Source directory: <repo>/services/approval/modules/g2/src/test/java added.
+[INFO] Test Source directory: <repo>/services/approval/modules/g5/src/test/java added.
+[INFO] Test Source directory: <repo>/services/approval/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ approval-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/approval/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ approval-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ approval-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.approval.ReservationConfigurationTest
+G5 configuration contract composed: five bounded integer parameters; owner review remains pending.
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.366 s -- in cn.edu.campus.approval.ReservationConfigurationTest
+[INFO] Running cn.edu.campus.approval.BootstrapBoundaryTest
+00:33:23.019 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [cn.edu.campus.approval.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:33:23.114 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.approval.Application for test class cn.edu.campus.approval.BootstrapBoundaryTest
+00:33:23.186 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [cn.edu.campus.approval.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:33:23.191 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.approval.Application for test class cn.edu.campus.approval.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:33:23.524+08:00  INFO 97095 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 97095 (started by <local> in <repo>/services/approval)
+2026-12-17T00:33:23.526+08:00  INFO 97095 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : The following 1 profile is active: "shell"
+2026-12-17T00:33:24.935+08:00  INFO 97095 --- [approval-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:33:24.935+08:00  INFO 97095 --- [approval-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:33:24.950+08:00  INFO 97095 --- [approval-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:33:24.966+08:00  INFO 97095 --- [approval-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 31 ms
+2026-12-17T00:33:25.114+08:00  INFO 97095 --- [approval-service] [           main] c.e.c.approval.BootstrapBoundaryTest     : Started BootstrapBoundaryTest in 1.884 seconds (process running for 3.285)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.127 s -- in cn.edu.campus.approval.BootstrapBoundaryTest
+[INFO] Running cn.edu.campus.approval.g5.api.IntrospectionBodyTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in cn.edu.campus.approval.g5.api.IntrospectionBodyTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ approval-service ---
+[INFO] Building jar: <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ approval-service ---
+[INFO] Replacing main artifact <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/approval/target/approval-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] -----------------< cn.edu.campus:maintenance-service >------------------
+[INFO] Building maintenance-service 0.1.0-SNAPSHOT                        [5/6]
+[INFO]   from services/maintenance/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ maintenance-service ---
+[INFO] Source directory: <repo>/services/maintenance/modules/g3/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/modules/g6/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ maintenance-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from ../../db/m3 to target/classes/db/migration
+[INFO] Copying 2 resources from ../../contracts/events/g5 to target/classes/g6/events
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ maintenance-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ maintenance-service ---
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g3/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g6/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ maintenance-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/maintenance/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maintenance-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ maintenance-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.maintenance.RemoteAuthenticationTest
+00:33:27.425 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.RemoteAuthenticationTest
+00:33:27.491 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.RemoteAuthenticationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:33:27.841+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : Starting RemoteAuthenticationTest using Java 21.0.13.1 with PID 97134 (started by <local> in <repo>/services/maintenance)
+2026-12-17T00:33:27.843+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : The following 1 profile is active: "shell"
+2026-12-17T00:33:29.493+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:33:29.494+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:33:29.510+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:33:29.517+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 23 ms
+2026-12-17T00:33:29.651+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.m.RemoteAuthenticationTest         : Started RemoteAuthenticationTest in 2.073 seconds (process running for 3.201)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (<m2-home>/m2/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.476 s -- in cn.edu.campus.maintenance.RemoteAuthenticationTest
+[INFO] Running cn.edu.campus.maintenance.g6.OverviewControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s -- in cn.edu.campus.maintenance.g6.OverviewControllerTest
+[INFO] Running cn.edu.campus.maintenance.g6.NotificationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s -- in cn.edu.campus.maintenance.g6.NotificationTest
+[INFO] Running cn.edu.campus.maintenance.g6.RuntimeControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in cn.edu.campus.maintenance.g6.RuntimeControllerTest
+[INFO] Running cn.edu.campus.maintenance.BootstrapBoundaryTest
+2026-12-17T00:33:31.019+08:00  INFO 97134 --- [maintenance-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.maintenance.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:33:31.022+08:00  INFO 97134 --- [maintenance-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.BootstrapBoundaryTest
+2026-12-17T00:33:31.023+08:00  INFO 97134 --- [maintenance-service] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cn.edu.campus.maintenance.BootstrapBoundaryTest]: BootstrapBoundaryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-17T00:33:31.024+08:00  INFO 97134 --- [maintenance-service] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cn.edu.campus.maintenance.Application for test class cn.edu.campus.maintenance.BootstrapBoundaryTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-17T00:33:31.049+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : Starting BootstrapBoundaryTest using Java 21.0.13.1 with PID 97134 (started by <local> in <repo>/services/maintenance)
+2026-12-17T00:33:31.049+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : The following 1 profile is active: "shell"
+2026-12-17T00:33:31.302+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-17T00:33:31.302+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-17T00:33:31.303+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-17T00:33:31.305+08:00  INFO 97134 --- [maintenance-service] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-17T00:33:31.321+08:00  INFO 97134 --- [maintenance-service] [           main] c.e.c.maintenance.BootstrapBoundaryTest  : Started BootstrapBoundaryTest in 0.293 seconds (process running for 4.871)
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in cn.edu.campus.maintenance.BootstrapBoundaryTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ maintenance-service ---
+[INFO]
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ maintenance-service ---
+[INFO] Replacing main artifact <repo>/services/maintenance/target/maintenance-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <repo>/services/maintenance/target/maintenance-service-0.1.0-SNAPSHOT.jar.original
+[INFO]
+[INFO] -------------------< cn.edu.campus:auth-acceptance >--------------------
+[INFO] Building auth-acceptance 0.1.0-SNAPSHOT                            [6/6]
+[INFO]   from tests/auth-acceptance/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ auth-acceptance ---
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/main/resources
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/main/resources
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ auth-acceptance ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ auth-acceptance ---
+[INFO] skip non existing resourceDirectory <repo>/tests/auth-acceptance/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ auth-acceptance ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 2 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java: <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java使用或覆盖了已过时的 API。
+[INFO] <repo>/tests/auth-acceptance/src/test/java/cn/edu/campus/authtest/CrossServiceAuthIT.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ auth-acceptance ---
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ auth-acceptance ---
+[WARNING] JAR will be empty - no content was marked for inclusion!
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for campus-platform 0.1.0-SNAPSHOT:
+[INFO]
+[INFO] campus-platform .................................... SUCCESS [  0.002 s]
+[INFO] auth-client ........................................ SUCCESS [  2.134 s]
+[INFO] reservation-service ................................ SUCCESS [03:04 min]
+[INFO] approval-service ................................... SUCCESS [  4.843 s]
+[INFO] maintenance-service ................................ SUCCESS [  5.427 s]
+[INFO] auth-acceptance .................................... SUCCESS [  0.433 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:17 min
+[INFO] Finished at: 2026-12-17T00:33:32+08:00
+[INFO] ------------------------------------------------------------------------

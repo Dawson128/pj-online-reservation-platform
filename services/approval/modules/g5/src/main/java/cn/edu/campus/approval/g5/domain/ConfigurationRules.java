@@ -42,7 +42,7 @@ public final class ConfigurationRules {
         return clean;
     }
 
-    /** Maven process-classes: compose baseline fragments and reject divergence from the reviewed document. */
+    /** Maven process-classes: compose owner and baseline fragments and reject divergence from the reviewed document. */
     @SuppressWarnings("unchecked") public static void main(String[] args) throws IOException {
         Path folder=Path.of(args[0]),document=Path.of(args[1]),output=Path.of(args[2]);
         var json=new JsonMapper();
@@ -51,10 +51,17 @@ public final class ConfigurationRules {
         String technical=Files.readString(document,StandardCharsets.UTF_8);
         Map<String,String> owners=Map.of("reservationMaxHours","G1","reservationAdvanceDays","G1","applicationAdvanceDays","G2","scanIntervalSeconds","G6","notificationRetryLimit","G6");
         for(String group:List.of("G1","G2","G6")) {
-            Map<String,Object> fragment=json.readValue(Files.readString(folder.resolve("baseline/"+group.toLowerCase()+".schema.json")),Map.class);
+            Path input = group.equals("G1") ? folder.resolveSibling("g1/config-values.schema.json")
+                    : folder.resolve("baseline/"+group.toLowerCase()+".schema.json");
+            Map<String,Object> fragment=json.readValue(Files.readString(input),Map.class);
+            if (!fragment.keySet().equals(Set.of("$schema","$id","title","type","x-review-status","x-source",
+                    "x-owner-group","properties","required","additionalProperties"))) {
+                throw new IllegalStateException("Unsupported configuration fragment keywords: "+group);
+            }
             if(!Boolean.FALSE.equals(fragment.get("additionalProperties"))||!"object".equals(fragment.get("type"))||!group.equals(fragment.get("x-owner-group"))) throw new IllegalStateException("Invalid owner fragment: "+group);
             Map<String,Object> properties=(Map<String,Object>)fragment.get("properties");
-            if(!Set.copyOf((List<String>)fragment.get("required")).equals(properties.keySet())) throw new IllegalStateException("All configuration fields are required");
+            List<String> required=(List<String>)fragment.get("required");
+            if(required.size()!=properties.size() || !Set.copyOf(required).equals(properties.keySet())) throw new IllegalStateException("All configuration fields are required");
             for(var entry:properties.entrySet()) {
                 String key=entry.getKey();Map<String,Object> rule=(Map<String,Object>)entry.getValue();
                 if(!group.equals(owners.get(key))||merged.putIfAbsent(key,rule)!=null||!"integer".equals(rule.get("type"))||!group.equals(rule.get("x-owner-group"))) throw new IllegalStateException("Unknown, duplicate or misowned config key");

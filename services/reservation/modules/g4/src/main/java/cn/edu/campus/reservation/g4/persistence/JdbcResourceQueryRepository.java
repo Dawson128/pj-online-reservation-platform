@@ -104,19 +104,29 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             ORDER BY s.code
             """;
 
-    static final String SQL_SEARCH_SEATS = """
+    private static final String SEAT_CANDIDATES = """
             SELECT s.id, s.room_id, s.code, s.socket_type, s.enabled, r.name
             FROM seat s
             JOIN room r ON r.id = s.room_id
             WHERE %s
               AND (CAST(:roomId AS uuid) IS NULL OR s.room_id = CAST(:roomId AS uuid))
-              AND (CAST(:seatCode AS varchar) IS NULL OR s.code = CAST(:seatCode AS varchar))
+              AND (CAST(:seatCode AS varchar) IS NULL OR strpos(s.code, CAST(:seatCode AS varchar)) > 0)
               AND (CAST(:area AS varchar) IS NULL OR r.area = CAST(:area AS varchar))
               AND (CAST(:socketCsv AS varchar) IS NULL
                    OR s.socket_type = ANY (string_to_array(CAST(:socketCsv AS varchar), ',')))
+            """.formatted(ROOM_SCOPE_PREDICATE);
+
+    static final String SQL_SEARCH_SEATS = """
+            %s
             ORDER BY r.code, s.code
             LIMIT :limit OFFSET :offset
-            """.formatted(ROOM_SCOPE_PREDICATE);
+            """.formatted(SEAT_CANDIDATES);
+
+    static final String SQL_SEARCH_STUDENT_SEATS = """
+            %s
+            ORDER BY s.code, s.id
+            LIMIT :limit OFFSET :offset
+            """.formatted(SEAT_CANDIDATES);
 
     static final String SQL_COUNT_SEATS = """
             SELECT count(*)
@@ -124,7 +134,7 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             JOIN room r ON r.id = s.room_id
             WHERE %s
               AND (CAST(:roomId AS uuid) IS NULL OR s.room_id = CAST(:roomId AS uuid))
-              AND (CAST(:seatCode AS varchar) IS NULL OR s.code = CAST(:seatCode AS varchar))
+              AND (CAST(:seatCode AS varchar) IS NULL OR strpos(s.code, CAST(:seatCode AS varchar)) > 0)
               AND (CAST(:area AS varchar) IS NULL OR r.area = CAST(:area AS varchar))
               AND (CAST(:socketCsv AS varchar) IS NULL
                    OR s.socket_type = ANY (string_to_array(CAST(:socketCsv AS varchar), ',')))
@@ -279,10 +289,15 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
             WHERE c.id = CAST(:claimId AS uuid)
             """.formatted(CLAIM_DETAIL_COLUMNS);
 
+    // P15 的 HistoryRow 无来源类型，在投影前隔离旧 PERSONAL 释放记录中的自由文本。
     static final String SQL_READ_HISTORY = """
-            SELECT h.event_id, h.state, h.effective_at, h.processed_at, h.reason,
+            SELECT h.event_id, h.state, h.effective_at, h.processed_at,
+                   CASE WHEN c.source_type = 'PERSONAL' AND h.state = 'RELEASED'
+                             AND h.reason NOT IN ('本人取消','未签到取消','系统取消','到期完成')
+                        THEN '个人预约已释放' ELSE h.reason END AS reason,
                    h.operation_id, h.audit_event_id, h.source_version
             FROM claim_history h
+            JOIN resource_claim c ON c.id = h.claim_id
             WHERE h.claim_id = CAST(:claimId AS uuid)
             ORDER BY h.processed_at, h.id
             LIMIT :limit OFFSET :offset
@@ -452,10 +467,12 @@ public class JdbcResourceQueryRepository implements ResourceQueryRepository {
     }
 
     @Override
-    public PageSlice<SeatRow> searchSeats(ResourceScope scope, AvailabilityQuery query) {        Map<String, Object> params = scopeParams(scope, query);
+    public PageSlice<SeatRow> searchSeats(ResourceScope scope, AvailabilityQuery query) {
+        Map<String, Object> params = scopeParams(scope, query);
         params.put("limit", query.page().pageSize());
         params.put("offset", query.page().offset());
-        List<SeatRow> rows = jdbc.sql(SQL_SEARCH_SEATS).params(params).query(SEAT_WITH_ROOM_MAPPER).list();
+        String sql = query.availableOnly() ? SQL_SEARCH_STUDENT_SEATS : SQL_SEARCH_SEATS;
+        List<SeatRow> rows = jdbc.sql(sql).params(params).query(SEAT_WITH_ROOM_MAPPER).list();
         long total = count(SQL_COUNT_SEATS, params);
         return new PageSlice<>(rows, total);
     }

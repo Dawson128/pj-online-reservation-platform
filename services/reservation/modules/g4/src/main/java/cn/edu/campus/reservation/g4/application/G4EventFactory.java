@@ -1,6 +1,7 @@
 package cn.edu.campus.reservation.g4.application;
 
 import cn.edu.campus.reservation.g4.api.SourceClaimCommand;
+import cn.edu.campus.reservation.g1.api.ReservationTypes.TxContext;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -71,8 +72,8 @@ public class G4EventFactory {
 
         Map<String, Object> envelope = envelope(
                 eventId, CLAIM_INVALIDATED, ref("WHOLE", invalidated.sourceId()),
-                Long.toString(ledgerVersion), command, occurredAt);
-        envelope.put("audit", audit(eventId, ref("WHOLE", invalidated.sourceId()), command, occurredAt,
+                Long.toString(ledgerVersion), context(command), occurredAt);
+        envelope.put("audit", audit(eventId, ref("WHOLE", invalidated.sourceId()), context(command), occurredAt,
                 "G4-I04", "claim.state", "ACTIVE", "INVALIDATED", "SUCCESS", null));
         envelope.put("payload", payload);
         return new BuiltEvent(eventId, write(envelope));
@@ -83,7 +84,7 @@ public class G4EventFactory {
      *
      * @param command              维修命令
      * @param affectedWholeCount   被失效的整室申请数
-     * @param affectedPersonalCount 被系统取消的个人预约数；G1 尚未接入，本批恒为 0
+     * @param affectedPersonalCount 被系统取消的个人预约数
      */
     public BuiltEvent maintenanceImpactApplied(SourceClaimCommand.Create command,
                                                int affectedWholeCount,
@@ -100,8 +101,8 @@ public class G4EventFactory {
 
         Map<String, Object> envelope = envelope(
                 eventId, MAINTENANCE_IMPACT_APPLIED, ref("REPAIR", command.sourceId()),
-                "1", command, occurredAt);
-        envelope.put("audit", audit(eventId, ref("REPAIR", command.sourceId()), command, occurredAt,
+                "1", context(command), occurredAt);
+        envelope.put("audit", audit(eventId, ref("REPAIR", command.sourceId()), context(command), occurredAt,
                 "G4-I04", "maintenance.impact", null, null, "SUCCESS", null));
         envelope.put("payload", payload);
         return new BuiltEvent(eventId, write(envelope));
@@ -112,8 +113,42 @@ public class G4EventFactory {
         return UUID.randomUUID();
     }
 
+    private record EventContext(UUID roomId, UUID actorId, UUID operationId, UUID traceId, String reason) {}
+    private static EventContext context(SourceClaimCommand.Create c) {
+        return new EventContext(c.roomId(), c.actorId(), c.operationId(), c.traceId(), c.reason());
+    }
+
+    public BuiltEvent adminImpact(TxContext tx, UUID source, ClaimRecord whole, String reason, int personal, int count, String action) {
+        UUID id = UUID.randomUUID();
+        var ctx = new EventContext(tx.roomId(), tx.actorId(), tx.transactionId(), tx.traceId(), reason);
+        var admin = ref("ADMIN", source);
+        var aggregate = whole==null ? admin : ref("WHOLE", whole.sourceId());
+        String at = time(tx.lockedAt());
+        String version = whole==null ? "1" : Long.toString(whole.version()+1);
+        var event = envelope(id, whole==null ? MAINTENANCE_IMPACT_APPLIED : CLAIM_INVALIDATED, aggregate, version, ctx, at);
+        event.put("audit", audit(id, aggregate, ctx, at, action, whole==null ? null : "claim.state",
+                "ACTIVE", "INVALIDATED", "SUCCESS", null));
+        event.put("payload", whole==null
+                ? Map.of("source", admin, "affectedPersonalCount",personal,"affectedWholeCount",count,"effectiveAt",at,"reason",reason)
+                : Map.of("applicationId",whole.sourceId(),"claimId",whole.id(),"maintenanceSource",admin,"effectiveAt",at,
+                         "reason",reason,"ledgerVersion",version,"sourceVersion",Long.toString(whole.sourceVersion())));
+        return new BuiltEvent(id, write(event));
+    }
+
+    public BuiltEvent historyAudit(ClaimRecord claim,cn.edu.campus.reservation.g4.domain.model.ClaimState before,
+            cn.edu.campus.reservation.g4.domain.model.ClaimState after,Instant effective,Instant processed,
+            UUID operation,long sourceVersion,UUID actor,UUID trace,String action){
+        UUID id=UUID.randomUUID();
+        var source=ref(claim.sourceType().name(),claim.sourceId());
+        var ctx=new EventContext(claim.roomId(),actor,operation,trace,"Resource claim state transition");
+        var event=envelope(id,"AuditRecorded",source,Long.toString(sourceVersion),ctx,time(processed));
+        var audit=audit(id,source,ctx,time(effective),action,"claim.state",before==null?null:before.name(),after.name(),"SUCCESS",null);
+        audit.put("processedAt",time(processed));event.put("audit",audit);event.put("payload",Map.of());
+        return new BuiltEvent(id,write(event));
+    }
+
     private Map<String, Object> envelope(UUID eventId, String eventType, Map<String, Object> aggregate,
-                                         String aggregateVersion, SourceClaimCommand.Create command,
+                                         String aggregateVersion, EventContext command,
                                          String occurredAt) {
         Map<String, Object> envelope = new LinkedHashMap<>();
         envelope.put("eventId", eventId.toString());
@@ -126,12 +161,12 @@ public class G4EventFactory {
         envelope.put("occurredAt", occurredAt);
         envelope.put("actorId", command.actorId() == null ? null : command.actorId().toString());
         envelope.put("actorKind", command.actorId() == null ? "SYSTEM" : "USER");
-        envelope.put("traceId", command.operationId().toString());
+        envelope.put("traceId", command.traceId().toString());
         envelope.put("operationId", command.operationId().toString());
         return envelope;
     }
 
-    private Map<String, Object> audit(UUID eventId, Map<String, Object> source, SourceClaimCommand.Create command,
+    private Map<String, Object> audit(UUID eventId, Map<String, Object> source, EventContext command,
                                       String occurredAt, String action, String field,
                                       String beforeValue, String afterValue,
                                       String result, String errorCode) {
@@ -151,7 +186,7 @@ public class G4EventFactory {
         audit.put("errorCode", errorCode);
         audit.put("effectiveAt", occurredAt);
         audit.put("processedAt", occurredAt);
-        audit.put("traceId", command.operationId().toString());
+        audit.put("traceId", command.traceId().toString());
         audit.put("operationId", command.operationId().toString());
         return audit;
     }
@@ -175,7 +210,8 @@ public class G4EventFactory {
     }
 
     private static String truncate(String reason) {
-        return reason.length() > 1000 ? reason.substring(0, 1000) : reason;
+        return reason.codePointCount(0, reason.length()) > 1000
+                ? reason.substring(0, reason.offsetByCodePoints(0, 1000)) : reason;
     }
 
     private String write(Map<String, Object> envelope) {

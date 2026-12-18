@@ -13,7 +13,7 @@ import java.util.UUID;
  * <p>语义与契约 {@code contracts/local/g4.md} §2 一致：
  * <ul>
  *   <li>{@code start} / {@code end} 为半开区间，必须 {@code start < end}；</li>
- *   <li>{@code roomId}、{@code seatCode}、{@code area} 为可空的精确筛选；</li>
+ *   <li>{@code roomId}、{@code seatCode}、{@code area} 为可空筛选，seatCode 为包含匹配；</li>
  *   <li>{@code socketTypes} 为空列表表示<b>未筛选</b>，不是"无插座"。
  *       这条区分只能在这一层表达，HTTP 层不允许用空值表示未筛选。</li>
  * </ul>
@@ -28,7 +28,15 @@ public record AvailabilityQuery(
         UUID roomId,
         String seatCode,
         String area,
-        List<SocketType> socketTypes) {
+        List<SocketType> socketTypes,
+        boolean availableOnly) {
+
+    /** 保留管理/诊断调用的全量原因视图。学生入口用 fromStrings 在分页前筛选。 */
+    public AvailabilityQuery(PageRequest page, Instant start, Instant end, UUID roomId, String seatCode,
+                             String area, List<SocketType> socketTypes) {
+        this(page, start, end, roomId, seatCode, area, socketTypes, false);
+    }
+
 
     public AvailabilityQuery {
         Objects.requireNonNull(page, "page 不能为空");
@@ -44,6 +52,12 @@ public record AvailabilityQuery(
         socketTypes = List.copyOf(socketTypes.stream().distinct().toList());
         seatCode = blankToNull(seatCode);
         area = blankToNull(area);
+    }
+
+    public static AvailabilityQuery fromStrings(PageRequest page, Instant start, Instant end, UUID roomId,
+                                                String seatCode, String area, List<String> socketTypes) {
+        return new AvailabilityQuery(page, start, end, roomId, seatCode, area,
+                socketTypes.stream().map(SocketType::valueOf).toList(), true);
     }
 
     public static AvailabilityQuery of(PageRequest page, Instant start, Instant end) {

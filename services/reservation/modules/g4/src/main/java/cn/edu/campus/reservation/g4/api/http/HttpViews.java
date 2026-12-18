@@ -54,13 +54,24 @@ public final class HttpViews {
      * <p>房间从未配置规则时返回 {@code version=1} 且 weekly 为空——语义是"从不开放"，
      * 与判定层 {@code OpeningCalendar.neverOpen()} 一致，不是"全天开放"。
      */
-    public record OpeningView(long version, List<WeeklyView> weekly, List<ExceptionDayView> exceptions) {
+    public record OpeningView(@com.fasterxml.jackson.annotation.JsonFormat(shape = com.fasterxml.jackson.annotation.JsonFormat.Shape.STRING) long version, List<WeeklyView> weekly, List<ExceptionDayView> exceptions) {
     }
 
-    public record WeeklyView(int weekday, int start, int end) {
+    private static String minute(int minutes) {
+        if (minutes < 0 || minutes > 1440) throw new IllegalArgumentException("无效分钟值");
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
-    public record SegmentView(int start, int end) {
+    public record WeeklyView(int weekday, String start, String end) {
+        public WeeklyView(int weekday, int start, int end) {
+            this(weekday, minute(start), minute(end));
+        }
+    }
+
+    public record SegmentView(String start, String end) {
+        public SegmentView(int start, int end) {
+            this(minute(start), minute(end));
+        }
     }
 
     public record ExceptionDayView(LocalDate date, List<SegmentView> intervals) {

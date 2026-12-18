@@ -1,0 +1,44 @@
+{
+  "case_id": "TC-UI-18-e2e",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/cfacd9e29a5b9809099731b89db5a7a22169979d5d62deeee3227772c14ff7c3-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS UI-18"
+      ],
+      "locator": "PASS UI-18",
+      "encoding": "utf8-lines",
+      "sha256": "f0d03601dca5395bd8a0de3dcdeb79b038a700b37dc28f289cdcafb428d5f917",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/ui_full_run.py",
+        "executed_at": "2026-12-17T18:39:00.998018+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "cfacd9e29a5b9809099731b89db5a7a22169979d5d62deeee3227772c14ff7c3",
+        "stack": "g1verify192"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "明确无本人历史，有前往预约入口，不报网络错误"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS UI-18"
+        ]
+      }
+    ]
+  }
+}

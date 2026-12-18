@@ -184,6 +184,8 @@ public final class OpeningCalendar {
             }
             int from = minuteOfDay(daySlice.start(), date);
             int to = minuteOfDay(daySlice.end(), date);
+            // A partial final minute still requires opening coverage up to the exclusive end.
+            if (dayStart.plusSeconds(to * 60L).isBefore(daySlice.end())) to++;
             if (!coveredBy(rangesFor(date), from, to)) {
                 return false;
             }

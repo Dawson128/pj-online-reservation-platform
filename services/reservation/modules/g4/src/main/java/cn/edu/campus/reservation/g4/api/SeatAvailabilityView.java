@@ -36,7 +36,8 @@ public record SeatAvailabilityView(
         Instant start,
         Instant end,
         boolean available,
-        List<UnavailableReason> reasons) {
+        List<UnavailableReason> reasons,
+        ResourceFactsPort.Seat seat) {
 
     public SeatAvailabilityView {
         Objects.requireNonNull(seatId, "seatId 不能为空");

@@ -1,0 +1,16 @@
+api_matrix_stale.py 094eae421224362b15dc6f80a974a0b03c0557e6fc81b37e23657ff1c7766da6
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:29:07.343015+08:00 d263826a003ae50c8c75df480d3b2bfb
+POST admin/appeals/31cedefe-afb4-4caa-9ffa-dba0a03412fe/decision 409 STATE_CONFLICT 56580cb3-988e-4469-81f3-fa112bdc7e38
+CHECK unchanged d263826a003ae50c8c75df480d3b2bfb
+POST admin/violations/4491041e-7189-4c33-99c1-a285a5b67d3b/correct 409 STATE_CONFLICT 17fdbec8-35d7-46cf-a0d4-030229de4885
+CHECK unchanged d263826a003ae50c8c75df480d3b2bfb
+CHECK terminal state prevents a second decision, including with an outdated version
+POST admin/appeals/823cb861-30d8-45fb-bb97-d13bb53f5bd8/decision 409 VERSION_CONFLICT 0c2e8c9a-4d95-440d-8987-0f78092fc32b
+CHECK unchanged f2dc918a5067b9df1b7aa7bf459c397b
+PASS P13-12
+POST admin/violations/1e4bd006-524f-4f00-9234-a0e97cd3e21a/correct 409 VERSION_CONFLICT 6b2d01fe-dfe7-494f-8b8e-fabc7224696c
+CHECK unchanged f2dc918a5067b9df1b7aa7bf459c397b
+PASS P14-11

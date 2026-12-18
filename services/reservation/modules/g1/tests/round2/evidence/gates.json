@@ -1,0 +1,37 @@
+{
+  "revision": "sha256:10cc01645e0468e2d88802da0029eef0154b968ca6c4146ee580edfbd84c3fb4",
+  "cases_passed": {
+    "api": 196,
+    "e2e": 39,
+    "integration": 194,
+    "manual": 1,
+    "operational": 8,
+    "security": 42,
+    "unit": 29
+  },
+  "checker_sha256": "a7ac70f579f798d72c81a34752040c2351b75dd42976ebf7d52cad0ef1a5c0c5",
+  "gates": {
+    "structure": {
+      "exit_code": 0,
+      "gate_met": true
+    },
+    "design": {
+      "exit_code": 0,
+      "gate_met": true
+    },
+    "execution": {
+      "exit_code": 1,
+      "gate_met": false
+    },
+    "passed": {
+      "exit_code": 1,
+      "gate_met": false
+    }
+  },
+  "counts": {
+    "designed": 489,
+    "executed": 480,
+    "passed": 480
+  },
+  "semantic_reviews_complete": true
+}

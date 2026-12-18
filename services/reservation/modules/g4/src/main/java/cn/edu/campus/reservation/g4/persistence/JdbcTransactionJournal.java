@@ -49,21 +49,21 @@ public class JdbcTransactionJournal implements TransactionJournal, OutboxQueue {
             INSERT INTO g4_outbox (
                 id, event_id, event_type, schema_version, producer, aggregate_type, aggregate_id,
                 aggregate_version, room_id, occurred_at, actor_id, actor_kind, trace_id, operation_id,
-                payload, attempt_count, next_retry_at, delivered_at)
+                payload, attempt_count, next_retry_at, delivered_at, destination)
             VALUES (
                 CAST(:id AS uuid), CAST(:eventId AS uuid), :eventType, 1, 'G4', :aggregateType,
                 CAST(:aggregateId AS uuid), :aggregateVersion, CAST(:roomId AS uuid),
                 CAST(:occurredAt AS timestamptz), CAST(:actorId AS uuid), :actorKind,
                 CAST(:traceId AS uuid), CAST(:operationId AS uuid), CAST(:payload AS jsonb),
-                0, now(), NULL)
+                0, now(), NULL, :destination)
             """;
 
     static final String SQL_CLAIM_OUTBOX = """
-            SELECT o.id, o.event_id, o.event_type, o.payload, o.attempt_count
+            SELECT o.id, o.event_id, o.event_type, o.payload, o.attempt_count, o.destination
             FROM g4_outbox o
             WHERE o.delivered_at IS NULL
               AND o.next_retry_at <= now()
-            ORDER BY o.occurred_at
+            ORDER BY o.next_retry_at, o.occurred_at, o.id
             LIMIT 1
             FOR UPDATE SKIP LOCKED
             """;
@@ -132,7 +132,11 @@ public class JdbcTransactionJournal implements TransactionJournal, OutboxQueue {
         params.put("traceId", draft.traceId());
         params.put("operationId", draft.operationId());
         params.put("payload", draft.payload());
-        jdbc.sql(SQL_INSERT_OUTBOX).params(params).update();
+        for(String destination : "ClaimInvalidated".equals(draft.eventType()) ? java.util.List.of("G6","G2") : java.util.List.of("G6")) {
+            params.put("id",UUID.randomUUID());
+            params.put("destination",destination);
+            jdbc.sql(SQL_INSERT_OUTBOX).params(params).update();
+        }
     }
 
     /** 领取必须在一个短事务内完成：先锁行，再把租约推后，避免两个 worker 领到同一条。 */
@@ -146,6 +150,7 @@ public class JdbcTransactionJournal implements TransactionJournal, OutboxQueue {
                     values.put("eventId", rs.getObject("event_id", UUID.class));
                     values.put("eventType", rs.getString("event_type"));
                     values.put("payload", rs.getString("payload"));
+                    values.put("destination", rs.getString("destination"));
                     return values;
                 })
                 .optional();
@@ -161,7 +166,7 @@ public class JdbcTransactionJournal implements TransactionJournal, OutboxQueue {
         return Optional.of(new ClaimedEvent(
                 (UUID) target.get("id"), (UUID) target.get("eventId"),
                 (String) target.get("eventType"), (String) target.get("payload"),
-                attempts == null ? 1 : attempts));
+                attempts == null ? 1 : attempts,(String)target.get("destination")));
     }
 
     @Override

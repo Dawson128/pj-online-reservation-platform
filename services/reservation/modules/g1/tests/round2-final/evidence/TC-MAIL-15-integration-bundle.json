@@ -1,0 +1,108 @@
+{
+  "case_id": "TC-MAIL-15-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/06e67e4a4a25f966ed272dd6d21f3365c0e8c5ee711b193f2f4ea0b0fcc2b93f-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS MAIL-15"
+      ],
+      "locator": "PASS MAIL-15",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "93f14640fa33e86bf2c73e75dba5d9bb2fe1fc55a35f8e9a8bbe620cdcdaad49",
+      "metadata": {
+        "command": "mvn -B -ntp -pl services/maintenance -am -Dtest=NotificationPostgresIT -Dsurefire.failIfNoSpecifiedTests=false test",
+        "executed_at": "2026-12-17T18:12:52.236683+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "06e67e4a4a25f966ed272dd6d21f3365c0e8c5ee711b193f2f4ea0b0fcc2b93f",
+        "stack": "g1verify180"
+      }
+    },
+    {
+      "adapter_validation": {
+        "label": "deadline",
+        "script": "deadline.py",
+        "script_sha256": "7b92d8b698feb6f315ac49715576a3c9b02020e601e0b38cd1075797a81733b0",
+        "original": "services/reservation/modules/g1/tests/round2/mail_deadline.py",
+        "original_sha256": "88f1fecb1726edd9de3326e8f95e23c41f16527b6511c6b8938024fee0dfbd6d",
+        "transform": "exact allowlisted text transform",
+        "runtime_hash_captured": true,
+        "attestation": null
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/7d514dc89644df35c030f8739003d53cef76ed35a76559ade0b1de4813224e6a-lines.json",
+      "meta": null,
+      "markers": [
+        "MAIL-15 before recovery DATA BLOCKED",
+        "MAIL-15 before recovery UNKNOWN BLOCKED"
+      ],
+      "locator": "MAIL-15 before recovery DATA BLOCKED",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "observed_snapshot": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+      "encoding": "utf8-lines",
+      "sha256": "3a5feb122f2a2e4f2a0554ff50857c7ffd8d0aa4377d982a21cd5952f5272ec2",
+      "metadata": {
+        "command": "python3 -Bu \"$X/deadline.py\"",
+        "executed_at": "2026-12-17T18:13:04.181076+08:00",
+        "exit_code": 0,
+        "revision": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "after": "sha256:97afb1b0b443c3a2a44ef1a7b6002d5f3872cb2c2bacfffc3b1e8217e42d143f",
+        "sha256": "7d514dc89644df35c030f8739003d53cef76ed35a76559ade0b1de4813224e6a",
+        "stack": "g1verify180"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "恢复前两条路由即为 BLOCKED，清单有可读原因且 needsAttention=true。各投递保持 3 次、下一次为 15 分钟后，恢复后模拟 6 分钟时仍可见，两表的下次时间一致且尚未到期，尝试仍为 3 次。收到同账户成功信号后各补送一次并消警。"
+    },
+    {
+      "id": "A2",
+      "expected": "第 260 秒时各仍是 3 次且保留原结果，第四、五次各退避 60 分钟，第六次后 FAILED 且无下次时间，最后结果仍区分 UNKNOWN 和 FAILED，无第七次投递。"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS MAIL-15"
+        ]
+      },
+      {
+        "proof": 1,
+        "markers": [
+          "MAIL-15 before recovery DATA BLOCKED",
+          "MAIL-15 before recovery UNKNOWN BLOCKED"
+        ]
+      }
+    ],
+    "A2": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS MAIL-15"
+        ]
+      },
+      {
+        "proof": 1,
+        "markers": [
+          "MAIL-15 before recovery DATA BLOCKED",
+          "MAIL-15 before recovery UNKNOWN BLOCKED"
+        ]
+      }
+    ]
+  }
+}

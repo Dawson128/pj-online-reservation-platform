@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-MAIL-12-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/6c210320b7ce74c80c4cc482089c235bbd73229a61dbb0f548446f1ebd55280f-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS MAIL-12"
+      ],
+      "locator": "PASS MAIL-12",
+      "revision_scope": {
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "path": "backend-projection.json"
+      },
+      "encoding": "utf8-lines",
+      "sha256": "45c9b729eea2eabeef1878e1ce29dd44a95ba054f24d0a14ce156ed11e547a09",
+      "metadata": {
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/retry_probe.py",
+        "executed_at": "2026-12-17T18:08:55.164070+08:00",
+        "exit_code": 0,
+        "revision": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "after": "sha256:8a0ed0df5dc27c5ddf6fe84b68dce5d0a0b1f6bb14b6a21cf8dc4992ce7bf062",
+        "sha256": "6c210320b7ce74c80c4cc482089c235bbd73229a61dbb0f548446f1ebd55280f",
+        "stack": "g1verify181"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "首次尝试失败后即 FAILED，尝试总数为 1，无自动重试"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS MAIL-12"
+        ]
+      }
+    ]
+  }
+}

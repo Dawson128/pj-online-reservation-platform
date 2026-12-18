@@ -1,0 +1,28 @@
+original 119f80a022a39d20421788f93c79cb9f90488e182a70d1417e653253b3f5a26e mvn -B -ntp -o -pl services/reservation -am test
+original exit 0
+xml dca979a622c9db238d78ce77d453dedc3b73ee4803a05f0d6295b8b0ac2146ec {'{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation': 'https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd', 'version': '3.0.2', 'name': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.099', 'tests': '46', 'errors': '0', 'skipped': '0', 'failures': '0', 'flakes': '0'}
+{'name': 'window(String, String, Status)[1]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} []
+{'name': 'window(String, String, Status)[2]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} []
+{'name': 'window(String, String, Status)[3]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[4]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[5]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[6]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} []
+mutant a43372505124011943ca1325c025a434a537d29d2cac87efc0072295a2224c3e mvn -B -ntp -o -pl services/reservation -am test
+mutant exit 1
+xml 02d9f4102f079a34efae2d6b81a02dffa89a2595db2fdbfc80638fa65b761e47 {'{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation': 'https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd', 'version': '3.0.2', 'name': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.052', 'tests': '46', 'errors': '0', 'skipped': '0', 'failures': '1', 'flakes': '0'}
+{'name': 'window(String, String, Status)[1]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[2]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[3]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[4]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} ['expected: <CANCELLED_NO_SHOW> but was: <CHECKED_IN>']
+{'name': 'window(String, String, Status)[5]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} []
+{'name': 'window(String, String, Status)[6]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+restored 119f80a022a39d20421788f93c79cb9f90488e182a70d1417e653253b3f5a26e mvn -B -ntp -o -pl services/reservation -am test
+restored exit 0
+xml 2423ec7a8ccb2f30ddf30b3d449cb8f7ca90f6060df233d9a49e579152b69b64 {'{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation': 'https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd', 'version': '3.0.2', 'name': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.054', 'tests': '46', 'errors': '0', 'skipped': '0', 'failures': '0', 'flakes': '0'}
+{'name': 'window(String, String, Status)[1]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[2]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[3]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[4]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+{'name': 'window(String, String, Status)[5]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.001'} []
+{'name': 'window(String, String, Status)[6]', 'classname': 'cn.edu.campus.reservation.g1.domain.ReservationLifecycleTest', 'time': '0.0'} []
+PASS P07-31

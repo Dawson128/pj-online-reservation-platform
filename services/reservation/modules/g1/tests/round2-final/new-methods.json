@@ -1,0 +1,80 @@
+{
+  "H01": [
+    "ReservationBasisIT#H01_historicalOpening"
+  ],
+  "H02": [
+    "ReservationBasisIT#H02_splitOpening"
+  ],
+  "H03": [
+    "ReservationBasisIT#H03_closedDay"
+  ],
+  "H04": [
+    "ReservationBasisIT#H04_repair"
+  ],
+  "H05": [
+    "ReservationBasisIT#H05_whole"
+  ],
+  "H06": [
+    "ReservationBasisIT#H06_overlap"
+  ],
+  "H07": [
+    "ReservationBasisIT#H07_releasedHistory"
+  ],
+  "H08": [
+    "ReservationBasisIT#H08_midnight"
+  ],
+  "H09": [
+    "ReservationBasisIT#H09_scope"
+  ],
+  "H10": [
+    "ReservationBasisIT#H10_recompute"
+  ],
+  "H11": [
+    "ReservationBasisIT#H11_cancelledHistory"
+  ],
+  "H12": [
+    "ReservationBasisIT#H12_snapshot"
+  ],
+  "C01": [
+    "ReservationFinalRegressionIT#C01_userCancellation"
+  ],
+  "C02": [
+    "ReservationFinalRegressionIT#C02_noShow"
+  ],
+  "C03": [
+    "ReservationFinalRegressionIT#C03_systemCancellation"
+  ],
+  "C04": [
+    "ReservationFinalRegressionIT#C04_mixed"
+  ],
+  "C05": [
+    "ReservationFinalRegressionIT#C05_completed"
+  ],
+  "C06": [
+    "ReservationFinalRegressionIT#C06_corrected"
+  ],
+  "C07": [
+    "ReservationFinalRegressionIT#C07_checkedCancellation"
+  ],
+  "C08": [
+    "ReservationFinalRegressionIT#C08_future"
+  ],
+  "C09": [
+    "ReservationFinalRegressionIT#C09_pages"
+  ],
+  "R01": [
+    "ReservationFinalRegressionIT#R01_completedRepeat"
+  ],
+  "R02": [
+    "ReservationFinalRegressionIT#R02_cancelledRepeat[ALL]"
+  ],
+  "R03": [
+    "ReservationFinalRegressionIT#R03_completedCancel"
+  ],
+  "R04": [
+    "ReservationFinalRegressionIT#R04_otherUser"
+  ],
+  "H13": [
+    "ReservationBasisIT#H13_inputBoundaries"
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  "test sha256 b2f34342f27cd3a270d5fee6cea664ebe92547450b2bca6a85c44f1a3440f016 instrumented 9865031a46f138f2caedd1cb41298eaf8ae2a6d2670bafbb0222aa8e644bd27e\n",
+  "worker 50bdf6bfc14e1c972c50416fd3473f0ee0e3fd21876458040e34af33d6352219 probe 7b92d8b698feb6f315ac49715576a3c9b02020e601e0b38cd1075797a81733b0\n",
+  "MAIL-15 before recovery DATA BLOCKED visible, attempts=3 delay=900 event=c54af207-4a24-4200-a7f6-d4847ce32fb1\n",
+  "MAIL-15 before recovery UNKNOWN BLOCKED visible, attempts=3 delay=900 event=45c1505d-f90b-47f0-a5ef-49fa1bc375ae\n",
+  "MAIL-15 verified 2 visible BLOCKED routes at +360s, deadlines retained\n",
+  "PASS MAIL-15\n",
+  "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.09 s -- in cn.edu.campus.maintenance.g6.NotificationPostgresIT\n",
+  "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0\n",
+  "[INFO] BUILD SUCCESS\n"
+]

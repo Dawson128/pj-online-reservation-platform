@@ -43,7 +43,7 @@ final class ClaimCommandValidation {
         if (reason == null || reason.isBlank()) {
             throw new IllegalArgumentException("reason 不能为空");
         }
-        if (reason.length() > 1000) {
+        if (reason.codePointCount(0,reason.length()) > 1000) {
             throw new IllegalArgumentException("reason 长度不得超过 1000");
         }
     }

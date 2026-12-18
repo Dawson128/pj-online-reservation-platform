@@ -71,7 +71,7 @@ class JdbcIdempotentWritesIT {
                 new AnnotationTransactionAttributeSource()));
         executor = (IdempotentWriteExecutor) factory.getProxy();
         var master = new ResourceMasterCoordinator(writes, JSON);
-        var release = new AdminRestrictionService(writes, queries, new JdbcTransactionJournal(jdbc), CLOCK);
+        var release = new AdminRestrictionService(writes, queries, new JdbcTransactionJournal(jdbc), CLOCK,new cn.edu.campus.reservation.g4.application.G4EventFactory(JSON));
         g5=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
         g5.createContext("/internal/departments/",exchange->{
             g5Calls.incrementAndGet();

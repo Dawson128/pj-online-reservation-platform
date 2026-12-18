@@ -36,6 +36,25 @@ class ResourceChangeViewTest {
     // 反序列化
     // ------------------------------------------------------------------
 
+    @Test void openingUsesContractClockForWeeklyAndExceptionDays() {
+        String body="""
+                {"weekly":[{"weekday":1,"start":"08:05","end":"24:00"}],
+                 "exceptions":[{"date":"2026-12-20","intervals":[{"start":"00:00","end":"10:30"}]}]}
+                """;
+        var parsed=mapper.readValue(body, ResourceChangeView.OpeningInput.class);
+        assertEquals(485, parsed.weekly().getFirst().start());
+        assertEquals(1440, parsed.weekly().getFirst().end());
+        assertEquals(630, parsed.exceptions().getFirst().intervals().getFirst().end());
+        for (String invalid:List.of("8:05","24:00","24:01","12:60","08:05:00","480")) {
+            assertThrows(RuntimeException.class, () -> mapper.readValue(body.replace("08:05",invalid),
+                    ResourceChangeView.OpeningInput.class));
+            assertThrows(RuntimeException.class, () -> mapper.readValue(body.replace("00:00",invalid),
+                    ResourceChangeView.OpeningInput.class));
+        }
+        assertThrows(RuntimeException.class, () -> mapper.readValue(body.replace("\"08:05\"","485"),
+                ResourceChangeView.OpeningInput.class));
+    }
+
     @Test
     @DisplayName("四种 kind 都能反序列化到对应子类型")
     void deserializesAllKinds() {
@@ -49,7 +68,7 @@ class ResourceChangeViewTest {
                         """.formatted(SEAT), ResourceChangeView.class));
         assertInstanceOf(ResourceChangeView.OpeningReplace.class,
                 mapper.readValue("""
-                        {"kind":"OPENING_REPLACE","opening":{"weekly":[{"weekday":1,"start":480,"end":1320}],"exceptions":[]}}
+                        {"kind":"OPENING_REPLACE","opening":{"weekly":[{"weekday":1,"start":"08:00","end":"22:00"}],"exceptions":[]}}
                         """, ResourceChangeView.class));
         assertInstanceOf(ResourceChangeView.Restrict.class,
                 mapper.readValue("""

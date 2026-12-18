@@ -80,6 +80,11 @@ public interface ResourceWriteRepository {
     void insertHistory(UUID claimId, UUID eventId, ClaimState state, Instant effectiveAt,
                        Instant processedAt, String reason, UUID operationId, long sourceVersion);
 
+    default void insertAuditedHistory(UUID claimId, UUID eventId, ClaimState state, Instant effectiveAt,
+            Instant processedAt, String reason, UUID operationId, long sourceVersion, UUID auditEventId) {
+        throw new UnsupportedOperationException("Audited history is required for PERSONAL");
+    }
+
     /** 推进来源游标；只增不减。 */
     void upsertCursor(SourceType sourceType, UUID sourceId, UUID roomId, long maxVersion);
 

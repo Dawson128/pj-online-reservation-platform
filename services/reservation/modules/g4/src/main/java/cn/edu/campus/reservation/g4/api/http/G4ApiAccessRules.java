@@ -78,4 +78,17 @@ public class G4ApiAccessRules {
     public ApiAccessRule g4ClaimHistory() {
         return ApiAccessRule.anyOf(MODULE, "GET", "/api/m1/admin/claims/{id}/history", TRACE, "audit:read");
     }
+
+    @Bean public ApiAccessRule g4UpdateRoom() {
+        return new ApiAccessRule(MODULE, "PATCH", "/api/m1/admin/rooms/{id}", MANAGE);
+    }
+    @Bean public ApiAccessRule g4UpdateSeat() {
+        return new ApiAccessRule(MODULE, "PATCH", "/api/m1/admin/seats/{id}", MANAGE);
+    }
+    @Bean public ApiAccessRule g4Opening() {
+        return new ApiAccessRule(MODULE, "PUT", "/api/m1/admin/rooms/{id}/opening-rules", MANAGE);
+    }
+    @Bean public ApiAccessRule g4Restrict() {
+        return new ApiAccessRule(MODULE, "POST", "/api/m1/admin/rooms/{id}/restrictions", MANAGE);
+    }
 }

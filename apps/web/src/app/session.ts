@@ -29,18 +29,24 @@ async function restore(force = false): Promise<void> {
   if (restoring) return restoring;
   if (!force && state.phase !== 'unknown' && state.phase !== 'unavailable') return;
   const revision = state.revision;
-  state.phase = 'loading';
+  // A background check must not tear down a pending write. While unavailable
+  // the shell hides and disables the mounted view until this identity is verified.
+  if (!state.principal) state.phase = 'loading';
   restoring = (async () => {
     try {
       const principal = principalFrom(await request<unknown>('/api/m2/auth/me'));
       if (revision !== state.revision) return;
+      if (state.principal && state.principal.userId !== principal.userId) {
+        clear('security');
+        return;
+      }
       state.principal = principal;
       state.phase = 'authenticated';
       state.error = '';
     } catch (error) {
       if (revision !== state.revision) return;
       if (error instanceof ApiError && error.status === 401) clear();
-      else { state.principal = null; state.phase = 'unavailable'; state.error = errorMessage(error); }
+      else { state.phase = 'unavailable'; state.error = errorMessage(error); }
     }
   })().finally(() => { restoring = undefined; });
   return restoring;

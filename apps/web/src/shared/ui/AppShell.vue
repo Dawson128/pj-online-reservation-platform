@@ -6,7 +6,8 @@ import { canManageSystem, session } from '../../app/session';
 import ErrorNotice from './ErrorNotice.vue';
 const router = useRouter();
 const principal = computed(() => session.state.principal);
-const visibleNavigation = computed(() => navigation.filter(item => !item.systemManager || canManageSystem()));
+const visibleNavigation = computed(() => navigation.filter(item => (!item.systemManager || canManageSystem())
+  && (!item.action || principal.value?.grants.some(g => g.action === item.action))));
 const exiting = ref(false);
 const error = ref<unknown>(null);
 async function exit(): Promise<void> {
@@ -32,3 +33,8 @@ async function exit(): Promise<void> {
     <footer class="main-footer"><span>校园资源服务平台</span><span>共享校园空间，让每一份资源各尽其用。</span></footer>
   </div>
 </template>
+
+<style scoped>
+.main-navigation { overflow-x:auto; scrollbar-width:thin }
+.main-navigation a.active::after { bottom:0 }
+</style>

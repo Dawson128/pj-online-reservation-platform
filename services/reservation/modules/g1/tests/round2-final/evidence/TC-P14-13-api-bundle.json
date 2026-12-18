@@ -1,0 +1,44 @@
+{
+  "case_id": "TC-P14-13-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/62af21b2232bd5783962519b2e031dcd1cbbb53bd86a3bb25cc6e041d8b536f0-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P14-13"
+      ],
+      "locator": "PASS P14-13",
+      "encoding": "utf8-lines",
+      "sha256": "7011683af954b6e49d4d478ce7f264365ad6572056c4e70b7c72f1fed0d93751",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/reviews.py",
+        "executed_at": "2026-12-17T18:38:26.410484+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "62af21b2232bd5783962519b2e031dcd1cbbb53bd86a3bb25cc6e041d8b536f0",
+        "stack": "g1verify217"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "400 VALIDATION_ERROR"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P14-13"
+        ]
+      }
+    ]
+  }
+}

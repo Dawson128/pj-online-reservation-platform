@@ -1,6 +1,9 @@
 package cn.edu.campus.reservation.g4.api.http;
 
+import cn.edu.campus.reservation.g4.application.PersonalLedger;
 import cn.edu.campus.reservation.g4.application.TracedClaim;
+import cn.edu.campus.reservation.g4.domain.model.ClaimState;
+import cn.edu.campus.reservation.g4.domain.model.SourceType;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimDetail;
 import cn.edu.campus.reservation.g4.persistence.ResourceRows.HistoryRow;
 
@@ -22,6 +25,7 @@ final class ClaimViews {
 
     static HttpViews.ClaimView of(TracedClaim traced) {
         ClaimDetail claim = traced.claim();
+        boolean personal = claim.sourceType() == SourceType.PERSONAL;
         return new HttpViews.ClaimView(
                 claim.id(),
                 Long.toString(claim.version()),
@@ -36,20 +40,26 @@ final class ClaimViews {
                 claim.effectiveAt(),
                 claim.releasedAt(),
                 claim.reason(),
-                claim.releaseReason(),
+                personal ? PersonalLedger.visibleReleaseReason(claim.releaseReason()) : claim.releaseReason(),
                 Long.toString(claim.sourceVersion()),
                 claim.operationId(),
-                historyOf(traced.history()));
+                historyOf(traced.history(), personal));
     }
 
     static List<HttpViews.ClaimHistoryView> historyOf(List<HistoryRow> rows) {
+        // P15 的历史在读取时已经按来源过滤。
+        return historyOf(rows, false);
+    }
+
+    private static List<HttpViews.ClaimHistoryView> historyOf(List<HistoryRow> rows, boolean personal) {
         return rows.stream()
                 .map(row -> new HttpViews.ClaimHistoryView(
                         row.eventId(),
                         row.state().name(),
                         row.effectiveAt(),
                         row.processedAt(),
-                        row.reason(),
+                        personal && row.state() == ClaimState.RELEASED
+                                ? PersonalLedger.visibleReleaseReason(row.reason()) : row.reason(),
                         row.operationId(),
                         row.auditEventId(),
                         Long.toString(row.sourceVersion())))

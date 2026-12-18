@@ -1,0 +1,82 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------< cn.edu.campus:maintenance-service >------------------
+[INFO] Building maintenance-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- build-helper:3.6.1:add-source (module-sources) @ maintenance-service ---
+[INFO] Source directory: <repo>/services/maintenance/modules/g3/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/modules/g6/src/main/java added.
+[INFO] Source directory: <repo>/services/maintenance/integration/src/main/java added.
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ maintenance-service ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 1 resource from ../../db/m3 to target/classes/db/migration
+[INFO] Copying 2 resources from ../../contracts/events/g5 to target/classes/g6/events
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ maintenance-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- build-helper:3.6.1:add-test-source (module-tests) @ maintenance-service ---
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g3/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/modules/g6/src/test/java added.
+[INFO] Test Source directory: <repo>/services/maintenance/integration/src/test/java added.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ maintenance-service ---
+[INFO] skip non existing resourceDirectory <repo>/services/maintenance/src/test/resources
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ maintenance-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 5 source files with javac [debug parameters release 21] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ maintenance-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running cn.edu.campus.maintenance.g6.NotificationPostgresIT
+17:13:12.878 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:53474/pj_g6_notify_it_test (PostgreSQL 17.9)
+17:13:12.911 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Schema history table "public"."flyway_schema_history" does not exist yet
+17:13:12.913 [main] INFO org.flywaydb.core.internal.command.DbValidate -- Successfully validated 1 migration (execution time 00:00.009s)
+17:13:12.923 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "public"."flyway_schema_history" ...
+17:13:12.953 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "public": << Empty Schema >>
+17:13:12.960 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "public" to version "20261216.085700.6.001 - G6 notification"
+17:13:12.977 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Successfully applied 1 migration to schema "public", now at version v20261216.085700.6.001 (execution time 00:00.010s)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.279 s <<< FAILURE! -- in cn.edu.campus.maintenance.g6.NotificationPostgresIT
+[ERROR] cn.edu.campus.maintenance.g6.NotificationPostgresIT.G6_POSTGRES_concurrentReceiptBudgetCrashRecoveryAndManualRetry -- Time elapsed: 2.268 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: SMTP recovered but 15 minute backoff prevented recovery ==> expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:152)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:590)
+	at cn.edu.campus.maintenance.g6.NotificationPostgresIT.smtpRecoveryAfterTemporaryRefusal(NotificationPostgresIT.java:221)
+	at cn.edu.campus.maintenance.g6.NotificationPostgresIT.G6_POSTGRES_concurrentReceiptBudgetCrashRecoveryAndManualRetry(NotificationPostgresIT.java:157)
+
+[INFO]
+[INFO] Results:
+[INFO]
+[ERROR] Failures:
+[ERROR]   NotificationPostgresIT.G6_POSTGRES_concurrentReceiptBudgetCrashRecoveryAndManualRetry:157->smtpRecoveryAfterTemporaryRefusal:221 SMTP recovered but 15 minute backoff prevented recovery ==> expected: <1> but was: <0>
+[INFO]
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.883 s
+[INFO] Finished at: 2026-12-16T17:13:15+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project maintenance-service: There are test failures.
+[ERROR]
+[ERROR] See <repo>/services/maintenance/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR]
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

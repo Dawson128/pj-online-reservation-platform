@@ -1,0 +1,9 @@
+/api/m2/auth/login 200
+/api/m1/admin/appeals/f7e4703d-d3e7-4a9e-bfeb-c169dc922d95/decision 403 FORBIDDEN
+/api/m1/rooms/ef500d17-0002-48aa-9860-000b7f74dbfd/display-code 404 NOT_FOUND
+PASS denied at filter and controller: 2 distinct targets stored in G6 under SYSTEM
+Matched G1 -> G4 -> G6 history events 30
+/api/m2/auth/login 200
+PASS SYSTEM alone cannot inspect a room event
+/api/m2/auth/login 200
+PASS G6-P06 returned the actual audit event by history ID

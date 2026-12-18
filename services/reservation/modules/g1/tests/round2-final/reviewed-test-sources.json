@@ -1,0 +1,6 @@
+{
+  "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationBasisIT.java": "5be31d033b2555597eb6cf0264c5cb31e742a71a42860354842f3465397a9676",
+  "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationFinalRegressionIT.java": "0ac6f97170345acc4723d5ad8fdb0652ff8f0cdc2d7c095668a7deaa2cf897da",
+  "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationFinalScenario.java": "28be37df0cde19d3ff03ee74150f3ee09b6d2362bdeb22b79a72b91e3b5090da",
+  "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/http/ReservationStatisticsIT.java": "7dfb33e73725b1a6671d771dfceb4060dfb7114c4f6167b80f9205e4d039836c"
+}

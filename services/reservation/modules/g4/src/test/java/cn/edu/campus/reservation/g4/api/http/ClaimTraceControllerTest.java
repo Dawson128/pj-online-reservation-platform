@@ -14,6 +14,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
@@ -74,7 +76,32 @@ class ClaimTraceControllerTest {
                 .andExpect(jsonPath("$.data.items.length()").value(1))
                 .andExpect(jsonPath("$.data.items[0].state").value("RELEASED"))
                 .andExpect(jsonPath("$.data.items[0].history.length()").value(1))
+                .andExpect(jsonPath("$.data.items[0].releaseReason").value("检修完成"))
+                .andExpect(jsonPath("$.data.items[0].history[0].reason").value("检修完成"))
                 .andExpect(jsonPath("$.data.total").value(1));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"合成测试取消说明,个人预约已释放", "本人取消附加说明,个人预约已释放", "本人取消,本人取消",
+            "未签到取消,未签到取消", "系统取消,系统取消", "到期完成,到期完成"})
+    @DisplayName("A1-04 个人台账与内嵌历史只保留固定释放原因")
+    void personalReleaseCategories(String stored, String expected) throws Exception {
+        Instant now = Instant.parse("2026-12-20T02:00:00Z");
+        ClaimDetail claim = new ClaimDetail(CLAIM, 2L, ROOM, UUID.randomUUID(), SourceType.PERSONAL,
+                UUID.randomUUID(), now.plusSeconds(3600), now.plusSeconds(7200), ClaimState.RELEASED,
+                now.minusSeconds(30), now, "个人预约", stored, 2L, UUID.randomUUID(), now, now);
+        var row = new HistoryRow(UUID.randomUUID(), ClaimState.RELEASED, now, now, stored,
+                claim.operationId(), UUID.randomUUID(), 2L);
+        when(service.searchClaims(any(), eq(ROOM), any(), any(), any(), any(), any(), any()))
+                .thenReturn(PageResult.of(List.of(new TracedClaim(claim, List.of(row))), PageRequest.firstPage(), 1));
+
+        mvc.perform(get("/api/m1/admin/rooms/{id}/claims", ROOM).with(asTracer())
+                        .param("start", "2026-12-20T00:00:00Z")
+                        .param("end", "2026-12-21T00:00:00Z"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].releaseReason").value(expected))
+                .andExpect(jsonPath("$.data.items[0].history[0].reason").value(expected))
+                .andExpect(jsonPath("$.data.items[0].history[0].sourceVersion").value("2"));
     }
 
     @Test

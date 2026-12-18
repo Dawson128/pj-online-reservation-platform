@@ -1,0 +1,8 @@
+[
+  "identity probe 05cfc9dbf8b6b329ca7ff960052c4e77bb9ea38ec3744626adbcc40c41414e22\n",
+  "2026-12-17 18:40:05 200 /api/m1/reservation-rules 8599eff9-ea40-4cf4-958a-dfe165424f15 \n",
+  "CHECK switched identity 1280 writes=1 old form absent\n",
+  "2026-12-17 18:40:07 200 /api/m1/reservation-rules a0e89b57-41ad-4271-b348-c0f94591d95a \n",
+  "CHECK switched identity 390 writes=1 old form absent\n",
+  "PASS UI-32\n"
+]

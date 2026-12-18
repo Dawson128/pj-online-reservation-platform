@@ -4,6 +4,8 @@ import cn.edu.campus.reservation.g4.domain.model.ImpactSubject;
 import cn.edu.campus.reservation.g4.domain.model.ImpactWindow;
 import cn.edu.campus.reservation.g4.domain.model.OpeningCalendar;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import java.time.Instant;
@@ -93,7 +95,7 @@ public sealed interface ResourceChangeView {
             return "ROOM_UPDATE|" + patchCanonical(values, FIELDS);
         }
 
-        UUID requireDeptIdIfProvided() {
+        public UUID requireDeptIdIfProvided() {
             Object raw = values.get("deptId");
             if (raw == null) {
                 return null;
@@ -186,7 +188,7 @@ public sealed interface ResourceChangeView {
             if (reason.isBlank()) {
                 throw new IllegalArgumentException("reason 不能为空白");
             }
-            if (reason.length() > 1000) {
+            if (reason.codePointCount(0, reason.length()) > 1000) {
                 throw new IllegalArgumentException("reason 长度不能超过 1000");
             }
             if (end != null && !start.isBefore(end)) {
@@ -400,8 +402,20 @@ public sealed interface ResourceChangeView {
         }
     }
 
-    /** 周规则输入。分钟制，与契约 {@code Weekly} 一致。 */
+    private static int minute(String text) {
+        if ("24:00".equals(text)) return OpeningCalendar.FULL_DAY_END_MINUTE;
+        if (text == null || !text.matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]"))
+            throw new IllegalArgumentException("开放时刻必须为 HH:mm");
+        return 60 * Integer.parseInt(text.substring(0,2)) + Integer.parseInt(text.substring(3));
+    }
+
+    /** HTTP 使用 HH:mm，内部规则与摘要统一用分钟数。 */
     public record HttpViewsWeekly(int weekday, int start, int end) {
+        @JsonCreator(mode=JsonCreator.Mode.PROPERTIES)
+        public static HttpViewsWeekly fromJson(@JsonProperty("weekday") int weekday,
+                @JsonProperty("start") String start, @JsonProperty("end") String end) {
+            return new HttpViewsWeekly(weekday, minute(start), minute(end));
+        }
         public HttpViewsWeekly {
             if (weekday < 1 || weekday > 7) {
                 throw new IllegalArgumentException("weekday 必须在 1..7");
@@ -425,6 +439,10 @@ public sealed interface ResourceChangeView {
 
     /** 单日区间输入。 */
     public record HttpViewsSegment(int start, int end) {
+        @JsonCreator(mode=JsonCreator.Mode.PROPERTIES)
+        public static HttpViewsSegment fromJson(@JsonProperty("start") String start, @JsonProperty("end") String end) {
+            return new HttpViewsSegment(minute(start), minute(end));
+        }
         public HttpViewsSegment {
             if (start < 0 || end > OpeningCalendar.FULL_DAY_END_MINUTE || start >= end) {
                 throw new IllegalArgumentException("区间非法：" + start + "-" + end);

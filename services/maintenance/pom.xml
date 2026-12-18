@@ -2,9 +2,15 @@
   <modelVersion>4.0.0</modelVersion>
   <parent><groupId>cn.edu.campus</groupId><artifactId>campus-platform</artifactId><version>0.1.0-SNAPSHOT</version><relativePath>../../pom.xml</relativePath></parent>
   <artifactId>maintenance-service</artifactId>
-  <dependencies><dependency><groupId>cn.edu.campus</groupId><artifactId>auth-client</artifactId><version>${project.version}</version></dependency></dependencies>
+  <dependencies><dependency><groupId>cn.edu.campus</groupId><artifactId>auth-client</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>com.networknt</groupId><artifactId>json-schema-validator</artifactId><version>1.5.6</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-mail</artifactId></dependency>
+    <dependency><groupId>org.eclipse.angus</groupId><artifactId>angus-mail</artifactId></dependency>
+  </dependencies>
   <build>
-    <resources><resource><directory>src/main/resources</directory></resource><resource><directory>../../db/m3</directory><targetPath>db/migration</targetPath><includes><include>**/*.sql</include></includes></resource></resources>
+    <resources><resource><directory>src/main/resources</directory></resource><resource><directory>../../db/m3</directory><targetPath>db/migration</targetPath><includes><include>**/*.sql</include></includes></resource>
+      <resource><directory>../../contracts/events/g5</directory><targetPath>g6/events</targetPath><includes><include>IncomingNotificationEvent.schema.json</include><include>notification-registry.json</include></includes></resource>
+    </resources>
     <plugins>
       <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
       <plugin><groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version><executions>

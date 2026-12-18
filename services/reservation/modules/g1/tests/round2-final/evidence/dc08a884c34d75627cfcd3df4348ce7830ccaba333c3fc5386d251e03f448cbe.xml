@@ -1,0 +1,26 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="1.634" tests="23" errors="0" skipped="0" failures="0">
+  <testcase name="due_02_lateScanDoesNotInflateUsage" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.055">
+    </testcase>
+  <testcase name="l02_07_badOwner" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.042" />
+  <testcase name="p07_08_fiveWrongThenThrottled" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.06" />
+  <testcase name="due_03_checkedInCompletesAtEnd" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.045" />
+  <testcase name="l02_05_badRoom" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.036" />
+  <testcase name="l02_03_dueUsesLatestAfterConcurrentCheckIn" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.039" />
+  <testcase name="p07_03_exactDeadlineRechecksIndependently" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.041" />
+  <testcase name="l02_02_retryAfterEndCompletesAtOriginalEnd" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.048" />
+  <testcase name="p06_01_lastMillisecondCancellation" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.045" />
+  <testcase name="p07_07_todayAcceptedAtMidnight" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.046" />
+  <testcase name="p07_01_firstInstant" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.043" />
+  <testcase name="l02_04_badReservation" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.037" />
+  <testcase name="p07_06_yesterdayRejectedAtMidnight" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.054" />
+  <testcase name="p08_03_concurrentManagersShareEncryptedCode" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.051" />
+  <testcase name="due_01_atDeadline" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.034" />
+  <testcase name="l02_01_waitForRoomThenRefreshTime" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.067" />
+  <testcase name="p08_04_randomCollisionGeneratesAnotherCandidate" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.044" />
+  <testcase name="l02_06_badSeat" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.061" />
+  <testcase name="due_04_twoScannersOnlyOneTransition" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.155" />
+  <testcase name="p07_29_otherRoomDoesNotClearCooldown" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.096" />
+  <testcase name="p07_28_otherUserDoesNotClearCooldown" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.119" />
+  <testcase name="p07_05_yesterdayStillValidBeforeMidnight" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.063" />
+  <testcase name="p07_02_finalMillisecond" classname="cn.edu.campus.reservation.integration.ReservationDeadlineIT" time="0.065" />
+</testsuite>

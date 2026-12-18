@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "x-review-status": "PENDING_OWNER_REVIEW",
+  "x-source": "需求文档v2 §3.2、§6.4；技术文档v2 §4.3、G5-P19、G1-P16",
+  "$id": "urn:pj:g1:ConfigValues:v1",
+  "title": "G1 个人预约参数",
+  "x-owner-group": "G1",
+  "required": [
+    "reservationAdvanceDays",
+    "reservationMaxHours"
+  ],
+  "properties": {
+    "reservationMaxHours": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 4,
+      "title": "个人预约时长上限",
+      "description": "只约束新个人预约，已有合法预约保留原规则。",
+      "x-unit": "小时",
+      "x-owner-group": "G1"
+    },
+    "reservationAdvanceDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7,
+      "default": 7,
+      "title": "个人预约提前天数",
+      "description": "新个人预约可提前申请的天数。",
+      "x-unit": "天",
+      "x-owner-group": "G1"
+    }
+  }
+}

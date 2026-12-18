@@ -1,0 +1,15 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.991" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="correctedAndActiveViolationsRemainSeparate" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.288" />
+  <testcase name="futureDayHasOnlyCounts" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.065" />
+  <testcase name="disabledSeatDoesNotSubtractTimeFromOtherSeats" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.028" />
+  <testcase name="maintenancePreservesUsedMinutes(String, int, String)[1]" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.108" />
+  <testcase name="maintenancePreservesUsedMinutes(String, int, String)[2]" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.092" />
+  <testcase name="currentDisabledRoomStillHasHistoricalOpening" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.028" />
+  <testcase name="checkedSeatAndEmptySeatOnSeparateHistoryPages" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.092" />
+  <testcase name="failedSecondDirectoryPageCannotReturnPartialCount" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.024" />
+  <testcase name="failedSecondSlicePageCannotReturnPartialUsage" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.028" />
+  <testcase name="closedDayStillHasRow" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.03" />
+  <testcase name="currentDayTruncatedAtSnapshotTime" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.075" />
+  <testcase name="catalogAndRowPaginationShareOneRepeatableRead" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.041" />
+  <testcase name="overlappingRestrictionsAcrossPagesCountOnlyOnce" classname="cn.edu.campus.reservation.g1.http.ReservationStatisticsIT" time="0.026" />
+</testsuite>

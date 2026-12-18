@@ -1,0 +1,26 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationChangesIT" time="3.482" tests="23" errors="0" skipped="0" failures="0">
+  <testcase name="l03_17_confirmSeatClosure" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.765">
+    </testcase>
+  <testcase name="p03_35_oneMillisecondBeyondAdvanceLimit" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.085" />
+  <testcase name="p01_02_disabledSeatNotCounted" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.129" />
+  <testcase name="p03_41_repairCoversNewSeat" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.082" />
+  <testcase name="l06_06_changedTargetInvalidatesPreview" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.123" />
+  <testcase name="p03_21_repairAfterSearch" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.072" />
+  <testcase name="p03_05_wholeBlocksPersonal" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.056" />
+  <testcase name="l06_08_currentDepartmentsOverrideOriginalSnapshots" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.143" />
+  <testcase name="p02_07_independentRestrictions" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.139" />
+  <testcase name="p03_22_openingReducedAfterSearch" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.114" />
+  <testcase name="p02_06_availabilityBeforePagination" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.471" />
+  <testcase name="l03_16_confirmRoomClosure" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.071" />
+  <testcase name="p03_07_configUnavailable" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.014" />
+  <testcase name="p01_03_repairReasonAndNoSeats" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.019" />
+  <testcase name="p03_09_midnightPartiallyClosed" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.02" />
+  <testcase name="l03_18_confirmPartialOpening" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.074" />
+  <testcase name="l06_07_expiredFactsAfterLockRequireFreshAttempt" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.062" />
+  <testcase name="p03_34_exactAdvanceLimit" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.024" />
+  <testcase name="p03_19_roomDisabledAfterSearch" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.034" />
+  <testcase name="l06_09_unrelatedOpeningChange" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.051" />
+  <testcase name="p03_20_seatDisabledAfterSearch" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.044" />
+  <testcase name="p03_04_personalBlocksWhole" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.035" />
+  <testcase name="p03_40_wholeCoversNewSeat" classname="cn.edu.campus.reservation.integration.ReservationChangesIT" time="0.035" />
+</testsuite>

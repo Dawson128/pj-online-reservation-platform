@@ -66,6 +66,9 @@ public class ImpactPreviewService {
     /** G4-P06 响应里 {@code impacts} 的最大条数；超出部分走 P07 分页。 */
     public static final int PREVIEW_PAGE_SIZE = 100;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ChangePlanner planner;
+
     private final ResourceQueryRepository queries;
     private final ImpactPreviewRepository previews;
     private final ImpactCalculator calculator = new ImpactCalculator();
@@ -98,7 +101,6 @@ public class ImpactPreviewService {
      * @throws RoomNotFoundException 房间不存在（越权与不存在<b>都返回 404</b>，不泄露存在性）
      * @throws StaleResourceVersionException 请求里的 {@code expectedVersion} 不是当前版本
      */
-    @Transactional
     public PreviewResult preview(CampusPrincipal principal, UUID roomId,
                                  long expectedVersion, ResourceChangeView change) {
         Objects.requireNonNull(principal, "principal 不能为空");
@@ -119,9 +121,11 @@ public class ImpactPreviewService {
         // 语义翻译要在写任何东西之前：非法变更（如 RESTRICT 的 end<=start）直接 400
         ImpactSubject subject = change.toSubject(now);
 
-        List<LedgerEntry> entries = toLedgerEntries(queries.findAllActiveClaims(roomId));
-        List<ImpactedClaim> impacts = calculator.evaluate(entries, subject, now);
-        String digest = ChangeDigest.of(change);
+        var facts = planner == null ? null : planner.prepare(principal, roomId, change);
+        List<ImpactedClaim> impacts = planner == null
+                ? calculator.evaluate(toLedgerEntries(queries.findAllActiveClaims(roomId)), subject, now)
+                : planner.plan(principal, room, change, clock.instant(), facts);
+        String digest = planner == null ? ChangeDigest.of(change) : planner.digest(change, facts);
 
         UUID token = UUID.randomUUID();
         Instant expiresAt = now.plus(TOKEN_TTL);
@@ -176,7 +180,7 @@ public class ImpactPreviewService {
     // 转换
     // ------------------------------------------------------------------
 
-    private static List<LedgerEntry> toLedgerEntries(List<ClaimRecord> records) {
+    static List<LedgerEntry> toLedgerEntries(List<ClaimRecord> records) {
         List<LedgerEntry> entries = new ArrayList<>(records.size());
         for (ClaimRecord record : records) {
             // 维修/管理员限制本身不是"被取消的对象"，直接跳过，避免下游处理空结束时刻

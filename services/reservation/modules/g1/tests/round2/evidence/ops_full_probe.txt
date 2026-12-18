@@ -1,0 +1,24 @@
+ops_full_probe.py 41113b9a80aa71bde3a557473a84cd1673cc8ccbfc38bab23b434040796edfbe
+CHECK OPS-02 local image web sha256:dc23a39f848e7bd73f7d9d88884000ce54572ecb019cc6ac8a9ad12820b1be73
+CHECK OPS-02 local image reservation sha256:e542dc5d5db4d2253e9d014222bdd2d930d1244346533d5dff90a00083ae8a7c
+CHECK OPS-02 local image approval sha256:51e05d1a396f89837b666ff8697bb96daf02d18c87aeba76eabb6a1abc52398a
+CHECK OPS-02 local image maintenance sha256:f78d0ad689b5049e524a404593ff6a60d7a1065c31ebf66f2442995669b761e7
+CHECK OPS-02 m1 migration 20261216.103857.1.002
+CHECK OPS-02 m2 migration 20261103.072532.5.006
+CHECK OPS-02 m3 migration 20261216.085700.6.001
+CHECK OPS-02 runtime web available=false commit=null tag=null digest=null trace=1e27b21f-4f03-473c-a204-da3eb78a3ee8
+CHECK OPS-02 runtime reservation available=false commit=null tag=null digest=null trace=1e27b21f-4f03-473c-a204-da3eb78a3ee8
+CHECK OPS-02 runtime approval available=false commit=null tag=null digest=null trace=1e27b21f-4f03-473c-a204-da3eb78a3ee8
+CHECK OPS-02 runtime maintenance available=false commit=null tag=null digest=null trace=1e27b21f-4f03-473c-a204-da3eb78a3ee8
+CHECK OPS-02 before reservation /actuator/health/liveness 200 UP
+CHECK OPS-02 before reservation /actuator/health/readiness 401 no access
+CHECK OPS-02 before reservation /actuator/health 401 no access
+ Container g1verify64-postgres-1 Paused
+CHECK OPS-02 database-paused reservation /actuator/health/liveness 200 UP
+CHECK OPS-02 database-paused reservation /actuator/health/readiness 401 no access
+CHECK OPS-02 database-paused reservation /actuator/health 401 no access
+ Container g1verify64-postgres-1 Unpaused
+CHECK OPS-02 after reservation /actuator/health/liveness 200 UP
+CHECK OPS-02 after reservation /actuator/health/readiness 401 no access
+CHECK OPS-02 after reservation /actuator/health 401 no access
+GAP OPS-02 requires the actual deployment manifest and dependency-aware version probes

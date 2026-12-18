@@ -119,6 +119,7 @@ public class JdbcImpactPreviewRepository implements ImpactPreviewRepository {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void insertPreview(PreviewRow preview, List<ItemRow> items) {
         Map<String, Object> header = new HashMap<>();
         header.put("id", preview.id());

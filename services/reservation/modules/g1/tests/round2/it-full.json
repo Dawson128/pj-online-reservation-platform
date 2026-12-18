@@ -1,0 +1,323 @@
+{
+  "AUTH-05": [
+    "ReservationScopeIT#auth_05_restartCandidateScan"
+  ],
+  "AUTH-06": [
+    "ReservationScopeIT#auth_06_secondVersionChangeFailsClosed"
+  ],
+  "AUTH-07": [
+    "ReservationScopeIT#auth_07_expiredAfterWaitingReauthorizesOutsideLock"
+  ],
+  "AUTH-08": [
+    "ReservationScopeIT#auth_08_managementDetailFailsWhenG4FactsUnavailable"
+  ],
+  "DUE-01": [
+    "ReservationDeadlineIT#due_01_atDeadline"
+  ],
+  "DUE-02": [
+    "ReservationDeadlineIT#due_02_lateScanDoesNotInflateUsage"
+  ],
+  "DUE-03": [
+    "ReservationDeadlineIT#due_03_checkedInCompletesAtEnd"
+  ],
+  "DUE-04": [
+    "ReservationDeadlineIT#due_04_twoScannersOnlyOneTransition"
+  ],
+  "DUE-8": [
+    "ReservationScanIT#due_8_backgroundNoShow"
+  ],
+  "DUE-9": [
+    "ReservationScanIT#due_9_backgroundCompletion"
+  ],
+  "L01-01": [
+    "ReservationJointIT#l01_01_commitBothSides"
+  ],
+  "L01-02": [
+    "ReservationJointIT#l01_02_wrongDigestCannotCommit"
+  ],
+  "L01-03": [
+    "ReservationJointIT#l01_03_abortBeforeClaimInsert"
+  ],
+  "L01-04": [
+    "ReservationJointIT#l01_04_independentRoomsProgressWhileFirstLocked"
+  ],
+  "L02-01": [
+    "ReservationDeadlineIT#l02_01_waitForRoomThenRefreshTime"
+  ],
+  "L02-02": [
+    "ReservationDeadlineIT#l02_02_retryAfterEndCompletesAtOriginalEnd"
+  ],
+  "L02-03": [
+    "ReservationDeadlineIT#l02_03_dueUsesLatestAfterConcurrentCheckIn"
+  ],
+  "L02-04": [
+    "ReservationDeadlineIT#l02_04_badReservation"
+  ],
+  "L02-05": [
+    "ReservationDeadlineIT#l02_05_badRoom"
+  ],
+  "L02-06": [
+    "ReservationDeadlineIT#l02_06_badSeat"
+  ],
+  "L02-07": [
+    "ReservationDeadlineIT#l02_07_badOwner"
+  ],
+  "L03-01": [
+    "ReservationRepairIT#l03_01_repairBothStatusesInOneRoomOnly"
+  ],
+  "L03-02": [
+    "ReservationRepairIT#l03_02_abortOnLastReleaseRollsBackBothBatches"
+  ],
+  "L03-03": [
+    "ReservationRepairIT#l03_03_lastReleaseBlocksVisibilityUntilBothBatchesCommit"
+  ],
+  "L03-04": [
+    "ReservationRepairIT#l03_04_futureRestrictionEffectiveAtConfirmation"
+  ],
+  "L03-05": [
+    "ReservationRepairIT#l03_05_completedBeforeRepair"
+  ],
+  "L03-06": [
+    "ReservationRepairIT#l03_06_oldRepairDoesNotReviveAfterRelease"
+  ],
+  "L03-07": [
+    "ReservationRepairIT#l03_07_cancelWinsThenRepair"
+  ],
+  "L03-08": [
+    "ReservationRepairIT#l03_08_repairWinsThenCancel"
+  ],
+  "L03-09": [
+    "ReservationRepairIT#l03_09_repairBeforeEarlyScan"
+  ],
+  "L03-10": [
+    "ReservationRepairIT#l03_10_earlyScanBeforeRepair"
+  ],
+  "L03-11": [
+    "ReservationRepairIT#l03_11_repairBeforeExactScan"
+  ],
+  "L03-12": [
+    "ReservationRepairIT#l03_12_exactScanBeforeRepair"
+  ],
+  "L03-13": [
+    "ReservationRepairIT#l03_13_repairBeforeLateScan"
+  ],
+  "L03-14": [
+    "ReservationRepairIT#l03_14_lateScanBeforeRepair"
+  ],
+  "L03-15": [
+    "ReservationRepairIT#l03_15_onlyDisabledSeatIsAffected"
+  ],
+  "L03-16": [
+    "ReservationChangesIT#l03_16_confirmRoomClosure"
+  ],
+  "L03-17": [
+    "ReservationChangesIT#l03_17_confirmSeatClosure"
+  ],
+  "L03-18": [
+    "ReservationChangesIT#l03_18_confirmPartialOpening"
+  ],
+  "L06-01": [
+    "ReservationRepairIT#l06_01_managerReadsOnlyThisRoom"
+  ],
+  "L06-02": [
+    "ReservationRepairIT#l06_02_dueCannotReadCandidates"
+  ],
+  "L06-03": [
+    "ReservationRepairIT#l06_03_repairCannotReadAnotherRoom"
+  ],
+  "L06-04": [
+    "ReservationRepairIT#l06_04_boundRepairUsesLockTimeAndWholeRoom"
+  ],
+  "L06-05": [
+    "ReservationRepairIT#l06_05_managerCursorAcross101ConsecutiveBookings"
+  ],
+  "L06-06": [
+    "ReservationChangesIT#l06_06_changedTargetInvalidatesPreview"
+  ],
+  "L06-07": [
+    "ReservationChangesIT#l06_07_expiredFactsAfterLockRequireFreshAttempt"
+  ],
+  "L06-08": [
+    "ReservationChangesIT#l06_08_currentDepartmentsOverrideOriginalSnapshots"
+  ],
+  "L06-09": [
+    "ReservationChangesIT#l06_09_unrelatedOpeningChange"
+  ],
+  "L07-01": [
+    "ReservationJointIT#l07_01_locatorNeedsNoLocks"
+  ],
+  "L07-02": [
+    "ReservationJointIT#l07_02_otherOwnerGetsNoFacts"
+  ],
+  "L07-03": [
+    "ReservationJointIT#l07_03_missingBeforeAnyRoomLock"
+  ],
+  "L07-04": [
+    "ReservationJointIT#l07_04_storageFailureAbortsCancel"
+  ],
+  "L08-01": [
+    "ReservationJointIT#l08_01_probeCommitsNoBusinessFactsAndUnlocks"
+  ],
+  "L08-02": [
+    "ReservationJointIT#l08_02_replayAfter25hSurvivesConfigOutage"
+  ],
+  "L08-03": [
+    "ReservationJointIT#l08_03_changedEndAfter25hConflicts"
+  ],
+  "L08-04": [
+    "ReservationJointIT#l08_04_probeIsScopedByActor"
+  ],
+  "L08-05": [
+    "ReservationJointIT#l08_05_simultaneousRequestsAfterAbsentProbes"
+  ],
+  "P01-02": [
+    "ReservationChangesIT#p01_02_disabledSeatNotCounted"
+  ],
+  "P01-03": [
+    "ReservationChangesIT#p01_03_repairReasonAndNoSeats"
+  ],
+  "P02-06": [
+    "ReservationChangesIT#p02_06_availabilityBeforePagination"
+  ],
+  "P02-07": [
+    "ReservationChangesIT#p02_07_independentRestrictions"
+  ],
+  "P03-04": [
+    "ReservationChangesIT#p03_04_personalBlocksWhole"
+  ],
+  "P03-05": [
+    "ReservationChangesIT#p03_05_wholeBlocksPersonal"
+  ],
+  "P03-07": [
+    "ReservationChangesIT#p03_07_configUnavailable"
+  ],
+  "P03-09": [
+    "ReservationChangesIT#p03_09_midnightPartiallyClosed"
+  ],
+  "P03-19": [
+    "ReservationChangesIT#p03_19_roomDisabledAfterSearch"
+  ],
+  "P03-20": [
+    "ReservationChangesIT#p03_20_seatDisabledAfterSearch"
+  ],
+  "P03-21": [
+    "ReservationChangesIT#p03_21_repairAfterSearch"
+  ],
+  "P03-22": [
+    "ReservationChangesIT#p03_22_openingReducedAfterSearch"
+  ],
+  "P03-34": [
+    "ReservationChangesIT#p03_34_exactAdvanceLimit"
+  ],
+  "P03-35": [
+    "ReservationChangesIT#p03_35_oneMillisecondBeyondAdvanceLimit"
+  ],
+  "P03-40": [
+    "ReservationChangesIT#p03_40_wholeCoversNewSeat"
+  ],
+  "P03-41": [
+    "ReservationChangesIT#p03_41_repairCoversNewSeat"
+  ],
+  "P06-01": [
+    "ReservationDeadlineIT#p06_01_lastMillisecondCancellation"
+  ],
+  "P07-01": [
+    "ReservationDeadlineIT#p07_01_firstInstant"
+  ],
+  "P07-02": [
+    "ReservationDeadlineIT#p07_02_finalMillisecond"
+  ],
+  "P07-03": [
+    "ReservationDeadlineIT#p07_03_exactDeadlineRechecksIndependently"
+  ],
+  "P07-05": [
+    "ReservationDeadlineIT#p07_05_yesterdayStillValidBeforeMidnight"
+  ],
+  "P07-06": [
+    "ReservationDeadlineIT#p07_06_yesterdayRejectedAtMidnight"
+  ],
+  "P07-07": [
+    "ReservationDeadlineIT#p07_07_todayAcceptedAtMidnight"
+  ],
+  "P07-08": [
+    "ReservationDeadlineIT#p07_08_fiveWrongThenThrottled"
+  ],
+  "P07-28": [
+    "ReservationDeadlineIT#p07_28_otherUserDoesNotClearCooldown"
+  ],
+  "P07-29": [
+    "ReservationDeadlineIT#p07_29_otherRoomDoesNotClearCooldown"
+  ],
+  "P08-03": [
+    "ReservationDeadlineIT#p08_03_concurrentManagersShareEncryptedCode"
+  ],
+  "P08-04": [
+    "ReservationDeadlineIT#p08_04_randomCollisionGeneratesAnotherCandidate"
+  ],
+  "P08-05": [
+    "ReservationRotationIT#p08_05_midnightFailureRaisesSchedulerErrorThenReadRepairs"
+  ],
+  "P15-10": [
+    "ReservationScopeIT#p15_10_repeatableDirectoryAndSlicesWhenRulesChange"
+  ],
+  "P15-23": [
+    "ReservationScopeIT#p15_23_singleGrantMatchesDirectoryAndRecords"
+  ],
+  "P15-24": [
+    "ReservationScopeIT#p15_24_registrationAndClosureDates"
+  ],
+  "P15-25": [
+    "ReservationScopeIT#p15_25_lateNoShowQuarterOfOpenHour"
+  ],
+  "P16-02": [
+    "ReservationScopeIT#p16_02_newLimitsKeepExistingSnapshot"
+  ],
+  "P16-03": [
+    "ReservationScopeIT#p16_03_noFallbackWhenConfigurationOffline"
+  ],
+  "P17-01": [
+    "ReservationScopeIT#p17_01_sortedDirectoryContainsHistoricalRoomsOnly"
+  ],
+  "P17-02": [
+    "ReservationScopeIT#p17_02_registrationAtNextMidnightExcluded"
+  ],
+  "P17-03": [
+    "ReservationScopeIT#p17_03_departmentTransferRevokesHistoricalVisibility"
+  ],
+  "L03-19": [
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[1]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[2]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[3]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[4]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[5]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[6]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[7]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[8]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[9]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[10]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[11]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[12]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[13]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[14]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[15]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[16]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[17]",
+    "ReservationOrderingIT#scanMaintenanceCheckIn(int, String)[18]"
+  ],
+  "L03-20": [
+    "ReservationOrderingIT#threeWritersUseTimeAfterRoomLock(int)[1]",
+    "ReservationOrderingIT#threeWritersUseTimeAfterRoomLock(int)[2]",
+    "ReservationOrderingIT#threeWritersUseTimeAfterRoomLock(int)[3]"
+  ],
+  "P03-44": [
+    "ReservationOrderingIT#wholeSettlesUnscannedAfterLock(boolean)[1]",
+    "ReservationOrderingIT#wholeSettlesUnscannedAfterLock(boolean)[2]"
+  ],
+  "P03-45": [
+    "ReservationOrderingIT#wholeAndPersonalCompeteForRoom(String)[1]",
+    "ReservationOrderingIT#wholeAndPersonalCompeteForRoom(String)[2]"
+  ],
+  "P15-26": [
+    "ReservationStatisticsIT#disabledSeatDoesNotSubtractTimeFromOtherSeats"
+  ]
+}

@@ -104,12 +104,6 @@ public class G4OutboxDispatcher implements SmartLifecycle {
             return;
         }
         try {
-            Optional<URI> base = origin();
-            String token = environment.getProperty("G6_SERVICE_G4_TOKEN");
-            if (base.isEmpty() || token == null || token.length() < 32 || token.length() > 256) {
-                // 未配置传输：保持事件在箱内，不做无意义的失败计数
-                return;
-            }
             long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
             for (int sent = 0; sent < 20 && running.get()
                     && System.nanoTime() < deadline - Duration.ofSeconds(3).toNanos(); sent++) {
@@ -118,7 +112,14 @@ public class G4OutboxDispatcher implements SmartLifecycle {
                 if (claimed.isEmpty()) {
                     return;
                 }
-                deliver(base.get(), token, claimed.get());
+                var event=claimed.get();
+                var base=origin(event.destination());
+                String token=environment.getProperty(event.destination()+"_SERVICE_G4_TOKEN");
+                if(base.isEmpty()||token==null||token.isBlank()||token.length()<32||token.length()>256){
+                    retryLater(event,MAX_BACKOFF_SECONDS);
+                    continue;
+                }
+                deliver(base.get(),token,event);
             }
         } catch (RuntimeException failure) {
             // 只记类型，不记正文与凭据，避免把令牌或业务数据写进日志
@@ -132,7 +133,7 @@ public class G4OutboxDispatcher implements SmartLifecycle {
         int status;
         String body = null;
         try {
-            HttpRequest request = HttpRequest.newBuilder(base.resolve("/internal/events"))
+            HttpRequest request = HttpRequest.newBuilder(base.resolve("G2".equals(event.destination()) ? "/internal/integration-events" : "/internal/events"))
                     .timeout(Duration.ofSeconds(5))
                     .header("Authorization", "Bearer " + token)
                     .header("Content-Type", "application/json")
@@ -157,7 +158,7 @@ public class G4OutboxDispatcher implements SmartLifecycle {
             // 对端明确拒绝：重排到较远的时间，保留数据供人工排查，不当作成功
             LOG.log(System.Logger.Level.WARNING,
                     "G4 事件被对端拒绝：" + event.eventType() + " status=" + status);
-            retryLater(event, 3600);
+            retryLater(event, MAX_BACKOFF_SECONDS);
             return;
         }
         retryLater(event, backoffSeconds(event.attempts()));
@@ -171,7 +172,9 @@ public class G4OutboxDispatcher implements SmartLifecycle {
         try {
             var envelope = json.readTree(body);
             String eventId = envelope.path("data").path("eventId").asString(null);
-            return event.eventId().toString().equals(eventId);
+            var data=envelope.path("data");
+            return event.eventId().toString().equals(eventId) && data.path("accepted").isBoolean()
+                    && data.path("accepted").asBoolean() && data.path("duplicate").isBoolean();
         } catch (RuntimeException invalidReceipt) {
             return false;
         }
@@ -187,8 +190,9 @@ public class G4OutboxDispatcher implements SmartLifecycle {
         transaction.executeWithoutResult(s -> queue.scheduleRetry(event.outboxId(), event.attempts(), next));
     }
 
-    private Optional<URI> origin() {
-        String value = environment.getProperty("G6_BASE_URL");
+    private Optional<URI> origin(String destination) {
+        if(!Set.of("G2","G6").contains(destination)) return Optional.empty();
+        String value = environment.getProperty(destination+"_BASE_URL");
         if (value == null) {
             return Optional.empty();
         }

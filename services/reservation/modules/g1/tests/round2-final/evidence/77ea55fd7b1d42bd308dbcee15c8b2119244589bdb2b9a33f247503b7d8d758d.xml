@@ -1,0 +1,6 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationScanIT" time="122.785" tests="2" errors="0" skipped="0" failures="0">
+  <testcase name="due_9_backgroundCompletion" classname="cn.edu.campus.reservation.integration.ReservationScanIT" time="61.364">
+    </testcase>
+  <testcase name="due_8_backgroundNoShow" classname="cn.edu.campus.reservation.integration.ReservationScanIT" time="61.421">
+    </testcase>
+</testsuite>

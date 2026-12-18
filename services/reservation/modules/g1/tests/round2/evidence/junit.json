@@ -1,0 +1,1208 @@
+{
+  "ReservationRulesTest": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/http/ReservationRulesTest.java",
+    "sha256": "29ead2daee4124f5cc8342c83a5a7ed0ca40fe25b4428373cdbfc12ce07b784d",
+    "xml_sha256": "db8a339c3af79dde00c62eb7c8882e01713619f37212f8a885a43bde512636b6",
+    "methods": [
+      {
+        "name": "P02_01",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.004"
+      },
+      {
+        "name": "P13_01",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.003"
+      },
+      {
+        "name": "P13_02",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P14_01",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "P15_01",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.002"
+      },
+      {
+        "name": "P15_02",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "P15_03",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P15_04",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P15_05",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P15_06",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P15_07",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P15_08",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P13_18_P14_17",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.005"
+      },
+      {
+        "name": "auditUsesRegisteredOperationAtBothDenialStages",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.003"
+      },
+      {
+        "name": "maintenanceConfirmationAndPlannedOverlapAreDistinct",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P13_20_P14_19",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.003"
+      },
+      {
+        "name": "P13_19_P14_18",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.006"
+      },
+      {
+        "name": "P15_20_P17_12",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "P15_19_P17_11",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "P15_overlap",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P13_terminal",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P13_21_P14_20",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.002"
+      },
+      {
+        "name": "E01_02",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "E02_02",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "E02_03",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      },
+      {
+        "name": "E02_04",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.0"
+      },
+      {
+        "name": "P01_minuteContract",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationRulesTest",
+        "time": "0.001"
+      }
+    ]
+  },
+  "ReservationIntentTest": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/ReservationIntentTest.java",
+    "sha256": "73d586df6b4b93338ee63349e7afbd079fe635da379c50a1ae5c641d3fbebda7",
+    "xml_sha256": "d7953b3311e6b01abc9427bbaa5222883d9f18a2b93d54128ab43c20c353f0a7",
+    "methods": [
+      {
+        "name": "L01_02",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationIntentTest",
+        "time": "0.004"
+      }
+    ]
+  },
+  "ReservationConcurrencyIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationConcurrencyIT.java",
+    "sha256": "cb628237c8a200f1eefa916968ba699f7bccb925b867e8c19f692bbc55d3fd97",
+    "xml_sha256": "be494c3815ca39c6cc3f1864eb36ee3fb191ebf993ce3ef4288ccfe9342b99bc",
+    "methods": [
+      {
+        "name": "failedLedgerHistoryRollsBackIntentAndReservationThenSameKeySucceeds",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.191"
+      },
+      {
+        "name": "a4_04_wholeSettlesOverduePersonalAndTechnicalFailureRollsBackBoth",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.291"
+      },
+      {
+        "name": "sameKeyAfterTwoAbsentProbesReplaysEvenAfterCancellation",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.213"
+      },
+      {
+        "name": "twoStudentsCannotOccupyTheSameSeatButAdjacentTimesAreAllowed",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.21"
+      },
+      {
+        "name": "a4_04_checkedInStillBlocksWholeButIndependentNoShowCommits",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.182"
+      },
+      {
+        "name": "lastRepairBatchFailureRollsBackBothPagesThenRetryCancelsExactly101",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "8.006"
+      },
+      {
+        "name": "oneUserCannotBookOverlappingTimesAcrossRooms",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.267"
+      },
+      {
+        "name": "invalidTimePrecedesSeatConflictAndDoesNotCreateIntent",
+        "classname": "cn.edu.campus.reservation.integration.ReservationConcurrencyIT",
+        "time": "0.188"
+      }
+    ]
+  },
+  "JdbcReservationIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/JdbcReservationIT.java",
+    "sha256": "213fe4dbc46e98d7d7dff7c5091406f02197a5f9ea6a408e85c0cd76fe99178e",
+    "xml_sha256": "fc4832b2e61683947823289a3ce6d1c7329fd6003ce8102d744420ec3c40a8c0",
+    "methods": [
+      {
+        "name": "atomicWriteAndLongTermReplay",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.232"
+      },
+      {
+        "name": "receiptRequiredAndManualRetryKeepsEvent",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.272"
+      },
+      {
+        "name": "codeProtectedAndErrorsPersistAcrossRollback",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.221"
+      },
+      {
+        "name": "unavailableBackoffAndRecoveryKeepsOriginalEnvelope",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.373"
+      },
+      {
+        "name": "dueAndMaintenanceAreIdempotent",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.19"
+      },
+      {
+        "name": "forbiddenBlocksWithDistinctErrorAndRetainsEvent",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.129"
+      },
+      {
+        "name": "firstSuccessfulReceiptStartsPersistentFiveMinuteBudget",
+        "classname": "cn.edu.campus.reservation.g1.application.JdbcReservationIT",
+        "time": "0.34"
+      }
+    ]
+  },
+  "ReservationCheckinIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/ReservationCheckinIT.java",
+    "sha256": "8117e2dedf9a711474a8b7f6af6b8f67de223461c195bdba8352f8cee5964c36",
+    "xml_sha256": "b5f601055db03261ce27e3ca86a5194cb0d949a8f2cd9cad2a4dffe4680dd82d",
+    "methods": [
+      {
+        "name": "previousDayCodeAt2345",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.095"
+      },
+      {
+        "name": "edgesOfWindow(String, int)[1]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.085"
+      },
+      {
+        "name": "edgesOfWindow(String, int)[2]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.049"
+      },
+      {
+        "name": "checkInWaitsForReservationLockAndRereadsClock",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.089"
+      },
+      {
+        "name": "checkedInFinishesExactlyAtEnd",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.061"
+      },
+      {
+        "name": "concurrentDisplayCreatesOneEncryptedCode",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.043"
+      },
+      {
+        "name": "delayedCompetingScannersReleaseOnceAtDeadline",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.07"
+      },
+      {
+        "name": "rotateAtMidnightWithoutAcceptingStaleCode",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.103"
+      },
+      {
+        "name": "oldDueSnapshotDoesNotOverrideCheckInAndRetrySettlesAtEnd",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.169"
+      },
+      {
+        "name": "cooldownEndsFiveMinutesAfterFifthFailure",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.155"
+      },
+      {
+        "name": "checkInAuditLinksTransitionAndOmitsSecret",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.058"
+      },
+      {
+        "name": "exactDeadlineThenIndependentSettlement",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationCheckinIT",
+        "time": "0.122"
+      }
+    ]
+  },
+  "ReservationMaintenanceIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/ReservationMaintenanceIT.java",
+    "sha256": "9a61af04adf4d2b8648806f73259a77eb79b6f91dbccf3fa0a0ab7a93eb7ddd7",
+    "xml_sha256": "01c35f937bdd3a7d43182287213452e964d48b88fc37b850de96dda8fed6a343",
+    "methods": [
+      {
+        "name": "lastMillisecondCancellationSurvivesMaintenanceAndScan",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.13"
+      },
+      {
+        "name": "staleLocatorFieldsRollback(String, int)[1]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.059"
+      },
+      {
+        "name": "staleLocatorFieldsRollback(String, int)[2]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.056"
+      },
+      {
+        "name": "staleLocatorFieldsRollback(String, int)[3]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.036"
+      },
+      {
+        "name": "staleLocatorFieldsRollback(String, int)[4]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.042"
+      },
+      {
+        "name": "departmentGrantCannotBeUsedWithAnUnboundOrDifferentRoomDepartment",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.03"
+      },
+      {
+        "name": "cursorOnMaintenanceTargets",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.05"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[1]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.16"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[2]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.093"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[3]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.102"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[4]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.088"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[5]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.085"
+      },
+      {
+        "name": "maintenanceAndDeadlineCommute(String, long, boolean, String, int)[6]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.084"
+      },
+      {
+        "name": "failureOnLastOf101RollsBackFirst100ThenRetries",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.647"
+      },
+      {
+        "name": "firstMaintenanceSourceSurvivesAnotherRestrictionAndUserAttempt",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.062"
+      },
+      {
+        "name": "checkedInAtEndCompletesBeforeMaintenance",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationMaintenanceIT",
+        "time": "0.088"
+      }
+    ]
+  },
+  "ReservationReminderIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/ReservationReminderIT.java",
+    "sha256": "02d9102f7c23b31504c151931a35edb04cc3b68d0cb6bbb49a0b24cd6807d22e",
+    "xml_sha256": "cd0705b30251cfee67d06c3cf0ba4b55f9f9157e71c8e94ca8b85c496b07bf8c",
+    "methods": [
+      {
+        "name": "bothReminderWindowsPersistIndependentKeysAcrossRescans",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.114"
+      },
+      {
+        "name": "stateChangeRevokesQueuedNoticeAndSuppressesLate(String, String)[1]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.091"
+      },
+      {
+        "name": "stateChangeRevokesQueuedNoticeAndSuppressesLate(String, String)[2]",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.061"
+      },
+      {
+        "name": "createdOneMillisecondLateDoesNotCatchUpEarlyReminder",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.045"
+      },
+      {
+        "name": "eventForAnotherReservationDoesNotAuthorizeNotice",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.042"
+      },
+      {
+        "name": "expiredLateReminderNeverEnqueued",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReminderIT",
+        "time": "0.031"
+      }
+    ]
+  },
+  "ReservationReplayIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/application/ReservationReplayIT.java",
+    "sha256": "383a4c37a21802fe9808c249084bbca19bdaf380fdb98094248dbb97746a5104",
+    "xml_sha256": "b1adb3f410f64f2fde53633f6f13a62bf8f668bb261646368a25cea75462f9d2",
+    "methods": [
+      {
+        "name": "freshCacheAndLongTermReplayAreDifferent",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReplayIT",
+        "time": "0.077"
+      },
+      {
+        "name": "bothProbedAbsentBeforeOneCommitted",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReplayIT",
+        "time": "0.069"
+      },
+      {
+        "name": "differentEndAfterCacheExpiration",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReplayIT",
+        "time": "0.093"
+      },
+      {
+        "name": "intentBelongsToActor",
+        "classname": "cn.edu.campus.reservation.g1.application.ReservationReplayIT",
+        "time": "0.062"
+      }
+    ]
+  },
+  "ReservationStatisticsIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/http/ReservationStatisticsIT.java",
+    "sha256": "92af5cc488c30902e7151a9b81f8c82772093650c9d32d6623090b3d4807d3cd",
+    "xml_sha256": "7844192794c4ec3120877f77879911ecbfec14a81c5ce9ef8ccc8723618878e6",
+    "methods": [
+      {
+        "name": "correctedAndActiveViolationsRemainSeparate",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.395"
+      },
+      {
+        "name": "futureDayHasOnlyCounts",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.064"
+      },
+      {
+        "name": "disabledSeatDoesNotSubtractTimeFromOtherSeats",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.055"
+      },
+      {
+        "name": "maintenancePreservesUsedMinutes(String, int, String)[1]",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.192"
+      },
+      {
+        "name": "maintenancePreservesUsedMinutes(String, int, String)[2]",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.183"
+      },
+      {
+        "name": "currentDisabledRoomStillHasHistoricalOpening",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.048"
+      },
+      {
+        "name": "checkedSeatAndEmptySeatOnSeparateHistoryPages",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.193"
+      },
+      {
+        "name": "failedSecondDirectoryPageCannotReturnPartialCount",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.053"
+      },
+      {
+        "name": "failedSecondSlicePageCannotReturnPartialUsage",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.052"
+      },
+      {
+        "name": "closedDayStillHasRow",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.052"
+      },
+      {
+        "name": "currentDayTruncatedAtSnapshotTime",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.121"
+      },
+      {
+        "name": "catalogAndRowPaginationShareOneRepeatableRead",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.063"
+      },
+      {
+        "name": "overlappingRestrictionsAcrossPagesCountOnlyOnce",
+        "classname": "cn.edu.campus.reservation.g1.http.ReservationStatisticsIT",
+        "time": "0.046"
+      }
+    ]
+  },
+  "ReservationChangesIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationChangesIT.java",
+    "sha256": "3493780a4991f580ccad6bec0951d0feac75494b8209cba2e19fe7b372d8ff94",
+    "xml_sha256": "4869a52a2ee005969b78491bc1f248954baa4fa6e612563ddfd97d5770553b86",
+    "methods": [
+      {
+        "name": "l03_17_confirmSeatClosure",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.175"
+      },
+      {
+        "name": "p03_35_oneMillisecondBeyondAdvanceLimit",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.022"
+      },
+      {
+        "name": "p01_02_disabledSeatNotCounted",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.036"
+      },
+      {
+        "name": "p03_41_repairCoversNewSeat",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.038"
+      },
+      {
+        "name": "l06_06_changedTargetInvalidatesPreview",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.069"
+      },
+      {
+        "name": "p03_21_repairAfterSearch",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.041"
+      },
+      {
+        "name": "p03_05_wholeBlocksPersonal",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.035"
+      },
+      {
+        "name": "l06_08_currentDepartmentsOverrideOriginalSnapshots",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.067"
+      },
+      {
+        "name": "p02_07_independentRestrictions",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.071"
+      },
+      {
+        "name": "p03_22_openingReducedAfterSearch",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.054"
+      },
+      {
+        "name": "p02_06_availabilityBeforePagination",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.245"
+      },
+      {
+        "name": "l03_16_confirmRoomClosure",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.076"
+      },
+      {
+        "name": "p03_07_configUnavailable",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.017"
+      },
+      {
+        "name": "p01_03_repairReasonAndNoSeats",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.023"
+      },
+      {
+        "name": "p03_09_midnightPartiallyClosed",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.029"
+      },
+      {
+        "name": "l03_18_confirmPartialOpening",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.077"
+      },
+      {
+        "name": "l06_07_expiredFactsAfterLockRequireFreshAttempt",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.058"
+      },
+      {
+        "name": "p03_34_exactAdvanceLimit",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.025"
+      },
+      {
+        "name": "p03_19_roomDisabledAfterSearch",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.035"
+      },
+      {
+        "name": "l06_09_unrelatedOpeningChange",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.041"
+      },
+      {
+        "name": "p03_20_seatDisabledAfterSearch",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.04"
+      },
+      {
+        "name": "p03_04_personalBlocksWhole",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.026"
+      },
+      {
+        "name": "p03_40_wholeCoversNewSeat",
+        "classname": "cn.edu.campus.reservation.integration.ReservationChangesIT",
+        "time": "0.034"
+      }
+    ]
+  },
+  "ReservationDeadlineIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationDeadlineIT.java",
+    "sha256": "6587dc3d35908f98ba2482d48197507b3eb0dfe435fc9eaa6f4696db43eda541",
+    "xml_sha256": "ea2a548ad76dc36179c40f6499a7812e5c96182d3821fa153ef4ce9278277d4a",
+    "methods": [
+      {
+        "name": "due_02_lateScanDoesNotInflateUsage",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.057"
+      },
+      {
+        "name": "l02_07_badOwner",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.041"
+      },
+      {
+        "name": "p07_08_fiveWrongThenThrottled",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.057"
+      },
+      {
+        "name": "due_03_checkedInCompletesAtEnd",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.039"
+      },
+      {
+        "name": "l02_05_badRoom",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.032"
+      },
+      {
+        "name": "l02_03_dueUsesLatestAfterConcurrentCheckIn",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.049"
+      },
+      {
+        "name": "p07_03_exactDeadlineRechecksIndependently",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.048"
+      },
+      {
+        "name": "l02_02_retryAfterEndCompletesAtOriginalEnd",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.055"
+      },
+      {
+        "name": "p06_01_lastMillisecondCancellation",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.044"
+      },
+      {
+        "name": "p07_07_todayAcceptedAtMidnight",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.039"
+      },
+      {
+        "name": "p07_01_firstInstant",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.043"
+      },
+      {
+        "name": "l02_04_badReservation",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.067"
+      },
+      {
+        "name": "p07_06_yesterdayRejectedAtMidnight",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.045"
+      },
+      {
+        "name": "p08_03_concurrentManagersShareEncryptedCode",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.04"
+      },
+      {
+        "name": "due_01_atDeadline",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.039"
+      },
+      {
+        "name": "l02_01_waitForRoomThenRefreshTime",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.053"
+      },
+      {
+        "name": "p08_04_randomCollisionGeneratesAnotherCandidate",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.023"
+      },
+      {
+        "name": "l02_06_badSeat",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.033"
+      },
+      {
+        "name": "due_04_twoScannersOnlyOneTransition",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.033"
+      },
+      {
+        "name": "p07_29_otherRoomDoesNotClearCooldown",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.058"
+      },
+      {
+        "name": "p07_28_otherUserDoesNotClearCooldown",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.086"
+      },
+      {
+        "name": "p07_05_yesterdayStillValidBeforeMidnight",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.034"
+      },
+      {
+        "name": "p07_02_finalMillisecond",
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "time": "0.042"
+      }
+    ]
+  },
+  "ReservationJointIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationJointIT.java",
+    "sha256": "050a037f7d71fc3ac26ffe218ba99b5ac850f0aa50197aeb3e4e592bf69b354c",
+    "xml_sha256": "102e9b1788cac4e2ddc2c13425026b66412b9181a4d92f7d92ef360df3ed03fc",
+    "methods": [
+      {
+        "name": "l08_03_changedEndAfter25hConflicts",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.039"
+      },
+      {
+        "name": "l07_04_storageFailureAbortsCancel",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.027"
+      },
+      {
+        "name": "l08_01_probeCommitsNoBusinessFactsAndUnlocks",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.017"
+      },
+      {
+        "name": "l01_02_wrongDigestCannotCommit",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.028"
+      },
+      {
+        "name": "l01_04_independentRoomsProgressWhileFirstLocked",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.085"
+      },
+      {
+        "name": "l01_01_commitBothSides",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.027"
+      },
+      {
+        "name": "l08_02_replayAfter25hSurvivesConfigOutage",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.033"
+      },
+      {
+        "name": "l07_03_missingBeforeAnyRoomLock",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.012"
+      },
+      {
+        "name": "l07_02_otherOwnerGetsNoFacts",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.023"
+      },
+      {
+        "name": "l08_04_probeIsScopedByActor",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.023"
+      },
+      {
+        "name": "l01_03_abortBeforeClaimInsert",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.023"
+      },
+      {
+        "name": "l07_01_locatorNeedsNoLocks",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.031"
+      },
+      {
+        "name": "l08_05_simultaneousRequestsAfterAbsentProbes",
+        "classname": "cn.edu.campus.reservation.integration.ReservationJointIT",
+        "time": "0.032"
+      }
+    ]
+  },
+  "ReservationOrderingIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationOrderingIT.java",
+    "sha256": "5a65158a170f7eb42ecf9333d85e20692705ca3bd2b69632c65f9ed42e9aece0",
+    "xml_sha256": "98b3885fccb06dcee40fd38341fd5e33071b1304aa6651313e8356bdb7085b93",
+    "methods": [
+      {
+        "name": "wholeSettlesUnscannedAfterLock(boolean)[1]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.19"
+      },
+      {
+        "name": "wholeSettlesUnscannedAfterLock(boolean)[2]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.129"
+      },
+      {
+        "name": "wholeAndPersonalCompeteForRoom(String)[1]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.079"
+      },
+      {
+        "name": "wholeAndPersonalCompeteForRoom(String)[2]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.054"
+      },
+      {
+        "name": "threeWritersUseTimeAfterRoomLock(int)[1]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.089"
+      },
+      {
+        "name": "threeWritersUseTimeAfterRoomLock(int)[2]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.111"
+      },
+      {
+        "name": "threeWritersUseTimeAfterRoomLock(int)[3]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.117"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[1]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.065"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[2]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.064"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[3]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.057"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[4]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.058"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[5]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.06"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[6]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.069"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[7]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.108"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[8]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.098"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[9]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.076"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[10]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.071"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[11]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.086"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[12]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.126"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[13]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.096"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[14]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.072"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[15]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.065"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[16]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.063"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[17]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.069"
+      },
+      {
+        "name": "scanMaintenanceCheckIn(int, String)[18]",
+        "classname": "cn.edu.campus.reservation.integration.ReservationOrderingIT",
+        "time": "0.061"
+      }
+    ]
+  },
+  "ReservationRepairIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationRepairIT.java",
+    "sha256": "5616aaef9f7d8a48f88c278aadb006219afbd5595dc506e8e5cbbe958ef091dd",
+    "xml_sha256": "19791dffa41789e33fe69d394cac38dadbd4b17d6146a8dfa29f30e2cdbe207e",
+    "methods": [
+      {
+        "name": "l03_02_abortOnLastReleaseRollsBackBothBatches",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "1.048"
+      },
+      {
+        "name": "l03_04_futureRestrictionEffectiveAtConfirmation",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.092"
+      },
+      {
+        "name": "l03_11_repairBeforeExactScan",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.075"
+      },
+      {
+        "name": "l03_01_repairBothStatusesInOneRoomOnly",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.125"
+      },
+      {
+        "name": "l06_05_managerCursorAcross101ConsecutiveBookings",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.626"
+      },
+      {
+        "name": "l06_02_dueCannotReadCandidates",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.023"
+      },
+      {
+        "name": "l06_01_managerReadsOnlyThisRoom",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.034"
+      },
+      {
+        "name": "l03_14_lateScanBeforeRepair",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.032"
+      },
+      {
+        "name": "l03_08_repairWinsThenCancel",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.04"
+      },
+      {
+        "name": "l06_03_repairCannotReadAnotherRoom",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.024"
+      },
+      {
+        "name": "l03_10_earlyScanBeforeRepair",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.032"
+      },
+      {
+        "name": "l03_05_completedBeforeRepair",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.082"
+      },
+      {
+        "name": "l03_03_lastReleaseBlocksVisibilityUntilBothBatchesCommit",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "1.382"
+      },
+      {
+        "name": "l06_04_boundRepairUsesLockTimeAndWholeRoom",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.038"
+      },
+      {
+        "name": "l03_06_oldRepairDoesNotReviveAfterRelease",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.048"
+      },
+      {
+        "name": "l03_13_repairBeforeLateScan",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.041"
+      },
+      {
+        "name": "l03_07_cancelWinsThenRepair",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.048"
+      },
+      {
+        "name": "l03_09_repairBeforeEarlyScan",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.056"
+      },
+      {
+        "name": "l03_15_onlyDisabledSeatIsAffected",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.088"
+      },
+      {
+        "name": "l03_12_exactScanBeforeRepair",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRepairIT",
+        "time": "0.048"
+      }
+    ]
+  },
+  "ReservationRotationIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationRotationIT.java",
+    "sha256": "efe724451b9a8e28a9be07faa443f99795529a181aec8ff10c71c8ce86092a31",
+    "xml_sha256": "b774d997d64848b9231c435f02184ed2c78948ffa56907928613e96a01767211",
+    "methods": [
+      {
+        "name": "p08_05_midnightFailureRaisesSchedulerErrorThenReadRepairs",
+        "classname": "cn.edu.campus.reservation.integration.ReservationRotationIT",
+        "time": "15.046"
+      }
+    ]
+  },
+  "ReservationScanIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationScanIT.java",
+    "sha256": "58621005c3fdba8bda473b9395f81cef257aa0afe808510e83d1011b2d4d8a8e",
+    "xml_sha256": "50cb43a95bc77233016e7ddb28a83c5260c74f0a0f096054942abf000c99dd26",
+    "methods": [
+      {
+        "name": "due_9_backgroundCompletion",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScanIT",
+        "time": "61.427"
+      },
+      {
+        "name": "due_8_backgroundNoShow",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScanIT",
+        "time": "61.451"
+      }
+    ]
+  },
+  "ReservationScopeIT": {
+    "file": "services/reservation/integration/src/test/java/cn/edu/campus/reservation/integration/ReservationScopeIT.java",
+    "sha256": "59c716cd69f4a47a4206d02739e62ad3115b8e47cb7a69f9465eb26faad93277",
+    "xml_sha256": "2cdc171490fa4934e94482cd3d3d3af511a5a29825d032a67a90e5c45f856528",
+    "methods": [
+      {
+        "name": "p16_03_noFallbackWhenConfigurationOffline",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.03"
+      },
+      {
+        "name": "p17_01_sortedDirectoryContainsHistoricalRoomsOnly",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.062"
+      },
+      {
+        "name": "p15_25_lateNoShowQuarterOfOpenHour",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.101"
+      },
+      {
+        "name": "auth_07_expiredAfterWaitingReauthorizesOutsideLock",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "5.218"
+      },
+      {
+        "name": "auth_05_restartCandidateScan",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "1.074"
+      },
+      {
+        "name": "p15_24_registrationAndClosureDates",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.048"
+      },
+      {
+        "name": "p15_23_singleGrantMatchesDirectoryAndRecords",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.047"
+      },
+      {
+        "name": "auth_08_managementDetailFailsWhenG4FactsUnavailable",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.043"
+      },
+      {
+        "name": "p17_02_registrationAtNextMidnightExcluded",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.015"
+      },
+      {
+        "name": "auth_06_secondVersionChangeFailsClosed",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "1.006"
+      },
+      {
+        "name": "p15_10_repeatableDirectoryAndSlicesWhenRulesChange",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.304"
+      },
+      {
+        "name": "p16_02_newLimitsKeepExistingSnapshot",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.028"
+      },
+      {
+        "name": "p17_03_departmentTransferRevokesHistoricalVisibility",
+        "classname": "cn.edu.campus.reservation.integration.ReservationScopeIT",
+        "time": "0.038"
+      }
+    ]
+  },
+  "OperationScanIT": {
+    "file": "services/reservation/modules/g1/src/test/java/cn/edu/campus/reservation/g1/http/OperationScanIT.java",
+    "sha256": "3f1ec887f4be3c3410cac5044c27155905e05a0aff0b7c3dbd643ed8263de397",
+    "xml_sha256": "14b47f2541c5d6ccf7b45c0abd746b58fdcb48cd071421b796335b34b927bc81",
+    "methods": [
+      {
+        "name": "deniedFirstBatchAndTiedOwnerTimes",
+        "classname": "cn.edu.campus.reservation.g1.http.OperationScanIT",
+        "time": "0.28"
+      },
+      {
+        "name": "metricsApplyVisibilityToCountsAndOldest",
+        "classname": "cn.edu.campus.reservation.g1.http.OperationScanIT",
+        "time": "0.197"
+      }
+    ]
+  }
+}

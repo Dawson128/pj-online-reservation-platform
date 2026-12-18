@@ -1,0 +1,44 @@
+{
+  "case_id": "TC-P11-05-api",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "adapter_validation": null,
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/0535a7dfd5ee2e8c1475bad726a610d2b337823462c4805c45438588149c37c7-lines.json",
+      "meta": null,
+      "markers": [
+        "PASS P11-05"
+      ],
+      "locator": "PASS P11-05",
+      "encoding": "utf8-lines",
+      "sha256": "e1e9e75f1f72eb94dbec508262a585bc4cf7cf3c9cc4c473dd4c068ee87f5f2a",
+      "metadata": {
+        "extra_revision": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "extra_after": "sha256:d1c493f0d4c6e7188ad8cf2ec6c5b5885ed7959e5d568780c5a1eccfe82aba72",
+        "command": "python3 -Bu services/reservation/modules/g1/tests/round2/fixtures/flow.py",
+        "executed_at": "2026-12-17T18:38:22.438277+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "0535a7dfd5ee2e8c1475bad726a610d2b337823462c4805c45438588149c37c7",
+        "stack": "g1verify217"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "400 VALIDATION_ERROR"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "markers": [
+          "PASS P11-05"
+        ]
+      }
+    ]
+  }
+}

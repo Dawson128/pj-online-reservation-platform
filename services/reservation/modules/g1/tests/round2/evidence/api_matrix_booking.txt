@@ -1,0 +1,129 @@
+api_matrix_booking.py 75f3a1176458dcf07cd1bd69afc11ae19ea555ec2339f9c762161d24745a111d
+api_matrix.py dd7a611a01b98092b76c737c2b2d87002cf3647a91b5058c56dfb8324a71759c
+flow.py 4b90c8c4a38d02e6f1d895a563f6da547bbf500a64536bb4db98401db2182c1a
+snapshot.sql 307286a409e482dd401c863297e972daa1c0d88a63ac2d10379267df7a86f872
+START 2026-12-17T00:27:47.224445+08:00 9bdfc20f55b857afb9572facd124566e
+GET auth/me 200 OK 8029eb43-3a22-4f0b-9889-f0bfe7f900d5
+GET admin/accounts 200 OK be7c2ec5-baba-42e6-bc05-e312fec31d83
+POST admin/accounts 201 OK 0535fb29-dae6-47b9-8407-97337442117e
+GET auth/me 200 OK 7a910aba-e017-46d9-a388-182b702a9400
+GET admin/config 200 OK 62cfd9fe-ee34-4ab1-8007-e7c6f97dacdf
+GET reservation-rules 200 OK dc1e7446-e064-49dd-92f1-af420dc2acf6
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P16-01
+POST reservations 400 VALIDATION_ERROR 6bd09fe5-7749-447a-9e87-0a98c8c9afe3
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-42
+POST reservations 422 TIME_RULE_VIOLATION 3acac683-2f78-4321-8c61-3b2cf8d8a6aa
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-23
+POST reservations 422 TIME_RULE_VIOLATION d9177b98-a053-46a2-b5b7-440c07507703
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-24
+POST reservations 422 TIME_RULE_VIOLATION 02e866e6-acd6-42da-8ad5-cb5c413ea0d6
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-25
+POST reservations 422 TIME_RULE_VIOLATION 4d950d00-9b12-4d59-ba06-a96d11c47299
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-27
+POST reservations 422 TIME_RULE_VIOLATION 10280600-18f8-4381-ac36-de173a58e198
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-29
+GET admin/config 200 OK def8fe2a-d0e8-47a1-856c-2b9a21938e2e
+PATCH admin/config 200 OK 95bf6a26-3583-475d-aa36-db3a0cec8b7d
+POST reservations 422 TIME_RULE_VIOLATION 804f7fd1-8562-4628-b52a-cd4c35c024cd
+CHECK unchanged 9bdfc20f55b857afb9572facd124566e
+PASS P03-10
+GET admin/config 200 OK 9f507033-2be9-40e2-927c-6cf65ae4ed5a
+PATCH admin/config 200 OK fb809517-df6e-46b8-9a0d-e22e0c56a4fc
+POST reservations 201 OK a2dadd94-5c0f-4b94-bd14-56e155f6f4b5
+PASS P03-30
+POST reservations/d12fe00e-390d-440d-9f91-a3f78235be74/cancel 200 OK c5a89a76-d1ce-4662-9519-601e62f57275
+POST reservations 422 TIME_RULE_VIOLATION 49df40f1-22bc-4205-85e2-9a07aa838fe0
+CHECK unchanged 11de747b131976c034b22eb0a46f4775
+PASS P03-31
+GET admin/config 200 OK de49efe1-e60b-4463-9dca-326562c88bae
+PATCH admin/config 200 OK 60b4dd36-5942-44b3-82b9-5a9f6c8bab64
+POST reservations 201 OK 6f101920-b6cf-4f6e-9d56-8fc2a0e05a11
+PASS P03-32
+POST reservations/568e7527-032b-4dba-bf05-4cebd1b021b0/cancel 200 OK 468e61f5-594e-4659-9c22-fd1d93ce4dad
+POST reservations 422 TIME_RULE_VIOLATION b6019c5a-2068-4d78-8ace-223e9a15aa26
+CHECK unchanged 64a88b98e1e66a16d060b1fa86e51e40
+PASS P03-33
+GET admin/config 200 OK c739600e-6c69-4e72-82dd-315b422cdb5a
+PATCH admin/config 200 OK e0907908-dc7a-4be0-83c3-92044b2a70aa
+GET admin/accounts 200 OK 510a4f0d-dfe7-464f-b111-2eb4e38d6206
+POST admin/accounts 201 OK 0224742d-4708-4654-8b87-9fb5956bb25f
+GET admin/accounts 200 OK 90dcfecd-f43a-4765-8190-89e3fbb0b9a6
+POST admin/accounts 201 OK cb625697-9dc3-4413-86a4-c1a0cd884b30
+GET auth/me 200 OK 7ddb423a-f3c9-4459-b90c-bebc038cb739
+GET auth/me 200 OK e8738830-2a48-48f9-ac50-29dc07cde432
+POST reservations 201 OK 5357f4d6-361d-4bc7-b1e7-d9cada91d247
+POST reservations 201 OK 40dc199c-0a21-49a1-ab0c-3ea7e700e32d
+GET rooms 200 OK b2350021-4682-45da-982c-11207809f6b8
+PASS P01-16
+GET seats 200 OK cf193a86-5cef-47ba-83b4-69822c36f9a7
+PASS P02-18
+GET reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc 200 OK 58395f84-46d5-42aa-89d8-e5fe0ae5b75e
+PASS P05-07
+POST reservations/ea942d3a-60e1-4579-958d-358abb28ed90/cancel 200 OK 583b59e7-b2ef-44a5-a784-7bab770b81d9
+POST reservations 409 RESOURCE_CONFLICT 489ed93e-89ad-4c0b-809e-12b52b098d57
+CHECK unchanged 437eec870526f3c152a6ddd61b141971
+PASS P03-43
+GET admin/accounts 200 OK 4d8faead-8acb-4d63-ae97-50b88337bf54
+PUT admin/accounts/875e189c-c801-4668-9901-d959188bb381/roles 200 OK a95cf029-e5f2-429a-9999-1960e75363d8
+GET auth/me 200 OK 2352ded7-28b4-4103-8256-eab5a15e4950
+POST reservations 403 FORBIDDEN 9dae5da5-a4f3-4acb-9ea1-dcb930ce3d79
+CHECK unchanged 437eec870526f3c152a6ddd61b141971
+CHECK original key refused after removal of reservation:create
+PUT admin/accounts/875e189c-c801-4668-9901-d959188bb381/roles 200 OK 8ff480db-3145-4c02-8421-24e0a6fb9776
+PASS P03-18
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 400 VALIDATION_ERROR 6cddfecb-e1cc-4d24-bd37-e53de560ae88
+CHECK unchanged 437eec870526f3c152a6ddd61b141971
+PASS P06-13
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 400 VALIDATION_ERROR 9dee1a08-42cf-4763-9432-a9576db11db7
+CHECK unchanged 437eec870526f3c152a6ddd61b141971
+PASS P06-16
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 200 OK 95f5c103-dd59-40e3-95fe-890e43994a7d
+PASS P06-14
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 409 IDEMPOTENCY_CONFLICT 8778c8d9-0234-4306-b4b7-67c7a06d4a00
+CHECK unchanged 2f73a48a028632a0ef0559faa0b9140f
+PASS P06-09
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 409 VERSION_CONFLICT 37c45e73-d457-43e1-ae66-ce478fa7c10b
+CHECK unchanged 2f73a48a028632a0ef0559faa0b9140f
+PASS P06-11
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/check-in 409 VERSION_CONFLICT e5a0f399-e130-40ee-9073-41527ff47c1d
+CHECK unchanged 2f73a48a028632a0ef0559faa0b9140f
+PASS P07-17
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/check-in 409 STATE_CONFLICT bc1d7c0f-131e-4937-b7d5-187c5ce92eb1
+CHECK unchanged 2f73a48a028632a0ef0559faa0b9140f
+PASS P07-19
+GET admin/accounts 200 OK 28b52844-cd13-4b81-84fa-fdc0615375a8
+PUT admin/accounts/875e189c-c801-4668-9901-d959188bb381/roles 200 OK 37b703c4-425e-4c5d-b0ea-fb4864e91aac
+GET auth/me 200 OK 5b502db2-a22d-4ac2-a3b4-633bb903e941
+POST reservations/802f438e-34ff-4682-bb67-c12c09f2dfdc/cancel 403 FORBIDDEN c4347faf-a98e-4e84-95ea-92f5eb375e58
+CHECK unchanged 2f73a48a028632a0ef0559faa0b9140f
+CHECK original key refused after removal of reservation:cancel
+PUT admin/accounts/875e189c-c801-4668-9901-d959188bb381/roles 200 OK d89cf2de-a521-4710-a536-840069872881
+PASS P06-10
+POST reservations 201 OK 9bf19439-e5bc-4177-848b-4c29ca672397
+POST reservations/c0cd1061-981a-4059-a0bb-0c33c453a440/cancel 200 OK 52c62239-2110-414d-9b0c-b96530161202
+PASS P06-15
+GET admin/accounts 200 OK 95b2a2c8-ac36-45f2-b16d-f5dcbb9978a0
+POST admin/accounts 201 OK c405bf21-179b-4ed5-8dfd-ed967f433c58
+GET admin/accounts 200 OK c071274a-2981-47a3-b42d-7f49b0298e34
+POST admin/accounts 201 OK b5aaa36b-893f-48ec-b26c-e764173de651
+POST reservations 201 OK 6740f3c4-a378-4c42-99b5-75c2c0d2eabe
+POST reservations 201 OK 542e9ccf-dec3-4e46-a864-d08c4052a419
+GET reservations 200 OK 8e92e59f-b74c-4289-a26b-00612556874e
+POST reservations/f5f04653-bf2c-4d4d-94fa-992adcf8d4c3/cancel 200 OK 25e17e2b-b5a1-48df-9465-d1cccffae467
+POST reservations 201 OK 26ced885-09bc-4b24-b39f-e290344cb854
+GET reservations 200 OK 9364d064-f832-4577-96d0-82b5786aacd9
+PASS P04-01
+GET reservations 200 OK 13b0ce04-537f-4044-bcf9-749d5c793a0a
+GET reservations 200 OK af18927f-54b9-42af-8965-b6728f68cb5e
+PASS P04-08
+GET reservations 200 OK 3a326d85-6993-412e-bd57-cbc2a6462d67
+PASS P04-09
+POST reservations/31d57f87-420f-4c2c-902d-6d411b1e7243/cancel 200 OK f1317937-de7a-4e34-89ff-bc623008b2ce
+POST reservations/3f859159-3126-468e-abd2-0d0f5f962987/cancel 200 OK 33145b1e-b8a5-4023-b54d-2469d126983c

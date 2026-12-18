@@ -1,0 +1,24 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationRepairIT" time="2.988" tests="20" errors="0" skipped="0" failures="0">
+  <testcase name="l03_02_abortOnLastReleaseRollsBackBothBatches" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.82">
+    </testcase>
+  <testcase name="l03_04_futureRestrictionEffectiveAtConfirmation" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.06">
+    </testcase>
+  <testcase name="l03_11_repairBeforeExactScan" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.033" />
+  <testcase name="l03_01_repairBothStatusesInOneRoomOnly" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.062" />
+  <testcase name="l06_05_managerCursorAcross101ConsecutiveBookings" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.549" />
+  <testcase name="l06_02_dueCannotReadCandidates" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.025" />
+  <testcase name="l06_01_managerReadsOnlyThisRoom" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.034" />
+  <testcase name="l03_14_lateScanBeforeRepair" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.028" />
+  <testcase name="l03_08_repairWinsThenCancel" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.029" />
+  <testcase name="l06_03_repairCannotReadAnotherRoom" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.022" />
+  <testcase name="l03_10_earlyScanBeforeRepair" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.03" />
+  <testcase name="l03_05_completedBeforeRepair" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.037" />
+  <testcase name="l03_03_lastReleaseBlocksVisibilityUntilBothBatchesCommit" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.766" />
+  <testcase name="l06_04_boundRepairUsesLockTimeAndWholeRoom" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.029" />
+  <testcase name="l03_06_oldRepairDoesNotReviveAfterRelease" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.03" />
+  <testcase name="l03_13_repairBeforeLateScan" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.028" />
+  <testcase name="l03_07_cancelWinsThenRepair" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.03" />
+  <testcase name="l03_09_repairBeforeEarlyScan" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.028" />
+  <testcase name="l03_15_onlyDisabledSeatIsAffected" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.046" />
+  <testcase name="l03_12_exactScanBeforeRepair" classname="cn.edu.campus.reservation.integration.ReservationRepairIT" time="0.035" />
+</testsuite>

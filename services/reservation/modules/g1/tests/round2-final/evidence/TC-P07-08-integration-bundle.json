@@ -1,0 +1,46 @@
+{
+  "case_id": "TC-P07-08-integration",
+  "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+  "proofs": [
+    {
+      "used_extra_inputs": {
+        "sha256": "076e6755f74d0d7c873de22f758b0f828ffa880abc1fd0113ce6625b11fff162",
+        "files": 73
+      },
+      "artifact": "services/reservation/modules/g1/tests/round2-final/evidence/dc08a884c34d75627cfcd3df4348ce7830ccaba333c3fc5386d251e03f448cbe.xml",
+      "meta": null,
+      "junit": {
+        "classname": "cn.edu.campus.reservation.integration.ReservationDeadlineIT",
+        "name": "p07_08_fiveWrongThenThrottled"
+      },
+      "locator": "p07_08_fiveWrongThenThrottled",
+      "sha256": "dc08a884c34d75627cfcd3df4348ce7830ccaba333c3fc5386d251e03f448cbe",
+      "metadata": {
+        "extra_revision": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "extra_after": "sha256:bc444a429251fd9b891df9fa7450b5496b84a04b5891d997050f027c2ddd2d09",
+        "command": "mvn -B -ntp -Pg4-scope-it verify",
+        "executed_at": "2026-12-17T18:43:16.625820+08:00",
+        "exit_code": 0,
+        "revision": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "after": "sha256:5f8298ab3960a05028c7bef40f88a17adb3cbe0dd9456a5278d8510af9c7f349",
+        "sha256": "dc08a884c34d75627cfcd3df4348ce7830ccaba333c3fc5386d251e03f448cbe",
+        "stack": "g1verify180",
+        "original_sha256": "87fc897636c698f7b7c1764801385cb28bcff8ba974d486165806891fc3f7f66"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "expected": "前五次422 CODE_INVALID，下一次429 RATE_LIMITED，含retryAfterSeconds"
+    }
+  ],
+  "assertion_evidence": {
+    "A1": [
+      {
+        "proof": 0,
+        "method": "cn.edu.campus.reservation.integration.ReservationDeadlineIT#p07_08_fiveWrongThenThrottled"
+      }
+    ]
+  }
+}

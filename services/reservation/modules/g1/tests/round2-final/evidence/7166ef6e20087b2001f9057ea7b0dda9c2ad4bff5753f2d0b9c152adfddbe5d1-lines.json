@@ -1,0 +1,13 @@
+[
+  "Flyway pj_g1_migration_bca0847b8d1c45768660277da2fcebb5 healthy True exit None\n",
+  "PASS MIG-01\n",
+  "PASS MIG-05\n",
+  "Flyway pj_g1_migration_bca0847b8d1c45768660277da2fcebb5 healthy True exit None\n",
+  "Flyway pj_g1_migration_8f36a452b9324e5ca4d168e50540f61f healthy True exit None\n",
+  "Flyway pj_g1_migration_8f36a452b9324e5ca4d168e50540f61f healthy False exit 1\n",
+  "Flyway pj_g1_migration_8f36a452b9324e5ca4d168e50540f61f healthy True exit None\n",
+  "PASS MIG-04\n",
+  "PASS MIG-02\n",
+  "Flyway pj_g1_migration_8f36a452b9324e5ca4d168e50540f61f healthy True exit None\n",
+  "PASS MIG-03\n"
+]

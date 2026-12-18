@@ -1,0 +1,16 @@
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-failsafe-plugin/xsd/failsafe-test-report.xsd" version="3.0.2" name="cn.edu.campus.reservation.integration.ReservationBasisIT" time="1.849" tests="13" errors="0" skipped="0" failures="0">
+  <testcase name="H02_splitOpening" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.049">
+    </testcase>
+  <testcase name="H09_scope" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.104" />
+  <testcase name="H13_inputBoundaries" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.254" />
+  <testcase name="H03_closedDay" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.048" />
+  <testcase name="H01_historicalOpening" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.138" />
+  <testcase name="H05_whole" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.052" />
+  <testcase name="H04_repair" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.111" />
+  <testcase name="H08_midnight" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.14" />
+  <testcase name="H11_cancelledHistory" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.155" />
+  <testcase name="H06_overlap" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.099" />
+  <testcase name="H07_releasedHistory" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.175" />
+  <testcase name="H10_recompute" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.116" />
+  <testcase name="H12_snapshot" classname="cn.edu.campus.reservation.integration.ReservationBasisIT" time="0.094" />
+</testsuite>

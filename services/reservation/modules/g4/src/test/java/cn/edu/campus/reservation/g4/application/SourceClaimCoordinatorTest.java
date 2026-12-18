@@ -104,7 +104,7 @@ class SourceClaimCoordinatorTest {
 
         assertEquals(2, journal.operations.size(), "两次命令各留一条操作记录");
         assertEquals("REJECTED", journal.operations.get(1).outcome(), "被拒命令也要留下操作记录");
-        assertTrue(journal.events.isEmpty(), "拒绝不应发出任何事件");
+        assertTrue(journal.events.stream().allMatch(e->e.eventType().equals("AuditRecorded")), "拒绝不应发出任何事件");
     }
 
     @Test
@@ -209,10 +209,12 @@ class SourceClaimCoordinatorTest {
                 repository.claims.get(key(SourceType.REPAIR, OTHER_SOURCE)).state());
 
         // 一条 E01（失效的整室批准）+ 一条 E02（维修影响汇总）
-        assertEquals(2, journal.events.size(), "维修必须同时发出失效事件与影响汇总");
-        assertEquals("ClaimInvalidated", journal.events.get(0).eventType());
-        assertEquals("MaintenanceImpactApplied", journal.events.get(1).eventType());
-        assertTrue(journal.events.get(1).payload().contains("\"affectedWholeCount\":1"),
+        var effects=journal.events.stream().filter(e->!e.eventType().equals("AuditRecorded")).toList();
+        assertEquals(3,journal.events.stream().filter(e->e.eventType().equals("AuditRecorded")).count());
+        assertEquals(2, effects.size(), "维修必须同时发出失效事件与影响汇总");
+        assertEquals("ClaimInvalidated", effects.get(0).eventType());
+        assertEquals("MaintenanceImpactApplied", effects.get(1).eventType());
+        assertTrue(effects.get(1).payload().contains("\"affectedWholeCount\":1"),
                 "影响汇总里的整室数量必须与实际失效数一致");
     }
 
@@ -329,6 +331,14 @@ class SourceClaimCoordinatorTest {
                 }
             }
             return 0;
+        }
+
+        @Override
+        public void insertAuditedHistory(UUID claimId,UUID eventId,ClaimState state,Instant effectiveAt,
+                Instant processedAt,String reason,UUID operationId,long sourceVersion,UUID auditEventId){
+            org.junit.jupiter.api.Assertions.assertNotNull(auditEventId);
+            org.junit.jupiter.api.Assertions.assertEquals(eventId,auditEventId);
+            insertHistory(claimId,eventId,state,effectiveAt,processedAt,reason,operationId,sourceVersion);
         }
 
         @Override
