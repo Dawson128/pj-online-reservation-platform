@@ -6,6 +6,19 @@ on:
 permissions:
   contents: read
 jobs:
+  deployment-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - name: Verify exact-source GitHub publication gate
+        run: node --test infra/codearts/tests/*.test.mjs
+      - name: Verify artifact boundaries, release lock, runtime isolation and exact-source gate
+        run: python3 -m unittest discover -s infra/codearts/tests -v
+      - name: Validate Linux deployment shell scripts
+        run: find infra/codearts -type f -name '*.sh' -print0 | xargs -0 -r -n 1 bash -n
   web:
     runs-on: ubuntu-24.04
     steps:
@@ -260,7 +273,7 @@ jobs:
   required:
     name: bootstrap-required
     if: always()
-    needs: [web, backend, compose, g5-validation, auth-integration, g4-scope-validation]
+    needs: [web, backend, compose, g5-validation, auth-integration, g4-scope-validation, deployment-validation]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every bootstrap job to execute successfully
@@ -271,4 +284,5 @@ jobs:
           G5: ${{ needs.g5-validation.result }}
           AUTH: ${{ needs.auth-integration.result }}
           G4_SCOPE: ${{ needs.g4-scope-validation.result }}
-        run: test "$WEB" = success && test "$BACKEND" = success && test "$COMPOSE" = success && test "$G5" = success && test "$AUTH" = success && test "$G4_SCOPE" = success
+          DEPLOYMENT: ${{ needs.deployment-validation.result }}
+        run: test "$WEB" = success && test "$BACKEND" = success && test "$COMPOSE" = success && test "$G5" = success && test "$AUTH" = success && test "$G4_SCOPE" = success && test "$DEPLOYMENT" = success
