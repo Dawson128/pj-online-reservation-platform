@@ -1,0 +1,9 @@
+docker pull postgres:17.9-bookworm@sha256:47f917f7409eacd22fc5dfb1dee634e1b55cf0c01d1a7eb701be2227a03e0641
+docker tag postgres:17.9-bookworm@sha256:47f917f7409eacd22fc5dfb1dee634e1b55cf0c01d1a7eb701be2227a03e0641 pj-ci-postgres:dependency
+docker pull axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
+docker tag axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707 pj-ci-mailpit:dependency
+docker build -f codearts-output/runtime-service.Dockerfile --build-arg SERVICE=reservation -t pj-ci-reservation:tested codearts-output
+docker build -f codearts-output/runtime-service.Dockerfile --build-arg SERVICE=approval -t pj-ci-approval:tested codearts-output
+docker build -f codearts-output/runtime-service.Dockerfile --build-arg SERVICE=maintenance -t pj-ci-maintenance:tested codearts-output
+docker build -f codearts-output/runtime-web.Dockerfile -t pj-ci-web:tested codearts-output
+docker save -o codearts-output/runtime-images.tar pj-ci-postgres:dependency pj-ci-mailpit:dependency pj-ci-reservation:tested pj-ci-approval:tested pj-ci-maintenance:tested pj-ci-web:tested

@@ -26,3 +26,7 @@ application-local*.yml
 application-local*.yaml
 *.dump
 *.backup
+__pycache__/
+*.py[cod]
+/codearts-output/
+/codearts-artifacts/

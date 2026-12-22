@@ -64,7 +64,11 @@ mvn -B -ntp verify
 ```
 GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 PostgreSQL 验证启动/角色/迁移历史，并测试网关边界。汇总检查名 `bootstrap-required`，需管理员在服务器设置为 required 才能强制阻止合并。本分支增加 g5-validation：真实 PostgreSQL 验收、G5 契约和浏览器回归。远端尚未运行本地候选，实际本机结果见迁入记录。其余模块业务测试由 owner 补入。
 
-## 六人接入
+## CodeArts 测试环境 CI/CD
+
+新加坡 CodeArts 构建并向广州 Ubuntu 测试机自动部署完整组件。访问 https://139.9.101.3 。脚本、控制台步骤、管理员登录、凭据保留、故障恢复边界及操作命令见 [CodeArts 部署说明](infra/codearts/README.md)；实际证据见 [G6 CI/CD 验收记录](docs/verification/G6-CODEARTS-CICD.md)。后续成员通过正常 PR 合入 main，勿将手动流水线成功当成 main push 自动触发的证据。
+
+## 六人接入与协作
 阅读 [模块接入指南](docs/collaboration/module-onboarding.md)、[G6 启动包计划](docs/tasks/G6-BOOTSTRAP.md) 与 [实施验证记录](docs/verification/G6-BOOTSTRAP.md)。
 
 `AGENTS.md` 是项目约束；`github-team-workflow/` 是团队协作 skill。Git 分支 `gN/<task>`，通过 PR 持续合并。首次 CODEOWNERS 及各组真实账号、相关方评审、主干保护和发布环境仍需配置，不以示例文件代替实际执行。
