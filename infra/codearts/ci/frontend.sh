@@ -3,7 +3,7 @@ set -euo pipefail
 node --version
 npm --version
 node -e 'if (process.versions.node.split(".")[0] !== "24") process.exit(1)'
-node infra/codearts/ci/require-github-gates.mjs
+PJ_GITHUB_GATE_TIMEOUT=${PJ_GITHUB_GATE_TIMEOUT:-1200} node infra/codearts/ci/require-github-gates.mjs
 npm ci --no-audit --no-fund
 npm run check
 npm test
