@@ -29,15 +29,17 @@ class OverviewControllerTest {
                 {"data":{"asOf":"%s","operations":{"pendingCount":3,"attentionCount":1,"outboxCount":0,
                 "oldestOutboxAgeSeconds":null,"oldestPendingAgeSeconds":15,"oldestPendingRef":null},"notifications":null}}
                 """.formatted(TIME);
+            if(path.contains("ownerGroup=G2"))body=body.replace("\"ownerGroup\":\"G1\"","\"ownerGroup\":\"G2\"").replace("\"type\":\"PERSONAL\"","\"type\":\"WHOLE\"");
+            if(path.contains("ownerGroup=G5"))body=body.replace("\"ownerGroup\":\"G1\"","\"ownerGroup\":\"G5\"").replace("\"type\":\"PERSONAL\"","\"type\":\"SYSTEM\"").replace("\"roomId\":\""+ROOM+"\"","\"roomId\":null");
             byte[] bytes=body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(path.startsWith("/api/m2")?503:200,bytes.length);
             exchange.getResponseBody().write(bytes);exchange.close();
         });
         server.start();
         try{
-            String base="http://127.0.0.1:"+server.getAddress().getPort(),token="t".repeat(32),session="s".repeat(32);
+            String base="http://127.0.0.1:"+server.getAddress().getPort(),token="t".repeat(32),m2Token="u".repeat(32),session="s".repeat(32);
             var env=new MockEnvironment().withProperty("G1_BASE_URL",base).withProperty("G5_AUTH_BASE_URL",base)
-                    .withProperty("G1_SERVICE_G6_TOKEN",token);
+                    .withProperty("G1_SERVICE_G6_TOKEN",token).withProperty("G5_SERVICE_G6_TOKEN",m2Token);
             var controller=new OverviewController(null,new ServiceCalls(env,JSON),env);
             var request=new MockHttpServletRequest();
             request.setCookies(new Cookie("PJ_SESSION",session));
@@ -51,11 +53,18 @@ class OverviewControllerTest {
             assertEquals("DEPENDENCY_UNAVAILABLE",domains.get(1).path("error").path("code").asString());
             for(String module:List.of("m1","m2"))
                 assertEquals("/api/"+module+"/admin/metrics?roomId="+ROOM+" PJ_SESSION="+session+" null null",seen.remove());
+            assertEquals("/internal/authorization/check null Bearer "+m2Token+" "+session,seen.remove());
             request.removeParameter("roomId");request.setParameter("module","m1");request.setParameter("ownerGroup","G2");
             assertEquals(400,assertThrows(G6Error.class,()->controller.reference(request,EVENT)).status);
             request.setParameter("ownerGroup","G1");
             assertEquals(EVENT,JSON.valueToTree(controller.reference(request,EVENT)).path("data").path("id").asString());
             assertEquals("/internal/outbox-references/"+EVENT+"?ownerGroup=G1&actorUserId="+USER+" null Bearer "+token+" "+session,seen.remove());
+            request.setParameter("module","m2");
+            for(String owner:List.of("G2","G5")){
+                request.setParameter("ownerGroup",owner);
+                assertEquals(owner,JSON.valueToTree(controller.reference(request,EVENT)).path("data").path("ownerGroup").asString());
+                assertEquals("/internal/outbox-references/"+EVENT+"?ownerGroup="+owner+"&actorUserId="+USER+" null Bearer "+m2Token+" "+session,seen.remove());
+            }
         }finally{server.stop(0);}
     }
 

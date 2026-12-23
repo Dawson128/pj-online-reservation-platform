@@ -19,9 +19,9 @@ public enum ClaimRejectionCode {
     /**
      * 来源资格已被撤销（例如申请人失去申请权限）。
      *
-     * <p>确定性业务拒绝：写墓碑，映射 409。
+     * <p>确定性业务拒绝：写墓碑，映射 422。
      */
-    QUALIFICATION_REVOKED(409),
+    QUALIFICATION_REVOKED(422),
 
     /**
      * 审批/操作已过截止时刻。

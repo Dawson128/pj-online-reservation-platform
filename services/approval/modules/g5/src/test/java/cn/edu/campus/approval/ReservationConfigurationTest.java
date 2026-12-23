@@ -61,6 +61,7 @@ class ReservationConfigurationTest {
         var source = Path.of("../../contracts/config");
         var g5 = Files.createDirectories(temp.resolve("g5"));
         var owner = Files.createDirectories(temp.resolve("g1")).resolve("config-values.schema.json");
+        Files.copy(source.resolve("g2/config-values.schema.json"),Files.createDirectories(temp.resolve("g2")).resolve("config-values.schema.json"));
         Files.createDirectories(g5.resolve("baseline"));
         for (String name : new String[]{"config-values.schema.json", "baseline/g1.schema.json",
                 "baseline/g2.schema.json", "baseline/g6.schema.json"}) {
@@ -79,5 +80,19 @@ class ReservationConfigurationTest {
         Files.delete(legacy);
         ConfigurationRules.main(args);
         assertTrue(Files.isRegularFile(output));
+    }
+
+    @Test
+    void g2OwnerFragmentIsRequiredAndMayNotExceedReviewedAdvanceWindow(@TempDir Path temp)throws Exception {
+        var source=Path.of("../../contracts/config");var g5=Files.createDirectories(temp.resolve("g5"));
+        Files.createDirectories(g5.resolve("baseline"));
+        for(String name:new String[]{"config-values.schema.json","baseline/g1.schema.json","baseline/g2.schema.json","baseline/g6.schema.json"})Files.copy(source.resolve("g5").resolve(name),g5.resolve(name));
+        Files.copy(source.resolve("g1/config-values.schema.json"),Files.createDirectories(temp.resolve("g1")).resolve("config-values.schema.json"));
+        var output=temp.resolve("result.json");String[] args={g5.toString(),"../../需求与技术文档/技术文档v2.md",output.toString()};
+        assertThrows(java.io.IOException.class,()->ConfigurationRules.main(args));
+        var owner=Files.createDirectories(temp.resolve("g2")).resolve("config-values.schema.json");String schema=Files.readString(source.resolve("g2/config-values.schema.json"));
+        Files.writeString(owner,schema.replace("\"maximum\": 14","\"maximum\": 15"));
+        assertThrows(IllegalStateException.class,()->ConfigurationRules.main(args));assertFalse(Files.exists(output));
+        Files.writeString(owner,schema);Files.delete(g5.resolve("baseline/g2.schema.json"));ConfigurationRules.main(args);assertTrue(Files.isRegularFile(output));
     }
 }

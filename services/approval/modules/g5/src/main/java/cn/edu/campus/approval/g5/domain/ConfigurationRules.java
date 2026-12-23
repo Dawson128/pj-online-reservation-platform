@@ -51,7 +51,7 @@ public final class ConfigurationRules {
         String technical=Files.readString(document,StandardCharsets.UTF_8);
         Map<String,String> owners=Map.of("reservationMaxHours","G1","reservationAdvanceDays","G1","applicationAdvanceDays","G2","scanIntervalSeconds","G6","notificationRetryLimit","G6");
         for(String group:List.of("G1","G2","G6")) {
-            Path input = group.equals("G1") ? folder.resolveSibling("g1/config-values.schema.json")
+            Path input = Set.of("G1","G2").contains(group) ? folder.resolveSibling(group.toLowerCase()+"/config-values.schema.json")
                     : folder.resolve("baseline/"+group.toLowerCase()+".schema.json");
             Map<String,Object> fragment=json.readValue(Files.readString(input),Map.class);
             if (!fragment.keySet().equals(Set.of("$schema","$id","title","type","x-review-status","x-source",

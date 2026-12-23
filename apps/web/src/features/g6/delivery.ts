@@ -1,7 +1,7 @@
 import type { Page } from '../../shared/ui/model'
 import { period } from '../../shared/ui/format'
 
-export type Kind = 'mine'|'mail'|'m1'|'m3'
+export type Kind = 'mine'|'mail'|'m1'|'m2'|'m3'
 export type Delivery = {
   id: string; version: string; source: {type:string; id:string}; eventId: string | null; createdAt: string
   roomId: string | null; status: string; ownerGroup?: string; allowedActions: string[]; needsAttention: boolean
@@ -45,5 +45,6 @@ export function retryAllowed(kind: Kind, item: Pick<Delivery,'allowedActions'|'s
   if (!['BLOCKED','RETRY_WAIT'].includes(item.status)) return false
   const recover = granted('operation:read') && granted('operation:recover') && item.allowedActions.includes('operation:recover')
   if (kind === 'm1') return item.ownerGroup === 'G1' && recover
+  if (kind === 'm2') return ['G2','G5'].includes(item.ownerGroup ?? '') && recover
   return item.ownerGroup === 'G6' && (mail || recover)
 }

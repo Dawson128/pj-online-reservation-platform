@@ -22,6 +22,27 @@ describe('shared API boundary', () => {
     await expect(request('/api/m3/example', { method: 'POST', idempotencyKey: 'same-key' })).rejects.toThrow('connection lost')
     expect(fetch).toHaveBeenCalledTimes(1)
   })
+  it('allows a slow aggregate read while ordinary reads and unknown writes still time out', async () => {
+    const fetch = vi.fn((_path: string, options: RequestInit) => new Promise<Response>((resolve, reject) => {
+      const signal = options.signal!
+      const abort = () => { clearTimeout(timer); reject(signal.reason) }
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', abort)
+        resolve(new Response(JSON.stringify({ data: { available: true }, traceId: 'slow-read' })))
+      }, 9000)
+      signal.addEventListener('abort', abort, { once: true })
+    }))
+    vi.stubGlobal('fetch', fetch)
+    const results = await Promise.allSettled([
+      request('/api/m3/example'),
+      request('/api/m3/admin/overview', { readTimeoutMs: 20000 }),
+      request('/api/m3/example', { method: 'POST', readTimeoutMs: 20000, idempotencyKey: 'original' }),
+    ])
+    expect(results[0]!.status).toBe('rejected')
+    expect(results[1]).toEqual({ status: 'fulfilled', value: { available: true } })
+    expect(results[2]!.status).toBe('rejected')
+    expect(fetch).toHaveBeenCalledTimes(3)
+  }, 15000)
   it('clears CSRF state on session expiry and retains the server error', async () => {
     setCsrfToken('old-token')
     const expired = vi.fn(); window.addEventListener('session-expired', expired)

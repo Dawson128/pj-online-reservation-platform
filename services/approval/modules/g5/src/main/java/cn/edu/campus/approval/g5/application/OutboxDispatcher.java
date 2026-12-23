@@ -48,18 +48,20 @@ public class OutboxDispatcher implements SmartLifecycle {
     }
     private void send(URI base,String secret,Claim claim){
         RoomScopeClient.outsideTransaction();ScheduledFuture<?> beat=scheduler.scheduleAtFixedRate(()->{try{tx.executeWithoutResult(s->repository.heartbeat(claim));}catch(RuntimeException ignored){}},5,5,TimeUnit.SECONDS);
-        String code="DEPENDENCY_UNAVAILABLE";boolean permanent=false;Boolean duplicate=null;OffsetDateTime accepted=null;
+        String code="DEPENDENCY_UNAVAILABLE";boolean permanent=false;Boolean duplicate=null;
         try{
             var request=HttpRequest.newBuilder(base.resolve("/internal/events")).timeout(Duration.ofSeconds(5)).header("Authorization","Bearer "+secret).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(claim.payload())).build();
             var response=http.send(request,HttpResponse.BodyHandlers.ofString());
             if(response.statusCode()==200){var envelope=json.readTree(response.body());var data=envelope.path("data");
-                if(!data.isObject()||!data.path("eventId").isString()||!claim.id().toString().equals(data.path("eventId").asText())||!data.path("duplicate").isBoolean()||!data.path("acceptedAt").isString()||!envelope.path("traceId").isString())throw new IllegalArgumentException("Invalid receipt");
-                UUID.fromString(envelope.path("traceId").asText());accepted=OffsetDateTime.parse(data.path("acceptedAt").asText());duplicate=data.path("duplicate").asBoolean();code=null;
+                if(!data.isObject()||!data.propertyNames().equals(Set.of("eventId","accepted","duplicate"))||!data.path("eventId").isString()||!claim.id().toString().equals(data.path("eventId").asText())||!data.path("accepted").isBoolean()||!data.path("accepted").asBoolean()||!data.path("duplicate").isBoolean()||!envelope.path("traceId").isString())throw new IllegalArgumentException("Invalid receipt");
+                UUID.fromString(envelope.path("traceId").asText());duplicate=data.path("duplicate").asBoolean();code=null;
             }else if(Set.of(400,403,409,422).contains(response.statusCode())){code="REMOTE_REJECTED";permanent=true;}
         }catch(InterruptedException interrupted){Thread.currentThread().interrupt();return;}
-        catch(Exception unknown){code="DEPENDENCY_UNAVAILABLE";accepted=null;duplicate=null;}
+        catch(Exception unknown){code="DEPENDENCY_UNAVAILABLE";duplicate=null;}
         finally{beat.cancel(false);}
-        String error=code;boolean blocked=permanent;Boolean wasDuplicate=duplicate;OffsetDateTime at=accepted;
-        tx.executeWithoutResult(s->repository.finish(claim,error,blocked,wasDuplicate,at));
+        String error=code;boolean blocked=permanent;Boolean wasDuplicate=duplicate;
+        // G6-I01 returns an acceptance fact, not a remote timestamp. Record when
+        // this sender observed the valid receipt using its database clock.
+        tx.executeWithoutResult(s->repository.finish(claim,error,blocked,wasDuplicate,wasDuplicate==null?null:repository.now()));
     }
 }

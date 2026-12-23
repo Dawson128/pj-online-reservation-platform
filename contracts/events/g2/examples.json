@@ -1,0 +1,141 @@
+[
+  {
+    "eventId": "00000000-0000-4000-8000-000000000001",
+    "eventType": "ApprovalTaskOpened",
+    "schemaVersion": 1,
+    "producer": "G2",
+    "aggregate": {
+      "type": "WHOLE",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "aggregateVersion": "1",
+    "roomId": "00000000-0000-4000-8000-000000000004",
+    "occurredAt": "2026-12-23T10:00:00.000+08:00",
+    "actorId": "00000000-0000-4000-8000-000000000005",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-4000-8000-000000000006",
+    "operationId": null,
+    "audit": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "producer": "G2",
+      "source": {
+        "type": "WHOLE",
+        "id": "00000000-0000-4000-8000-000000000003"
+      },
+      "roomId": "00000000-0000-4000-8000-000000000004",
+      "scopeKind": "ROOM",
+      "actorId": "00000000-0000-4000-8000-000000000005",
+      "actorKind": "USER",
+      "action": "G2-P01",
+      "before": [],
+      "after": [],
+      "reason": null,
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-12-23T10:00:00.000+08:00",
+      "processedAt": "2026-12-23T10:00:00.000+08:00",
+      "traceId": "00000000-0000-4000-8000-000000000006",
+      "operationId": null
+    },
+    "payload": {
+      "applicationId": "00000000-0000-4000-8000-000000000003",
+      "applicantId": "00000000-0000-4000-8000-000000000005",
+      "start": "2026-12-24T12:00:00.000+08:00",
+      "end": "2026-12-24T13:00:00.000+08:00",
+      "status": "PENDING_L1",
+      "reason": null,
+      "level": 1,
+      "deadline": "2026-12-24T10:00:00.000+08:00",
+      "excludedActorIds": [
+        "00000000-0000-4000-8000-000000000005"
+      ]
+    }
+  },
+  {
+    "eventId": "00000000-0000-4000-8000-000000000002",
+    "eventType": "ApprovalStatusChanged",
+    "schemaVersion": 1,
+    "producer": "G2",
+    "aggregate": {
+      "type": "WHOLE",
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    "aggregateVersion": "4",
+    "roomId": "00000000-0000-4000-8000-000000000004",
+    "occurredAt": "2026-12-23T10:00:00.000+08:00",
+    "actorId": "00000000-0000-4000-8000-000000000008",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-4000-8000-000000000006",
+    "operationId": null,
+    "audit": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "producer": "G2",
+      "source": {
+        "type": "WHOLE",
+        "id": "00000000-0000-4000-8000-000000000003"
+      },
+      "roomId": "00000000-0000-4000-8000-000000000004",
+      "scopeKind": "ROOM",
+      "actorId": "00000000-0000-4000-8000-000000000008",
+      "actorKind": "USER",
+      "action": "OPERATION_RECOVERY",
+      "before": [],
+      "after": [],
+      "reason": null,
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-12-23T10:00:00.000+08:00",
+      "processedAt": "2026-12-23T10:00:00.000+08:00",
+      "traceId": "00000000-0000-4000-8000-000000000006",
+      "operationId": null
+    },
+    "payload": {
+      "applicationId": "00000000-0000-4000-8000-000000000003",
+      "applicantId": "00000000-0000-4000-8000-000000000005",
+      "start": "2026-12-24T12:00:00.000+08:00",
+      "end": "2026-12-24T13:00:00.000+08:00",
+      "status": "APPROVED",
+      "reason": null
+    }
+  },
+  {
+    "eventId": "00000000-0000-4000-8000-000000000009",
+    "eventType": "AuditRecorded",
+    "schemaVersion": 1,
+    "producer": "G2",
+    "aggregate": {
+      "type": "SYSTEM",
+      "id": "00000000-0000-4000-8000-000000000010"
+    },
+    "aggregateVersion": "1",
+    "roomId": null,
+    "occurredAt": "2026-12-23T10:00:00.000+08:00",
+    "actorId": "00000000-0000-4000-8000-000000000005",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-4000-8000-000000000006",
+    "operationId": null,
+    "audit": {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "producer": "G2",
+      "source": {
+        "type": "SYSTEM",
+        "id": "00000000-0000-4000-8000-000000000010"
+      },
+      "roomId": null,
+      "scopeKind": "SYSTEM",
+      "actorId": "00000000-0000-4000-8000-000000000005",
+      "actorKind": "USER",
+      "action": "G2-P01",
+      "before": [],
+      "after": [],
+      "reason": null,
+      "result": "FAILURE",
+      "errorCode": "VALIDATION_ERROR",
+      "effectiveAt": "2026-12-23T10:00:00.000+08:00",
+      "processedAt": "2026-12-23T10:00:00.000+08:00",
+      "traceId": "00000000-0000-4000-8000-000000000006",
+      "operationId": null
+    },
+    "payload": {}
+  }
+]

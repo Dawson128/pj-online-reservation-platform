@@ -81,7 +81,7 @@ class ReliableOutboxFlowIT {
             String prior=accepted.putIfAbsent(id,body);if(prior!=null&&!json.readTree(prior).equals(event))throw new AssertionError("Event changed across attempts");
             if(id.equals(holdId.get())){held.countDown();release.await(15,TimeUnit.SECONDS);holdId.set(null);}
             if(current.equals("DROP")){return;}
-            Map<String,Object> receipt=Map.of("eventId",current.equals("WRONG")?UUID.randomUUID():id,"duplicate",prior!=null,"acceptedAt",OffsetDateTime.now().toString());byte[] bytes=json.writeValueAsBytes(Map.of("data",receipt,"traceId",UUID.randomUUID()));exchange.getResponseHeaders().add("Content-Type","application/json");exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);
+            Map<String,Object> receipt=Map.of("eventId",current.equals("WRONG")?UUID.randomUUID():id,"accepted",!current.equals("NOT_ACCEPTED"),"duplicate",prior!=null);byte[] bytes=json.writeValueAsBytes(Map.of("data",receipt,"traceId",UUID.randomUUID()));exchange.getResponseHeaders().add("Content-Type","application/json");exchange.sendResponseHeaders(200,bytes.length);exchange.getResponseBody().write(bytes);
         }catch(IOException closed){/* deliberate timeout/disconnect */}catch(InterruptedException interrupted){Thread.currentThread().interrupt();}catch(Throwable bad){edgeErrors.add(bad.toString());exchange.sendResponseHeaders(500,-1);}finally{exchange.close();}});g6.start();
     }
     @Test @Order(1) void forwardMigrationBackfillsEveryHistoricalOutboxAndNewEventsAreAtomic()throws Exception{
@@ -115,10 +115,10 @@ class ReliableOutboxFlowIT {
         assertNull(tx.execute(s->deliveries.claim()));jdbc.update("UPDATE m2.g5_operation SET lease_until=clock_timestamp()-interval '1 second' WHERE id=?",id);var second=tx.execute(s->deliveries.claim());assertNotEquals(first.token(),second.token());assertEquals(2,second.sequence());assertFalse(Boolean.TRUE.equals(tx.execute(s->deliveries.finish(first,null,false,false,OffsetDateTime.now()))));assertEquals("RUNNING",row(id).status());assertTrue(Boolean.TRUE.equals(tx.execute(s->deliveries.finish(second,null,false,true,OffsetDateTime.now()))));assertEquals("SUCCEEDED",row(id).status());assertEquals(List.of("UNKNOWN","ACCEPTED"),jdbc.queryForList("SELECT outcome FROM m2.g5_outbox_attempt WHERE operation_id=? ORDER BY sequence",String.class,id));
     }
     @Test @Order(6) void transientFailurePersistsBackoffThenRecoversWithoutChangingEvent()throws Exception{
-        quiet();UUID id=append();mode.set("FAIL");worker();await(id,"RETRY_WAIT",10);var failure=row(id);assertEquals(1,failure.attempts());long gap=Duration.between(deliveries.now(),failure.nextRetryAt()).getSeconds();assertTrue(gap>=3&&gap<=5);assertEquals(1,hits(id));mode.set("OK");await(id,"SUCCEEDED",10);assertEquals(2,row(id).attempts());assertNotNull(references.get(principal(),id).acceptedAt());
+        quiet();UUID id=append();mode.set("FAIL");worker();await(id,"RETRY_WAIT",10);var failure=row(id);assertEquals(1,failure.attempts());retryInterval(failure,5);assertEquals(1,hits(id));mode.set("OK");await(id,"SUCCEEDED",10);assertEquals(2,row(id).attempts());assertNotNull(references.get(principal(),id).acceptedAt());
     }
     @Test @Order(7) void invalidReceiptsAndRealTimeoutNeverAcknowledgeDelivery()throws Exception{
-        for(String value:List.of("WRONG","BADJSON","SLOW")){quiet();mode.set(value);UUID id=append();worker();await(id,"RETRY_WAIT",12);stopWorkers();assertNull(row(id).deliveredAt());assertEquals("PENDING",scalar("SELECT status FROM m2.g5_outbox WHERE event_id='"+id+"'"));assertNotNull(row(id).errorCode());}
+        for(String value:List.of("WRONG","BADJSON","SLOW","NOT_ACCEPTED")){quiet();mode.set(value);UUID id=append();worker();await(id,"RETRY_WAIT",12);stopWorkers();assertNull(row(id).deliveredAt());assertEquals("PENDING",scalar("SELECT status FROM m2.g5_outbox WHERE event_id='"+id+"'"));assertNotNull(row(id).errorCode());}
     }
     @Test @Order(8) void droppedResponseRetriesOriginalIdAndReceiverReportsDuplicate()throws Exception{
         quiet();UUID id=append();mode.set("DROP");worker();await(id,"RETRY_WAIT",10);assertTrue(accepted.containsKey(id));mode.set("OK");await(id,"SUCCEEDED",10);assertTrue(row(id).duplicate());assertEquals("ALREADY_APPLIED",operations.get(principal(),id).result().outcome());assertEquals(2,hits(id));
@@ -146,7 +146,7 @@ class ReliableOutboxFlowIT {
     }
 
     @Test @Order(14) void scanConfigurationAndPersistentRetryScheduleFollowCurrentParameters()throws Exception{
-        quiet();UUID id=append();int[] expected={5,15,30,60,60};for(int wait:expected){var claim=tx.execute(s->deliveries.claim());assertEquals(id,claim.id());tx.executeWithoutResult(s->deliveries.finish(claim,"DEPENDENCY_UNAVAILABLE",false,null,null));long seconds=Duration.between(deliveries.now(),row(id).nextRetryAt()).getSeconds();assertTrue(seconds>=wait-1&&seconds<=wait);jdbc.update("UPDATE m2.g5_operation SET next_retry_at=clock_timestamp() WHERE id=?",id);}
+        quiet();UUID id=append();int[] expected={5,15,30,60,60};for(int wait:expected){var claim=tx.execute(s->deliveries.claim());assertEquals(id,claim.id());tx.executeWithoutResult(s->deliveries.finish(claim,"DEPENDENCY_UNAVAILABLE",false,null,null));retryInterval(row(id),wait);jdbc.update("UPDATE m2.g5_operation SET next_retry_at=clock_timestamp() WHERE id=?",id);}
         quiet();jdbc.update("UPDATE m2.business_config SET scan_interval_seconds=2 WHERE id=1");UUID first=append();worker();await(first,"SUCCEEDED",8);jdbc.update("UPDATE m2.business_config SET scan_interval_seconds=1 WHERE id=1");UUID second=append();await(second,"SUCCEEDED",5);assertEquals(1,configuration.current().values().get("scanIntervalSeconds"));
     }
     @Test @Order(15) void grantRevocationRemovesSystemListMetricsAndRecoveryEvenWithOldPrincipal()throws Exception{
@@ -154,6 +154,12 @@ class ReliableOutboxFlowIT {
         jdbc.update("DELETE FROM m2.role_grant WHERE role_id=? AND action='operation:read'",UUID.fromString(role));try{code("FORBIDDEN",()->operations.list(actor,Map.of()));code("FORBIDDEN",()->operations.metrics(actor,null));code("NOT_FOUND",()->references.get(actor,id));code("FORBIDDEN",()->operations.retry(actor,id,Map.of("expectedVersion",Long.toString(row(id).version()),"reason","撤权后不能重试"),UUID.randomUUID()));}
         finally{jdbc.update("INSERT INTO m2.role_grant(id,role_id,action,scope_kind) VALUES (?,?,'operation:read','SYSTEM')",UUID.randomUUID(),UUID.fromString(role));}
         var expired=new Principal(actor.userId(),actor.displayName(),actor.deptId(),actor.accountVersion(),actor.permissionVersion(),actor.grants(),false,OffsetDateTime.now().minusSeconds(1).toString());code("UNAUTHENTICATED",()->operations.get(expired,id));
+    }
+    private void retryInterval(DeliveryRepository.Row row,int seconds){
+        // Both timestamps are written by the same database UPDATE. Transport
+        // latency after that commit must not consume the asserted retry budget.
+        long millis=Duration.between(row.updatedAt(),row.nextRetryAt()).toMillis();
+        assertTrue(Math.abs(millis-seconds*1000L)<=50,"Persisted retry interval differs from "+seconds+" seconds: "+millis+"ms");
     }
     private Session login(String code,String password) throws Exception {var r=request("POST","/api/m2/auth/login",Map.of("account",code,"password",password),null,null);assertEquals(200,r.statusCode(),r.body());String cookie=r.headers().firstValue("Set-Cookie").orElseThrow();return new Session(cookie.substring(11,cookie.indexOf(';')),JsonPath.read(r.body(),"$.data.csrfToken"));}
     private HttpResponse<String> request(String method,String path,Object body,Session session,Map<String,String> headers) throws Exception {

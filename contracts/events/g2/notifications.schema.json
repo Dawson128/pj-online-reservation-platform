@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "G2-E01/E02 与关键审计，沿用现有G6消费基线，独立人工会签待完成",
+  "allOf": [
+    {
+      "$ref": "../g5/IncomingNotificationEvent.schema.json"
+    },
+    {
+      "properties": {
+        "producer": {
+          "const": "G2"
+        },
+        "eventType": {
+          "enum": [
+            "ApprovalTaskOpened",
+            "ApprovalStatusChanged",
+            "AuditRecorded"
+          ]
+        }
+      }
+    }
+  ]
+}

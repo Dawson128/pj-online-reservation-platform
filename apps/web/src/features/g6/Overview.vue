@@ -23,10 +23,11 @@ const outbox = useRead<Outbox>()
 const link = ref('')
 function refresh(){
   outbox.clear()
-  void load('/api/m3/admin/overview' + (room.value ? '?roomId=' + encodeURIComponent(room.value) : ''))
+  // The aggregator bounds each remote query at five seconds before local metrics.
+  void load('/api/m3/admin/overview' + (room.value ? '?roomId=' + encodeURIComponent(room.value) : ''),false,20000)
 }
 function inspect(url:string){
-  if (!/^\/api\/m3\/admin\/outbox-references\/[a-f0-9-]{36}\?module=m1&ownerGroup=G[14]$/.test(url)) return
+  if (!/^\/api\/m3\/admin\/outbox-references\/[a-f0-9-]{36}\?module=(m1&ownerGroup=G[14]|m2&ownerGroup=G[25])$/.test(url)) return
   link.value = url
   void outbox.load(url)
 }
@@ -69,9 +70,9 @@ watch(canReadRuntime, enabled => {
               <div class="divider" v-if="q?.oldestPendingRef">
                 <p>最早待处理{{ index ? '通知' : '操作' }} · 已等待 {{ q.oldestPendingAgeSeconds }} 秒</p>
                 <p class="hint">{{ stamp(q.oldestPendingRef.since) }} · {{ q.oldestPendingRef.id }}</p>
-                <button v-if="q.oldestPendingRef.kind === 'OUTBOX' && d.module === 'm1'" type="button" class="link" @click="inspect(q.oldestPendingRef.detailUrl)">查看事件</button>
+                <button v-if="q.oldestPendingRef.kind === 'OUTBOX' && ['m1','m2'].includes(d.module)" type="button" class="link" @click="inspect(q.oldestPendingRef.detailUrl)">查看事件</button>
                 <RouterLink v-else-if="q.oldestPendingRef.kind === 'NOTIFICATION'" class="link" :to="'/admin/notifications/' + q.oldestPendingRef.id + '/attempts'">核验投递</RouterLink>
-                <RouterLink v-else-if="d.module !== 'm2'" class="link" :to="'/operations/' + d.module + '/' + q.oldestPendingRef.id">核验操作</RouterLink>
+                <RouterLink v-else class="link" :to="'/operations/' + d.module + '/' + q.oldestPendingRef.id">核验操作</RouterLink>
               </div>
             </template>
           </template>

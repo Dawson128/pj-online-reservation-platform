@@ -17,7 +17,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class BootstrapSecurity {
     @Bean
-    SecurityFilterChain bootstrapFilterChain(HttpSecurity http, Environment environment) throws Exception {
+    SecurityFilterChain bootstrapFilterChain(HttpSecurity http, Environment environment,
+            org.springframework.beans.factory.ObjectProvider<cn.edu.campus.approval.g5.api.ModuleHttpPolicy> modulePolicies) throws Exception {
         boolean shell = environment.acceptsProfiles(Profiles.of("shell"));
         return http.httpBasic(AbstractHttpConfigurer::disable)
             .formLogin(AbstractHttpConfigurer::disable)
@@ -28,6 +29,9 @@ class BootstrapSecurity {
             .authorizeHttpRequests(auth -> {
                 auth.requestMatchers("/actuator/health/liveness").permitAll();
                 if (!shell) {
+                    // G5's session/CSRF or exact service policy has already authenticated these declared routes.
+                    var policies=modulePolicies.orderedStream().toList();
+                    auth.requestMatchers(request->policies.stream().anyMatch(policy->policy.supports(request.getMethod(),request.getServletPath()))).permitAll();
                     auth.requestMatchers("/actuator/health", "/actuator/health/**",
                         "/api/m2/auth/login", "/api/m2/auth/logout", "/api/m2/auth/me", "/api/m2/auth/change-password",
                         "/api/m2/departments", "/api/m2/admin/accounts", "/api/m2/admin/accounts/**",

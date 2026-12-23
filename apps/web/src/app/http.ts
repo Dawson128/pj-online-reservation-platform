@@ -23,13 +23,15 @@ export class ApiError extends Error {
 }
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
-  body?: unknown; idempotencyKey?: string; signal?: AbortSignal; csrf?: string
+  body?: unknown; idempotencyKey?: string; signal?: AbortSignal; csrf?: string; readTimeoutMs?: number
 }
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (!/^\/api\/m[123]\//.test(path) || /[\\#]/.test(path) || path.split('?')[0]!.split('/').some(p => ['.', '..'].includes(decodeURIComponent(p)))) {
     throw new Error('只允许同源业务 API 路径')
   }
   const method = options.method ?? 'GET'
+  const timeout = method === 'GET' && Number.isFinite(options.readTimeoutMs)
+    ? Math.min(30000, Math.max(1000, options.readTimeoutMs!)) : 8000
   const headers = new Headers({ Accept: 'application/json' })
   if (options.body !== undefined) headers.set('Content-Type', 'application/json')
   const csrf = options.csrf ?? csrfToken()
@@ -39,7 +41,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const response = await fetch(path, {
     method, headers, credentials: 'same-origin', cache: 'no-store',
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    signal: AbortSignal.any([AbortSignal.timeout(8000), ...(options.signal ? [options.signal] : [])]),
+    signal: AbortSignal.any([AbortSignal.timeout(timeout), ...(options.signal ? [options.signal] : [])]),
     redirect: 'error',
   })
   const body: unknown = await response.json().catch(() => null)

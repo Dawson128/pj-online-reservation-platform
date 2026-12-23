@@ -8,7 +8,7 @@ import Feedback from '../../shared/ui/Feedback.vue'
 import Pager from '../../shared/ui/Pager.vue'
 import { labels, retryAllowed, root, type Kind, type Delivery, type Attempts } from './delivery'
 const route = useRoute()
-const kind: Kind = route.name === 'g6-attempts' ? 'mail' : route.params.module === 'm3' ? 'm3' : 'm1'
+const kind: Kind = route.name === 'g6-attempts' ? 'mail' : route.params.module === 'm3' ? 'm3' : route.params.module === 'm2' ? 'm2' : 'm1'
 const id = encodeURIComponent(String(route.params.id))
 const {state, load} = useRead<Delivery|Attempts>()
 const {state:write, send} = useWrite<Delivery>()

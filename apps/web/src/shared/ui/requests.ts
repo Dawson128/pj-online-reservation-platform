@@ -44,7 +44,7 @@ export function useRead<T>() {
     Object.assign(state, { value: null, busy: false, error: '' })
   }
   onScopeDispose(clear)
-  async function load(url: string, keep = false) {
+  async function load(url: string, keep = false, readTimeoutMs?: number) {
     active?.abort()
     active = new AbortController()
     const { signal } = active
@@ -52,7 +52,7 @@ export function useRead<T>() {
     state.busy = true
     state.error = ''
     try {
-      const data = await request<T>(url, { signal })
+      const data = await request<T>(url, { signal, readTimeoutMs })
       if (!signal.aborted) { state.value = data; return data }
     } catch (e) {
       if (!signal.aborted) { state.value = null; state.error = explain(e) }

@@ -31,6 +31,12 @@ public class AuthFilter extends OncePerRequestFilter {
     private final IdentityService identities;
     private final ObjectMapper json;
     private final Environment environment;
+    private java.util.List<ModuleHttpPolicy> modulePolicies=java.util.List.of();
+
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    public void setModulePolicies(java.util.List<ModuleHttpPolicy> policies) {
+        modulePolicies=java.util.List.copyOf(policies);
+    }
 
     public AuthFilter(IdentityService identities, ObjectMapper json, Environment environment) {
         this.identities = identities;
@@ -60,23 +66,33 @@ public class AuthFilter extends OncePerRequestFilter {
         try {
             // Use the same decoded servlet path as controller mapping, including percent-encoded prefixes.
             String path = request.getServletPath();
+            var matching=modulePolicies.stream().filter(p->p.supports(request.getMethod(),path)).toList();
+            if(matching.size()>1) throw new IdentityException(503,"AUTH_UNAVAILABLE","业务接口鉴权策略重复");
+            ModuleHttpPolicy module=matching.isEmpty()?null:matching.getFirst();
             if (path.startsWith("/internal/")) {
                 var authorization=java.util.Collections.list(request.getHeaders("Authorization"));
                 if(authorization.size()!=1) throw new IdentityException(403,"FORBIDDEN","须提供唯一的服务身份");
-                request.setAttribute(SERVICE,requireService(authorization.getFirst(),path));
+                request.setAttribute(SERVICE,module==null?requireService(authorization.getFirst(),path):module.authenticateService(request));
             } else if (!path.equals("/api/m2/auth/login") && !path.equals("/api/m2/auth/logout")) {
                 String token = token(request);
                 Principal principal = identities.introspect(token);
                 request.setAttribute(PRINCIPAL, principal);
-                if (path.startsWith("/api/m2/admin/")) IdentityService.requireSystemManager(principal);
+                if (path.startsWith("/api/m2/admin/") && module==null) IdentityService.requireSystemManager(principal);
                 if (Set.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod())) {
+                    if(module!=null&&java.util.Collections.list(request.getHeaders("X-CSRF-Token")).size()!=1)
+                        throw new IdentityException(403,"FORBIDDEN","须提供唯一的CSRF令牌");
                     identities.requireCsrf(token, request.getHeader("X-CSRF-Token"));
                 }
             }
             // Authentication precedes payload/query validation on protected endpoints.
             boolean listQuery = request.getMethod().equals("GET") && Set.of("/api/m2/admin/accounts","/api/m2/admin/roles","/api/m2/departments").contains(path);
-            if (request.getQueryString() != null && !request.getQueryString().isEmpty() && !listQuery) {
-                throw Credentials.invalid("query", "此接口不接受查询参数");
+            if (request.getQueryString() != null && !request.getQueryString().isEmpty()) {
+                if(module!=null) {
+                    var allowed=module.queryParameters(request.getMethod(),path);
+                    for(var entry:request.getParameterMap().entrySet())
+                        if(!allowed.contains(entry.getKey())||entry.getValue().length!=1)
+                            throw Credentials.invalid("query","存在未知或重复查询参数");
+                } else if(!listQuery) throw Credentials.invalid("query", "此接口不接受查询参数");
             }
             chain.doFilter(request, response);
         } catch (IdentityException failure) {
