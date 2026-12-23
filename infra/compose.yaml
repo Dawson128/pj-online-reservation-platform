@@ -45,6 +45,8 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8081
+      G2_ENABLED: "${G2_ENABLED:-true}"
+      G4_SERVICE_G2_TOKEN: ${G4_SERVICE_G2_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G1_SECRET: ${G1_SECRET:?Run init-env.ps1 -AddServiceTokens}
       G4_SERVICE_G3_TOKEN: ${G4_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G4_SERVICE_G5_TOKEN: ${G4_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
@@ -82,6 +84,12 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8082
+      G2_ENABLED: "${G2_ENABLED:-true}"
+      G2_ALLOW_INTERNAL_HTTP: "${G2_ALLOW_INTERNAL_HTTP:-true}"
+      G2_G4_BASE_URL: "${G4_BASE_URL:-http://reservation:8081}"
+      G4_SERVICE_G2_TOKEN: ${G4_SERVICE_G2_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G6_SERVICE_G2_TOKEN: ${G6_SERVICE_G2_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G2_IDEMPOTENCY_HMAC_KEY: ${G2_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
       G4_SERVICE_G5_TOKEN: ${G4_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G6_SERVICE_G5_TOKEN: ${G6_SERVICE_G5_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G5_IDEMPOTENCY_HMAC_KEY: ${G5_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
@@ -119,6 +127,7 @@ services:
     environment:
       SERVER_ADDRESS: 0.0.0.0
       PORT: 8083
+      G6_SERVICE_G2_TOKEN: ${G6_SERVICE_G2_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G4_SERVICE_G3_TOKEN: ${G4_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G6_SERVICE_G1_TOKEN: ${G6_SERVICE_G1_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G1_SERVICE_G6_TOKEN: ${G1_SERVICE_G6_TOKEN:?Run init-env.ps1 -AddServiceTokens}

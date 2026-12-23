@@ -1,0 +1,2726 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "G2 整室申请、两级审批与可靠恢复",
+    "version": "0.1.0",
+    "description": "依据需求/技术文档v2；独立人工会签待完成。版本为十进制字符串，输入RFC3339显式偏移，输出北京时间毫秒精度；Pending={record,operation}；角色名称不授予权限。"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "同源网关；internal只在受控服务网络开放"
+    }
+  ],
+  "paths": {
+    "/api/m2/applications": {
+      "post": {
+        "operationId": "G2-P01",
+        "summary": "提交整室申请",
+        "description": "当前 room:apply 范围与普通院系访问；读取 G5 当前配置及 G4 有效/开放/容量元数据。整点1—8小时、至少提前1小时；deadline=min(createdAt+24h,start)。不建立claim，不以占用/维修预检拒绝；同键同正文缓存重放24h，永久意图阻止缓存过期后重复创建。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Application"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "200": {
+            "description": "长期创建意图重放：原ID的当前可见记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Application"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "G2-P02",
+        "summary": "本人、当前待办或管理范围申请",
+        "description": "OWN=application:read-own+本人；TASKS=对应级次审批范围且排除自审/同人双审/已过截止；MANAGED=application:read范围。权限在count/page之前过滤。每项claim批量核验，未知标verified=false，不作为使用凭据。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PageApplication"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OWN",
+                "TASKS",
+                "MANAGED"
+              ],
+              "default": "OWN"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ApplicationStatus"
+            }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "description": "仅 TASKS 允许"
+          }
+        ]
+      }
+    },
+    "/api/m2/applications/{id}": {
+      "get": {
+        "operationId": "G2-P03",
+        "summary": "申请详情与当前资源核验",
+        "description": "本人 read-own 或当前 application:read / 对应审批范围；不可见404。资源暂不可核验仍200，但claim.verified=false，批准态展示VERIFYING，禁止宣称占用有效。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Application"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ]
+      }
+    },
+    "/api/m2/applications/{id}/history": {
+      "get": {
+        "operationId": "G2-P04",
+        "summary": "申请完整轨迹分页",
+        "description": "与详情相同对象权限；业务原因仅在授权历史展示，生效与处理时刻分开保留。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PageHistory"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/m2/applications/{id}/decisions": {
+      "post": {
+        "operationId": "G2-P05",
+        "summary": "提交一级或二级决定",
+        "description": "approval:level1/2当前房间范围。申请人不得自审，同一人不得两级审批。一级同意同步200 Application；二级同意持久ACQUIRING后202；驳回先持久RELEASING并202，确认自身来源释放/墓碑才REJECTED。G4拒绝按RESOURCE_CONFLICT/QUALIFICATION_REVOKED/DEADLINE_PASSED收敛，不能以HTTP查询200误判批准。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "202": {
+            "description": "Accepted durable operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PendingApplication"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "200": {
+            "description": "一级同意，开启二级待办",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Application"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/m2/applications/{id}/withdraw": {
+      "post": {
+        "operationId": "G2-P06",
+        "summary": "撤销本人申请",
+        "description": "本人application:withdraw。新受理严格锁内now<start；允许PENDING_L1/PENDING_L2/ACQUIRING/APPROVED。已受理原操作可在开始后恢复；递增来源版本，只释放原来源。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "202": {
+            "description": "Accepted durable operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PendingApplication"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/m2/applications/{id}/terminate": {
+      "post": {
+        "operationId": "G2-P07",
+        "summary": "管理方终止整室申请",
+        "description": "当前application:terminate范围；仅尚未结束的APPROVED且无其他处理中操作。先TERMINATING，确认自身来源释放后TERMINATED。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "202": {
+            "description": "Accepted durable operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PendingApplication"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/m2/application-rules": {
+      "get": {
+        "operationId": "G2-P09",
+        "summary": "读取当前整室申请规则",
+        "description": "任一有效会话。每请求读取G5-L03，无默认/过期缓存兜底；Cache-Control:no-store。当前参数只约束新申请，不延长旧deadline。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApplicationRulesView"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/m2/operations/{id}": {
+      "get": {
+        "operationId": "G2-P08a",
+        "summary": "查询原已受理操作",
+        "description": "本人发起的业务操作，或operation:read当前范围。G2/G5按公开端口聚合，不读他组SQL；未知/越界404。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Operation"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ]
+      }
+    },
+    "/api/m2/admin/operations": {
+      "get": {
+        "operationId": "G2-P08b",
+        "summary": "审批与身份异常聚合清单",
+        "description": "operation:read当前范围，SYSTEM只覆盖显式SYSTEM操作，不扩大为所有房间。默认最近7天，createdFrom/To成对半开且最多31天；按范围过滤后排序/count/page。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PageOperation"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "RUNNING",
+                "RETRY_WAIT",
+                "SUCCEEDED",
+                "BLOCKED"
+              ]
+            }
+          },
+          {
+            "name": "needsAttention",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InputTime"
+            }
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/InputTime"
+            }
+          },
+          {
+            "name": "sourceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PERSONAL",
+                "WHOLE",
+                "REPAIR",
+                "ADMIN",
+                "ACCOUNT",
+                "CONFIG",
+                "SYSTEM"
+              ]
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "ownerGroup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "G2",
+                "G5"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "RESOURCE",
+                "NOTIFICATION_ROUTE",
+                "OTHER"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/m2/admin/operations/{id}/retry": {
+      "post": {
+        "operationId": "G2-P08c",
+        "summary": "重排原已受理操作",
+        "description": "同时需要当前operation:read与operation:recover同范围，仅BLOCKED/RETRY_WAIT。版本和理由必填；保持operationId、来源版本、正文和原已受理决定，不能重做账号修改或重新审批。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Operation"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/m2/admin/metrics": {
+      "get": {
+        "operationId": "G2-P08d",
+        "summary": "当前授权范围运行指标",
+        "description": "operation:read当前范围。pending包括BLOCKED；outbox从原事件发生时刻计龄；未知依赖不能伪装0。m2无notifications指标。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Metrics"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ]
+      }
+    },
+    "/internal/integration-events": {
+      "post": {
+        "operationId": "G2-I01",
+        "summary": "持久受理G4维护失效事件",
+        "description": "仅G4服务凭据。完整契约和producer/source/room绑定；同事件同正文返回duplicate=true，不同正文400。收件与可执行效果同事务；未知申请持久保留待重放。旧ACTIVE不可复活终态。",
+        "security": [
+          {
+            "serviceBearer": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Receipt"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../events/g4/E01-claim-invalidated.schema.json"
+              }
+            }
+          }
+        },
+        "x-internal": true
+      }
+    },
+    "/internal/outbox-references/{id}": {
+      "get": {
+        "operationId": "G6-I03b-G2-L03",
+        "summary": "只读G2/G5发件箱引用",
+        "description": "仅G6服务身份+当前用户会话，绑定actorUserId，再按G5当前operation:read范围鉴权。不返回私密事件payload，不增加重发业务入口。",
+        "security": [
+          {
+            "serviceBearer": []
+          }
+        ],
+        "x-reject-unknown-query": true,
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OutboxReference"
+                    },
+                    "traceId": {
+                      "$ref": "#/components/schemas/Id"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "ownerGroup",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "G2",
+                "G5"
+              ]
+            }
+          },
+          {
+            "name": "actorUserId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-Actor-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 256
+            }
+          }
+        ],
+        "x-internal": true
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "PJ_SESSION"
+      },
+      "serviceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "失败关闭；统一错误体，不包含凭据或无关私密正文",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+      },
+      "Version": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "Time": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\+08:00$",
+        "description": "输出统一北京时间+08:00、毫秒精度。"
+      },
+      "Contact": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254
+          }
+        }
+      },
+      "ApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_L1",
+          "PENDING_L2",
+          "ACQUIRING",
+          "APPROVED",
+          "REJECTED",
+          "RESOURCE_CONFLICT",
+          "WITHDRAWING",
+          "WITHDRAWN",
+          "TERMINATING",
+          "TERMINATED",
+          "EXPIRED",
+          "CANCELLED_SYSTEM",
+          "FINISHING",
+          "FINISHED"
+        ]
+      },
+      "Phase": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "ACQUIRING",
+          "VERIFYING",
+          "RELEASING"
+        ]
+      },
+      "Ref": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "PERSONAL",
+              "WHOLE",
+              "REPAIR",
+              "ADMIN",
+              "ACCOUNT",
+              "CONFIG",
+              "SYSTEM"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "Decision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "decision",
+          "actorId",
+          "reason",
+          "decidedAt"
+        ],
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "actorId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "decidedAt": {
+            "$ref": "#/components/schemas/Time"
+          }
+        }
+      },
+      "ClaimCheck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "claimId",
+          "effectiveApprovedAt",
+          "effectiveAt",
+          "checkedAt",
+          "verified",
+          "reason",
+          "sourceVersion"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "RELEASED",
+              "INVALIDATED",
+              "REJECTED",
+              "EXPIRED",
+              "ABSENT"
+            ]
+          },
+          "claimId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effectiveApprovedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effectiveAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Version"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId",
+          "start",
+          "end",
+          "purpose",
+          "attendeeCount",
+          "contact"
+        ],
+        "properties": {
+          "roomId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "start": {
+            "$ref": "#/components/schemas/InputTime"
+          },
+          "end": {
+            "$ref": "#/components/schemas/InputTime"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "attendeeCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          }
+        }
+      },
+      "DecisionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "level",
+          "decision",
+          "reason"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "ReasonBody": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "reason"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      },
+      "Rules": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "minHours",
+          "maxHours",
+          "minAdvanceMinutes",
+          "advanceDays",
+          "approvalHours",
+          "approvalLevels"
+        ],
+        "properties": {
+          "minHours": {
+            "const": 1
+          },
+          "maxHours": {
+            "const": 8
+          },
+          "minAdvanceMinutes": {
+            "const": 60
+          },
+          "advanceDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14
+          },
+          "approvalHours": {
+            "const": 24
+          },
+          "approvalLevels": {
+            "const": 2
+          }
+        }
+      },
+      "ApplicationRulesView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configVersion",
+          "effectiveAt",
+          "asOf",
+          "rules"
+        ],
+        "properties": {
+          "configVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "effectiveAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/Rules"
+          }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "applicantId",
+          "roomId",
+          "roomCode",
+          "roomName",
+          "start",
+          "end",
+          "purpose",
+          "attendeeCount",
+          "contact",
+          "deadline",
+          "configVersion",
+          "status",
+          "processingPhase",
+          "sourceVersion",
+          "decisions",
+          "claim",
+          "reason",
+          "currentOperationId",
+          "allowedActions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "applicantId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "roomId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "roomCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "roomName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "start": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "attendeeCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "configVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "processingPhase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "sourceVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Decision"
+            },
+            "maxItems": 2
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimCheck"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currentOperationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "application:withdraw",
+                "application:terminate",
+                "approval:level1",
+                "approval:level2"
+              ]
+            },
+            "maxItems": 4
+          }
+        }
+      },
+      "PendingApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record",
+          "operation"
+        ],
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Application"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          }
+        }
+      },
+      "History": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "actorId",
+          "actorKind",
+          "action",
+          "fromStatus",
+          "toStatus",
+          "effectiveAt",
+          "processedAt",
+          "reason",
+          "operationId",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "actorId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "SYSTEM"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "fromStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toStatus": {
+            "$ref": "#/components/schemas/ApplicationStatus"
+          },
+          "effectiveAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "processedAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "traceId",
+          "details"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "ALREADY_EVALUATED",
+              "ASSIGNEE_INELIGIBLE",
+              "AUTH_UNAVAILABLE",
+              "CHECKIN_WINDOW_CLOSED",
+              "CODE_INVALID",
+              "CURRENT_PASSWORD_INVALID",
+              "DEADLINE_NOT_REACHED",
+              "DEADLINE_PASSED",
+              "DEPENDENCY_UNAVAILABLE",
+              "DUPLICATE_APPEAL",
+              "DUPLICATE_CODE",
+              "EVALUATION_WINDOW_CLOSED",
+              "FORBIDDEN",
+              "IDEMPOTENCY_CONFLICT",
+              "IMPACT_CHANGED",
+              "LAST_ADMIN_PROTECTED",
+              "NOT_FOUND",
+              "OPERATION_IN_PROGRESS",
+              "PASSWORD_CHANGE_REQUIRED",
+              "QUALIFICATION_REVOKED",
+              "RATE_LIMITED",
+              "RESOURCE_CONFLICT",
+              "ROLE_PROTECTED",
+              "SCOPE_FACTS_UNAVAILABLE",
+              "SEAT_ROOM_MISMATCH",
+              "SELF_REVIEW_FORBIDDEN",
+              "SNAPSHOT_MISMATCH",
+              "SOURCE_TERMINAL",
+              "STALE_SOURCE_VERSION",
+              "STATE_CONFLICT",
+              "TIME_RULE_VIOLATION",
+              "UNAUTHENTICATED",
+              "USER_TIME_CONFLICT",
+              "VALIDATION_ERROR",
+              "VERSION_CONFLICT"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fields",
+              "conflicts",
+              "currentVersion",
+              "operationId",
+              "retryAfterSeconds"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "field",
+                    "reason"
+                  ],
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "maxItems": 30
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "category",
+                    "roomId",
+                    "seatId",
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "ROOM_DISABLED",
+                        "SEAT_DISABLED",
+                        "DEPARTMENT_RESTRICTED",
+                        "CLOSED_HOURS",
+                        "ADMIN_RESTRICTION",
+                        "REPAIR_RESTRICTION",
+                        "WHOLE_OCCUPIED",
+                        "PERSONAL_OCCUPIED"
+                      ]
+                    },
+                    "roomId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "seatId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "start": {
+                      "$ref": "#/components/schemas/Time"
+                    },
+                    "end": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "maxItems": 100
+              },
+              "currentVersion": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Version"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "operationId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "retryAfterSeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3600
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "OperationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outcome",
+          "record",
+          "resultVersion",
+          "effectiveAt"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "APPLIED",
+              "ALREADY_APPLIED",
+              "TERMINAL",
+              "EXPIRED",
+              "REJECTED"
+            ]
+          },
+          "record": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "resultVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "effectiveAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Operation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "ownerGroup",
+          "source",
+          "roomId",
+          "scopeKind",
+          "category",
+          "eventId",
+          "actorId",
+          "operationId",
+          "status",
+          "phase",
+          "acceptedAt",
+          "attemptCount",
+          "nextRetryAt",
+          "error",
+          "needsAttention",
+          "result",
+          "statusUrl",
+          "allowedActions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ownerGroup": {
+            "type": "string",
+            "enum": [
+              "G2",
+              "G5"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "roomId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scopeKind": {
+            "type": "string",
+            "enum": [
+              "ROOM",
+              "SYSTEM"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "RESOURCE",
+              "NOTIFICATION_ROUTE",
+              "OTHER"
+            ]
+          },
+          "eventId": {
+            "type": "null"
+          },
+          "actorId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "RETRY_WAIT",
+              "SUCCEEDED",
+              "BLOCKED"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "acceptedAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "nextRetryAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needsAttention": {
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OperationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statusUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "operation:recover"
+              ]
+            },
+            "maxItems": 1
+          }
+        }
+      },
+      "PendingRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "since",
+          "detailUrl"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "OPERATION",
+              "OUTBOX"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "since": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "detailUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "Counters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pendingCount",
+          "attentionCount",
+          "outboxCount",
+          "oldestOutboxAgeSeconds",
+          "oldestPendingAgeSeconds",
+          "oldestPendingRef"
+        ],
+        "properties": {
+          "pendingCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "attentionCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "outboxCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "oldestOutboxAgeSeconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oldestPendingAgeSeconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "oldestPendingRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asOf",
+          "operations",
+          "notifications"
+        ],
+        "properties": {
+          "asOf": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "operations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Counters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "type": "null"
+          }
+        }
+      },
+      "OutboxReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "eventId",
+          "source",
+          "roomId",
+          "ownerGroup",
+          "destination",
+          "occurredAt",
+          "acceptedAt",
+          "attemptCount",
+          "nextRetryAt",
+          "error"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "eventId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "roomId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ownerGroup": {
+            "type": "string",
+            "enum": [
+              "G2",
+              "G5"
+            ]
+          },
+          "destination": {
+            "const": "G6"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "acceptedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attemptCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "nextRetryAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Error"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "accepted",
+          "duplicate"
+        ],
+        "properties": {
+          "eventId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "accepted": {
+            "const": true
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PageApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            },
+            "maxItems": 100
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Time"
+          }
+        }
+      },
+      "PageHistory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/History"
+            },
+            "maxItems": 100
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Time"
+          }
+        }
+      },
+      "PageOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            },
+            "maxItems": 100
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "asOf": {
+            "$ref": "#/components/schemas/Time"
+          }
+        }
+      },
+      "InputTime": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$",
+        "description": "输入须包含秒数及显式偏移，服务端归一到北京时间。"
+      }
+    }
+  }
+}

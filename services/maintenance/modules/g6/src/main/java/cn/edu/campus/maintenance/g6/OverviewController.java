@@ -62,8 +62,8 @@ class OverviewController {
                     env.getProperty(prefix+"_ALLOW_HTTP",Boolean.class,false))))throw unavailable();
             var request=HttpRequest.newBuilder(base.resolve(path)).timeout(Duration.ofSeconds(5)).header("Accept","application/json");
             if(internal){
-                String token=env.getProperty("G1_SERVICE_G6_TOKEN","");
-                if(!m1||token.length()<32||token.isBlank())throw unavailable();
+                String token=env.getProperty(m1?"G1_SERVICE_G6_TOKEN":"G5_SERVICE_G6_TOKEN","");
+                if(token.length()<32||token.length()>256||token.isBlank())throw unavailable();
                 request.header("Authorization","Bearer "+token).header("X-Actor-Session",actor.session());
             }else request.header("Cookie","PJ_SESSION="+actor.session());
             var response=http.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
@@ -92,8 +92,8 @@ class OverviewController {
             case "m3"->Set.of("G3","G6").contains(owner);
             default->false;
         });
-        if(!"m1".equals(module))throw unavailable();
-        var data=get(true,"/internal/outbox-references/"+id+"?ownerGroup="+owner+"&actorUserId="+actor.principal().userId(),actor,true);
+        if("m3".equals(module))throw unavailable();
+        var data=get(module.equals("m1"),"/internal/outbox-references/"+id+"?ownerGroup="+owner+"&actorUserId="+actor.principal().userId(),actor,true);
         if(!data.propertyNames().equals(Set.of("id","eventId","source","roomId","ownerGroup","destination","occurredAt",
                 "acceptedAt","attemptCount","nextRetryAt","error"))||!id.equals(data.path("id").asString())||
                 !owner.equals(data.path("ownerGroup").asString()))throw unavailable();
@@ -113,7 +113,7 @@ class OverviewController {
         var data=get(module.equals("m1"),"/api/"+module+"/admin/metrics"+(room==null?"":"?roomId="+room),actor,false);
         if(!data.propertyNames().equals(Set.of("asOf","operations","notifications"))||
                 !data.path("operations").isObject()||!data.path("notifications").isNull())throw unavailable();
-        Instant.parse(data.path("asOf").asString());
+        OffsetDateTime.parse(data.path("asOf").asString()).toInstant();
         return data;
     }
 

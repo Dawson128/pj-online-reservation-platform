@@ -54,6 +54,38 @@ class RuntimeSecretsTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((root/'shared/runtime.env').exists())
 
+    def test_g2_upgrade_only_appends_missing_keys_and_is_byte_preserving_and_idempotent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=pathlib.Path(folder)
+            self.assertEqual(self.run_initializer(root).returncode,0)
+            path=root/'shared/runtime.env';admin=root/'shared/initial-admin.txt'
+            admin_before=admin.read_bytes()
+            added={'G4_SERVICE_G2_TOKEN','G6_SERVICE_G2_TOKEN','G2_IDEMPOTENCY_HMAC_KEY'}
+            original=b'\n'.join(line for line in path.read_bytes().splitlines() if line.split(b'=',1)[0].decode() not in added)
+            original=original.replace(b'G5_BOOTSTRAP_ENABLED=true',b'G5_BOOTSTRAP_ENABLED=false')
+            path.write_bytes(original)
+            result=self.run_initializer(root);self.assertEqual(result.returncode,0,result.stderr)
+            upgraded=path.read_bytes();self.assertTrue(upgraded.startswith(original+b'\n'))
+            suffix=dict(line.split('=',1) for line in upgraded[len(original)+1:].decode().splitlines())
+            self.assertEqual(set(suffix),added)
+            self.assertTrue(all(len(value)==64 and value not in result.stdout+result.stderr for value in suffix.values()))
+            self.assertEqual(len(set(suffix.values())),3)
+            self.assertEqual(admin.read_bytes(),admin_before)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode),0o600)
+            self.assertEqual(self.run_initializer(root).returncode,0)
+            self.assertEqual(path.read_bytes(),upgraded)
+
+    def test_unsafe_existing_file_or_duplicate_settings_fail_without_mutation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=pathlib.Path(folder);self.assertEqual(self.run_initializer(root).returncode,0)
+            path=root/'shared/runtime.env';original=path.read_bytes()
+            path.chmod(0o640)
+            self.assertNotEqual(self.run_initializer(root).returncode,0)
+            self.assertEqual(path.read_bytes(),original)
+            path.chmod(0o600);duplicate=original+b'G2_IDEMPOTENCY_HMAC_KEY=synthetic-duplicate\n';path.write_bytes(duplicate)
+            self.assertNotEqual(self.run_initializer(root).returncode,0)
+            self.assertEqual(path.read_bytes(),duplicate)
+
 
 class RuntimeComposeTests(unittest.TestCase):
     def prepare(self, root, *, wrong_revision=False, backend_internal=True, extra_service=False):

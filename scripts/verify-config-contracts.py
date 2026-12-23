@@ -15,15 +15,17 @@ Draft202012Validator.check_schema(schema)
 validator = Draft202012Validator(schema)
 properties = {}
 for owner in ('G1', 'G2', 'G6'):
-    path = folder.parent / 'g1/config-values.schema.json' if owner == 'G1' else folder / f'baseline/{owner.lower()}.schema.json'
+    path = folder.parent / f'{owner.lower()}/config-values.schema.json' if owner in ('G1', 'G2') else folder / f'baseline/{owner.lower()}.schema.json'
     fragment = json.loads(path.read_text(encoding='utf-8'))
     Draft202012Validator.check_schema(fragment)
     assert fragment['additionalProperties'] is False
     assert fragment['x-owner-group'] == owner
-    assert fragment['x-review-status'] == ('PENDING_OWNER_REVIEW' if owner == 'G1' else 'BASELINE_PENDING_OWNER_REVIEW')
+    assert fragment['x-review-status'] == ('PENDING_OWNER_REVIEW' if owner in ('G1', 'G2') else 'BASELINE_PENDING_OWNER_REVIEW')
     assert all(rule['x-owner-group'] == owner for rule in fragment['properties'].values())
     if owner == 'G1':
         assert set(fragment['properties']) == {'reservationMaxHours', 'reservationAdvanceDays'}
+    if owner == 'G2':
+        assert set(fragment['properties']) == {'applicationAdvanceDays'}
     assert set(fragment['required']) == set(fragment['properties'])
     assert not set(properties) & set(fragment['properties'])
     properties.update(fragment['properties'])

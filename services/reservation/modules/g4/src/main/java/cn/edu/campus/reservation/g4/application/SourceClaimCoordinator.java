@@ -88,6 +88,18 @@ public class SourceClaimCoordinator {
     }
 
     private ClaimOutcome execute(SourceClaimCommand command,Instant lockedAt,UUID traceId) {
+        return execute(command,lockedAt,traceId,null,null);
+    }
+
+    /** WHOLE's final decision time is taken after settling/checking conflicts, while the room is locked. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public ClaimOutcome executeWholeLocked(SourceClaimCommand.Create command,
+            cn.edu.campus.reservation.g1.api.ReservationTypes.TxContext context,Instant deadline,Instant eligibilityUntil) {
+        if(command.sourceType()!=SourceType.WHOLE||!command.roomId().equals(context.roomId()))throw new IllegalArgumentException("整室上下文不一致");
+        return execute(command,context.lockedAt(),context.traceId(),deadline,eligibilityUntil);
+    }
+
+    private ClaimOutcome execute(SourceClaimCommand command,Instant lockedAt,UUID traceId,Instant deadline,Instant eligibilityUntil) {
         Objects.requireNonNull(command, "command 不能为空");
 
         Optional<OperationResultRow> stored = repository.findOperationResult(command.operationId());
@@ -112,7 +124,7 @@ public class SourceClaimCoordinator {
 
         return switch (command) {
             case SourceClaimCommand.Create c -> {
-                if (c.sourceType()!=SourceType.REPAIR || maintenance==null) yield create(c, room.get());
+                if (c.sourceType()!=SourceType.REPAIR || maintenance==null) yield create(c, room.get(),deadline,eligibilityUntil);
                 // HTTP already owns the room lock. Direct calls must discard pre-lock timestamps.
                 Instant effective=lockedAt==null?maintenance.lockedTime():lockedAt;
                 yield create(new SourceClaimCommand.Create(c.sourceType(),c.sourceId(),c.roomId(),c.operationId(),
@@ -128,6 +140,9 @@ public class SourceClaimCoordinator {
     // ------------------------------------------------------------------
 
     private ClaimOutcome create(SourceClaimCommand.Create command, RoomRow room) {
+        return create(command,room,null,null);
+    }
+    private ClaimOutcome create(SourceClaimCommand.Create command, RoomRow room,Instant deadline,Instant eligibilityUntil) {
         Optional<ClaimRecord> existing = repository.findClaim(command.sourceType(), command.sourceId());
         if (existing.isPresent()) {
             ClaimRecord claim = existing.get();
@@ -158,8 +173,16 @@ public class SourceClaimCoordinator {
                 command.sourceType(), new Interval(command.startAt(),
                         command.endAt() == null ? OPEN_ENDED : command.endAt()), existingForPolicy);
 
-        if (!decision.allowed() || (command.sourceType() == SourceType.WHOLE
-                && maintenance != null && maintenance.blocked(command))) {
+        boolean personalBlocked=command.sourceType()==SourceType.WHOLE&&maintenance!=null&&maintenance.blocked(command);
+        if(deadline!=null){
+            Instant decisionAt=maintenance.lockedTime();
+            command=new SourceClaimCommand.Create(command.sourceType(),command.sourceId(),command.roomId(),command.operationId(),command.requestDigest(),
+                command.sourceVersion(),command.actorId(),decisionAt,command.startAt(),command.endAt(),command.reason(),command.traceId());
+            if(!decisionAt.isBefore(deadline))return declineWithTombstone(command,ClaimRejectionCode.DEADLINE_PASSED,"最终裁决时已到达审批截止时刻");
+            if(eligibilityUntil==null||!decisionAt.isBefore(eligibilityUntil))throw new cn.edu.campus.reservation.g1.api.ReservationException(503,"DEPENDENCY_UNAVAILABLE");
+        }
+
+        if (!decision.allowed() || personalBlocked) {
             return declineWithTombstone(command, ClaimRejectionCode.RESOURCE_CONFLICT,
                     "该时段已被整室占用或维修封锁");
         }
@@ -301,27 +324,28 @@ public class SourceClaimCoordinator {
             SourceClaimCommand.Create command, ClaimRejectionCode code, String message) {
 
         UUID claimId = UUID.randomUUID();
+        ClaimState terminal=code==ClaimRejectionCode.DEADLINE_PASSED?ClaimState.EXPIRED:ClaimState.REJECTED;
         ClaimRecord tombstone = new ClaimRecord(
                 claimId, 1L, command.roomId(), null, command.sourceType(), command.sourceId(),
-                command.startAt(), command.endAt(), ClaimState.REJECTED,
+                command.startAt(), command.endAt(), terminal,
                 command.now(), null, message, null,
                 command.sourceVersion(), command.operationId());
         repository.insertClaim(tombstone);
-        ClaimAudits.append(repository,journal,events,tombstone,null,ClaimState.REJECTED,
+        ClaimAudits.append(repository,journal,events,tombstone,null,terminal,
                 command.now(),command.now(),message,command.operationId(),command.sourceVersion(),
                 command.actorId(),command.traceId(),"G4-I04");
         repository.upsertCursor(command.sourceType(), command.sourceId(), command.roomId(),
                 command.sourceVersion());
         repository.insertOperationResult(new OperationResultRow(
                 command.operationId(), command.sourceType(), command.sourceId(), command.roomId(),
-                command.requestDigest(), "DECLINED", ClaimState.REJECTED, 1L,
+                command.requestDigest(), "DECLINED", terminal, 1L,
                 command.now(), code.httpStatus(), code.name(),
                 rejectionBody(code, command.operationId())));
 
         journal.recordOperation(new TransactionJournal.OperationRecord(
                 command.operationId(), command.sourceType(), command.sourceId(), command.roomId(),
                 command.actorId(), command.requestDigest(), command.now(),
-                "SUCCEEDED", "REJECTED", 1L, ClaimState.REJECTED, code.name(), claimId));
+                "SUCCEEDED", "REJECTED", 1L, terminal, code.name(), claimId));
 
         return new ClaimOutcome.Declined(code, message, false);
     }

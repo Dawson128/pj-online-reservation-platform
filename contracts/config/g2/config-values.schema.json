@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "x-review-status": "PENDING_OWNER_REVIEW",
+  "x-source": "需求文档v2 §4.1、§6.4；技术文档v2 §4.3、G2-P01/P09、G5-P19",
+  "$id": "urn:pj:g2:ConfigValues:v1",
+  "title": "G2 整室申请参数",
+  "x-owner-group": "G2",
+  "required": ["applicationAdvanceDays"],
+  "properties": {
+    "applicationAdvanceDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 14,
+      "default": 14,
+      "title": "整室申请提前天数",
+      "description": "只影响新整室申请的提前窗口，不改变已有申请截止时间。",
+      "x-unit": "天",
+      "x-owner-group": "G2"
+    }
+  }
+}

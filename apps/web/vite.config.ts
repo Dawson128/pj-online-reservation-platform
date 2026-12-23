@@ -13,6 +13,7 @@ function localService(name: string, port: number) {
   return { target, timeout: 8000, proxyTimeout: 8000 }
 }
 const allowed = /^\/api\/m2\/(?:auth\/(?:login|logout|me|change-password)|departments|admin\/(?:accounts(?:\/[0-9a-f-]{36}(?:\/roles)?)?|roles(?:\/[0-9a-f-]{36})?|permissions|config|departments(?:\/[0-9a-f-]{36})?))$/
+const approvalAllowed = /^\/api\/m2\/(?:application-rules|applications(?:\/[0-9a-f-]{36}(?:\/(?:history|decisions|withdraw|terminate))?)?|operations\/[0-9a-f-]{36}|admin\/(?:operations(?:\/[0-9a-f-]{36}\/retry)?|metrics))$/
 const proxy: Record<string, string | ProxyOptions> = {
   '/api/m1': localService('RESERVATION_PROXY_TARGET', 8081),
   '/api/m2': { target: approval, changeOrigin: false, timeout: 8000, proxyTimeout: 8000,
@@ -30,7 +31,7 @@ const proxy: Record<string, string | ProxyOptions> = {
 function boundary(request: { url?: string; headers?: Record<string, unknown> }, response: { statusCode: number; end: (body: string) => void }, next: () => void) {
   if (request.headers) delete request.headers['x-actor-session']
   const path = new URL(request.url ?? '/', 'http://localhost').pathname
-  if (/^\/(internal|actuator)(\/|$)/.test(path) || path.startsWith('/api/m2/') && !allowed.test(path)) { response.statusCode = 404; response.end('Not found') } else next()
+  if (/^\/(internal|actuator)(\/|$)/.test(path) || path.startsWith('/api/m2/') && !allowed.test(path) && !approvalAllowed.test(path)) { response.statusCode = 404; response.end('Not found') } else next()
 }
 export default defineConfig({
   plugins: [vue(), basicSsl({ name: 'pj-campus-local', domains: ['localhost', '127.0.0.1'], certDir: resolve(root, '.local/https') }), {

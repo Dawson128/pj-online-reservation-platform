@@ -9,8 +9,8 @@ import Feedback from '../../shared/ui/Feedback.vue'
 import Pager from '../../shared/ui/Pager.vue'
 import { labels, listUrl, mailStates, operationStates, type Kind, type Delivery } from './delivery'
 const route = useRoute()
-const kind: Kind = route.name === 'g6-mine' ? 'mine' : route.name === 'g6-mail' ? 'mail' : route.query.module === 'm3' ? 'm3' : 'm1'
-const operation = kind === 'm1' || kind === 'm3'
+const kind: Kind = route.name === 'g6-mine' ? 'mine' : route.name === 'g6-mail' ? 'mail' : route.query.module === 'm3' ? 'm3' : route.query.module === 'm2' ? 'm2' : 'm1'
+const operation = kind === 'm1' || kind === 'm2' || kind === 'm3'
 const form = reactive({status:'', start:'', end:'', roomId:'', sourceId:'', attention:'', outcome:''})
 const valid = computed(() => (!form.start && !form.end) || validRange(form.start,form.end))
 const current = ref(1)
@@ -28,13 +28,14 @@ fetchPage()
     <div class="row">
       <RouterLink class="link" v-if="hasAction('notification:read')" to="/admin/notifications">通知管理</RouterLink>
       <RouterLink class="link" v-if="hasAction('operation:read')" to="/admin/operations">预约操作</RouterLink>
+      <RouterLink class="link" v-if="hasAction('operation:read')" to="/admin/operations?module=m2">审批与身份操作</RouterLink>
       <template v-if="hasAction('notification:read') || hasAction('operation:read')">
         <RouterLink class="link" to="/admin/operations?module=m3">收件人解析</RouterLink>
         <RouterLink class="link" to="/admin/overview">运行概览</RouterLink>
       </template>
     </div>
     <form class="panel stack" @submit.prevent="search">
-      <h2 v-if="operation">{{ kind === 'm1' ? '个人预约操作' : '收件人解析操作' }}</h2>
+      <h2 v-if="operation">{{ kind === 'm1' ? '个人预约操作' : kind === 'm2' ? '审批与身份操作' : '收件人解析操作' }}</h2>
       <div class="fields">
         <label>状态<select v-model="form.status"><option value="">全部状态</option>
           <option v-for="(text,key) in (operation ? operationStates : mailStates)" :key="key" :value="key">{{ text }}</option>
@@ -56,7 +57,7 @@ fetchPage()
     <template v-if="state.value">
       <div class="empty" v-if="!state.value.items.length">暂无符合条件的记录，请调整状态或重新查询。</div>
       <article class="panel stack" v-for="item in state.value.items" :key="item.id">
-        <div class="row apart"><h3>{{ item.subject || (kind === 'm1' ? '预约操作' : '收件人解析') }}</h3>
+        <div class="row apart"><h3>{{ item.subject || (kind === 'm1' ? '预约操作' : kind === 'm2' ? '审批与身份操作' : '收件人解析') }}</h3>
           <span class="tag">{{ labels[item.status] || item.status }} {{ item.needsAttention ? ' · 需关注' : '' }}</span></div>
         <div>
           <p>{{ stamp(item.createdAt) }} · {{ item.maskedEmail }}</p>
@@ -68,6 +69,7 @@ fetchPage()
         <div class="row">
           <RouterLink v-if="kind === 'mail'" class="button button-secondary" :to="'/admin/notifications/' + item.id + '/attempts'">查看投递尝试</RouterLink>
           <RouterLink v-if="operation" class="button button-secondary" :to="'/operations/' + kind + '/' + item.id">操作详情与恢复</RouterLink>
+          <RouterLink v-if="item.source.type === 'WHOLE'" class="link" :to="'/applications/'+item.source.id">整室申请详情</RouterLink>
           <RouterLink v-if="item.source.type === 'PERSONAL' && (kind === 'mine' ? hasAction('reservation:read-own') : hasAction('statistics:read'))"
             class="link" :to="'/study/reservations/' + item.source.id + (kind === 'mine' ? '' : '?view=MANAGED')">预约详情</RouterLink>
         </div>
