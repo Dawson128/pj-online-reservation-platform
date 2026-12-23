@@ -26,14 +26,6 @@ public class WholeClaimController {
         Object data=expiry?Map.of("outcome",result.expiryOutcome(),"result",result.result()):result.result();
         return ResponseEntity.status(result.httpStatus()).header("Operation-Recorded","true").body(result.httpStatus()==200?new HttpViews.OkResponse<>(data,command.traceId()):result.error());
     }
-    @GetMapping("/internal/operations/{id}") public Object operation(@PathVariable UUID id,HttpServletRequest request){
-        ApplicationResourceController.only(request,Set.of());
-        var legacy=writes.findOperationResult(id).orElseThrow(()->new ReservationException(404,"NOT_FOUND"));
-        if(!"G2".equals(request.getAttribute("g4.caller"))||legacy.sourceType()!=SourceType.WHOLE)throw new ReservationException(403,"FORBIDDEN");
-        var result=coordinator.find(id).orElseThrow(()->new ReservationException(503,"DEPENDENCY_UNAVAILABLE"));
-        Object data=result.kind().equals("APPLIED")?Map.of("kind","APPLIED","result",result.result()):Map.of("kind","DECLINED","result",result.result(),"error",result.error(),"httpStatus",result.httpStatus());
-        return new HttpViews.OkResponse<>(data,TraceIds.of(request));
-    }
     @PostMapping("/internal/claims/query") public Object query(@RequestBody byte[] body,HttpServletRequest request){
         ApplicationResourceController.only(request,Set.of());var input=parse(body);String type=input.path("sourceType").asString("");
         if(!input.propertyNames().equals(Set.of("sourceType","sourceIds"))||!input.path("sourceIds").isArray()||input.path("sourceIds").isEmpty()||input.path("sourceIds").size()>100)throw new ReservationException(400,"VALIDATION_ERROR");

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "G3-E01—E07 与关键审计，沿用现有G6消费基线，独立人工会签待完成",
+  "allOf": [
+    {
+      "$ref": "../g5/IncomingNotificationEvent.schema.json"
+    },
+    {
+      "properties": {
+        "producer": {
+          "const": "G3"
+        },
+        "eventType": {
+          "enum": [
+            "WorkOrderAssigned",
+            "WorkOrderRepairStarted",
+            "WorkOrderCompletionSubmitted",
+            "WorkOrderEscalated",
+            "WorkOrderAccepted",
+            "WorkOrderReturned",
+            "WorkOrderClosed",
+            "AuditRecorded"
+          ]
+        }
+      }
+    }
+  ]
+}

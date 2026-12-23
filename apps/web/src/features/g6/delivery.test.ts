@@ -35,6 +35,12 @@ it('G6-UI-ROUTE 解析失败允许通知管理员通过 G6 通知操作重排', 
   expect(retryAllowed('m3',item,a=>a.startsWith('notification:'))).toBe(true)
   expect(retryAllowed('m3',item,a=>a==='notification:read')).toBe(false)
 })
+it('G3-UI-P14 m3 清单包含维修资源操作，恢复须同时具备读取与恢复授权', () => {
+  const item = {status:'RETRY_WAIT',ownerGroup:'G3',allowedActions:['operation:recover']}
+  expect(listUrl('m3',1,{...filters,status:'',start:'',end:''})).not.toContain('category=')
+  expect(retryAllowed('m3',item,a=>a.startsWith('operation:'))).toBe(true)
+  expect(retryAllowed('m3',item,a=>a==='operation:recover')).toBe(false)
+})
 it('G1-UI-P13 原预约证据保留整室维修，排除不同空间、其他预约和其他座位', () => {
   const target = {...dayTarget('R','2026-10-24'),id:'A',seatId:'S'}
   const claim = {roomId:'R', seatId:null,source:{type:'REPAIR',id:'W'}}

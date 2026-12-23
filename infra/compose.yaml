@@ -147,6 +147,7 @@ services:
       G5_AUTH_ALLOW_HTTP: 'true'
       G5_SERVICE_G3_TOKEN: ${G5_SERVICE_G3_TOKEN:?Run init-env.ps1 -AddServiceTokens}
       G5_SERVICE_G6_TOKEN: ${G5_SERVICE_G6_TOKEN:?Run init-env.ps1 -AddServiceTokens}
+      G3_IDEMPOTENCY_HMAC_KEY: ${G3_IDEMPOTENCY_HMAC_KEY:?Run init-env.ps1 -AddServiceTokens}
       DATABASE_URL: jdbc:postgresql://postgres:5432/campus?currentSchema=m3
       DATABASE_PASSWORD: ${APP_M3_PASSWORD:?Missing app password}
       MIGRATION_PASSWORD: ${MIGRATE_M3_PASSWORD:?Missing migration password}

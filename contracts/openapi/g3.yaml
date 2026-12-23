@@ -1,0 +1,376 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "G3 报修维修工单",
+    "version": "0.1.0",
+    "description": "依据需求/技术文档v2。版本为十进制字符串。公开 G3-P14 由本服务聚合 G3 与 G6 操作端口。"
+  },
+  "servers": [{ "url": "/", "description": "同源网关" }],
+  "paths": {
+    "/api/m3/work-orders": {
+      "post": {
+        "operationId": "G3-P01",
+        "summary": "上报故障",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateInput" } } } },
+        "responses": {
+          "201": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "G3-P02",
+        "summary": "工单列表",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
+          { "name": "view", "in": "query", "schema": { "enum": ["OWN", "ASSIGNED", "MANAGED"] } },
+          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/WorkStatus" } },
+          { "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "escalationType", "in": "query", "schema": { "enum": ["UNASSIGNED", "REPAIR_OVERDUE"] } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}": {
+      "get": {
+        "operationId": "G3-P03",
+        "x-reject-unknown-query": true,
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/history": {
+      "get": {
+        "operationId": "G3-P04",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkHistoryPage" } } } },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/cancel": {
+      "post": {
+        "operationId": "G3-P05",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/close": {
+      "post": {
+        "operationId": "G3-P06",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/assignee-candidates": {
+      "get": {
+        "operationId": "G3-P07",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
+          { "name": "keyword", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkCandidatePage" } } } },
+          "409": { "$ref": "#/components/responses/Error" },
+          "503": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/assign": {
+      "post": {
+        "operationId": "G3-P08",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssignBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/start": {
+      "post": {
+        "operationId": "G3-P09",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VersionBody" } } } },
+        "responses": {
+          "202": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkPending" } } } },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/progress": {
+      "post": {
+        "operationId": "G3-P10",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProgressBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/complete": {
+      "post": {
+        "operationId": "G3-P11",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompleteBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/acceptance": {
+      "post": {
+        "operationId": "G3-P12",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AcceptanceBody" } } } },
+        "responses": {
+          "200": { "description": "Returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "202": { "description": "Accepting", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkPending" } } } },
+          "403": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/work-orders/{id}/evaluation": {
+      "post": {
+        "operationId": "G3-P13",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvaluationBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
+          "409": { "$ref": "#/components/responses/Error" },
+          "422": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/operations/{id}": {
+      "get": {
+        "operationId": "G3-P14a",
+        "summary": "查询维修或通知操作",
+        "x-reject-unknown-query": true,
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/admin/operations": {
+      "get": {
+        "operationId": "G3-P14b",
+        "summary": "列出 m3 操作",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "needsAttention", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "createdFrom", "in": "query", "schema": { "type": "string" } },
+          { "name": "createdTo", "in": "query", "schema": { "type": "string" } },
+          { "name": "sourceType", "in": "query", "schema": { "type": "string" } },
+          { "name": "sourceId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "ownerGroup", "in": "query", "schema": { "enum": ["G3", "G6"] } },
+          { "name": "category", "in": "query", "schema": { "enum": ["RESOURCE", "NOTIFICATION_ROUTE", "OTHER"] } }
+        ],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
+          "400": { "$ref": "#/components/responses/Error" },
+          "403": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/admin/operations/{id}/retry": {
+      "post": {
+        "operationId": "G3-P14c",
+        "summary": "恢复原操作",
+        "x-reject-unknown-query": true,
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
+          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
+          "403": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/m3/admin/metrics": {
+      "get": {
+        "operationId": "G3-P14d",
+        "summary": "m3 运行指标",
+        "x-reject-unknown-query": true,
+        "parameters": [{ "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } }],
+        "responses": {
+          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
+          "403": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+      "V": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
+      "WorkStatus": { "enum": ["SUBMITTED", "ASSIGNED", "STARTING", "REPAIRING", "PENDING_ACCEPTANCE", "ACCEPTING", "ACCEPTED", "CANCELLED", "CLOSED"] },
+      "Contact": {
+        "type": "object", "additionalProperties": false, "required": ["name", "value"],
+        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 100 }, "value": { "type": "string", "minLength": 1, "maxLength": 254 } }
+      },
+      "CreateInput": {
+        "type": "object", "additionalProperties": false, "required": ["roomId", "category", "description", "contact"],
+        "properties": {
+          "roomId": { "$ref": "#/components/schemas/Id" },
+          "seatId": { "$ref": "#/components/schemas/Id" },
+          "category": { "enum": ["FACILITY", "ELECTRICITY", "ENVIRONMENT", "OTHER"] },
+          "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "contact": { "$ref": "#/components/schemas/Contact" }
+        }
+      },
+      "ReasonBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "reason": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+      },
+      "VersionBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" } }
+      },
+      "AssignBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason", "assigneeId"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "reason": { "type": "string" }, "assigneeId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "ProgressBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "note"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "note": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+      },
+      "CompleteBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "completionNote"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "completionNote": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+      },
+      "AcceptanceBody": {
+        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "passed", "reason"],
+        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "passed": { "type": "boolean" }, "reason": { "type": "string" } }
+      },
+      "EvaluationBody": {
+        "type": "object", "additionalProperties": false, "required": ["score"],
+        "properties": { "score": { "type": "integer", "minimum": 1, "maximum": 5 }, "comment": { "type": "string", "maxLength": 500 } }
+      },
+      "WorkOrder": { "type": "object", "additionalProperties": true },
+      "OkWorkOrder": {
+        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
+        "properties": { "data": { "$ref": "#/components/schemas/WorkOrder" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "OkWorkOrderPage": {
+        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
+        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "OkHistoryPage": {
+        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
+        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "OkCandidatePage": {
+        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
+        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "OkPending": {
+        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
+        "properties": { "data": { "type": "object", "required": ["record", "operation"] }, "traceId": { "$ref": "#/components/schemas/Id" } }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["code", "message", "traceId", "details"],
+        "properties": {
+          "code": { "enum": ["VALIDATION_ERROR", "SEAT_ROOM_MISMATCH", "ASSIGNEE_INELIGIBLE", "UNAUTHENTICATED", "FORBIDDEN", "SELF_REVIEW_FORBIDDEN", "NOT_FOUND", "VERSION_CONFLICT", "IDEMPOTENCY_CONFLICT", "STATE_CONFLICT", "OPERATION_IN_PROGRESS", "ALREADY_EVALUATED", "EVALUATION_WINDOW_CLOSED", "QUALIFICATION_REVOKED", "DEPENDENCY_UNAVAILABLE", "AUTH_UNAVAILABLE"] },
+          "message": { "type": "string" },
+          "traceId": { "$ref": "#/components/schemas/Id" },
+          "details": { "type": "object" }
+        }
+      }
+    },
+    "responses": {
+      "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  }
+}

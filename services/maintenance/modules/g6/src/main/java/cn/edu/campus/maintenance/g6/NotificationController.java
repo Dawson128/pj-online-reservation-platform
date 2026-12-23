@@ -25,9 +25,6 @@ class NotificationRules {
     @Bean ApiAccessRule notificationRetry(){return new ApiAccessRule("G6","POST","/api/m3/admin/notifications/{id}/retry","notification:retry");}
     @Bean ApiAccessRule audits(){return new ApiAccessRule("G6","GET","/api/m3/audit-events","audit:read");}
     @Bean ApiAccessRule auditDetail(){return new ApiAccessRule("G6","GET","/api/m3/audit-events/{id}","audit:read");}
-    @Bean ApiAccessRule routes(){return ApiAccessRule.anyOf("G6","GET","/api/m3/admin/operations","notification:read","operation:read");}
-    @Bean ApiAccessRule route(){return ApiAccessRule.anyOf("G6","GET","/api/m3/operations/{id}","notification:read","operation:read");}
-    @Bean ApiAccessRule routeRetry(){return ApiAccessRule.anyOf("G6","POST","/api/m3/admin/operations/{id}/retry","notification:retry","operation:recover");}
 }
 
 @RestController @Profile("!shell") @RequestMapping("/api/m3")
@@ -111,7 +108,6 @@ class NotificationController {
     Object mine(HttpServletRequest r){return list(r,MAIL,true);}
     @GetMapping("/admin/notifications")
     Object notifications(HttpServletRequest r){return list(r,MAIL,false);}
-    @GetMapping("/admin/operations")
     Object routes(HttpServletRequest r){return list(r,ROUTE,false);}
     @GetMapping("/audit-events")
     Object audits(HttpServletRequest r){return list(r,AUDIT,false);}
@@ -244,8 +240,7 @@ class NotificationController {
         return ok(r,view(AUDIT,row,null));
     }
 
-    @GetMapping("/operations/{id}")
-    Object operation(HttpServletRequest r,@PathVariable String id){
+    Object operation(HttpServletRequest r,String id){
         params(r,"");
         var row=find(ROUTE,id(id));
         return ok(r,view(ROUTE,row,require(r,ROUTE,row).action()));
@@ -276,8 +271,7 @@ class NotificationController {
     Object retryMail(HttpServletRequest r,@PathVariable String id,@RequestBody JsonNode body){
         return retry(r,MAIL,id(id),body);
     }
-    @PostMapping("/admin/operations/{id}/retry")
-    Object retryRoute(HttpServletRequest r,@PathVariable String id,@RequestBody JsonNode body){
+    Object retryRoute(HttpServletRequest r,String id,JsonNode body){
         return retry(r,ROUTE,id(id),body);
     }
 
