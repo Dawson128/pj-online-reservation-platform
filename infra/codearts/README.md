@@ -54,6 +54,7 @@ Deploy 的“选择部署来源”使用上述构建任务，下载目录 `/opt/
 ```bash
 bash infra/codearts/host/install-docker.sh
 bash infra/codearts/host/install-certbot.sh
+python3 infra/codearts/host/configure-ssh-keepalive.py --apply
 bash infra/codearts/host/preflight.sh
 # 仅首次签发需要管理员先阅读并同意 ACME 服务协议。
 PJ_ACCEPT_ACME_TOS=yes bash infra/codearts/host/issue-https-certificate.sh
@@ -61,6 +62,10 @@ bash infra/codearts/deploy/install-tools.sh
 ```
 
 已有目标只需在评审后升级最后一项受信任入口，保留旧入口备份，不重装 Docker、不重置数据库或密钥。`PJ_DEPLOY_ROOT` 默认为 `/opt/pj`，`PJ_PUBLIC_IP` 默认为本测试主机 IP；另建环境必须一致配置全部步骤并使用独立数据库卷、密钥与项目名。本目录的固定 `pj-test` 项目名和卷名专用于这台测试主机，不能把环境变量变化当成完整多环境隔离方案。
+
+已有主机的 SSH 保活也需单独检查：`python3 infra/codearts/host/configure-ssh-keepalive.py --check`。修复时由已授权的管理员执行 `--apply`，设置 `ClientAliveInterval=60`、`ClientAliveCountMax=3`；安装器先验证候选配置，再原子写入专用 include，比较其余全部有效配置并 reload SSH。语法、配置优先级、非保活选项变化或 reload 失败时恢复原 include；重复执行不重复 reload。仅输出保活参数，不输出登录密钥或完整配置。安装后应重新建立一条严格主机校验的 SSH 连接验证，既有连接继续保留。
+
+本测试主机的固定公网带宽为 2 Mbit/s，约 468 MB 的完整镜像制品下载可能超过半小时。长下载期间业务进程本身没有 SSH 输出，需要加密通道保活来保持控制连接；参数语义见 [OpenSSH 官方手册](https://man.openbsd.org/sshd_config#ClientAliveInterval)。下载完成但任务没有继续时，先保存全量日志并核对临时文件大小、构建摘要、当前版本与发布标记，不能只凭进度提示判断下载是否完成，也不能直接跳过下载或制品校验。[自动发布修复记录](../../docs/verification/G6-CODEARTS-AUTO-DEPLOY.md) 分开记录故障证据、修复和实际 main push 验证结果。
 
 `deploy.sh` 与 `verify-bundle.py` 是安装到 `/opt/pj/bin` 的受信任入口；入口升级需显式评审和安装。具体发布逻辑与其他工具从校验后的制品目录执行，版本可追溯。初次部署自动生成独立随机密钥；`runtime.env` 已存在时保持原值，权限不安全或凭据处于不完整恢复状态时拒绝覆盖。
 
@@ -81,7 +86,7 @@ bash infra/codearts/deploy/install-tools.sh
 
 `/opt/pj/previous` 只保存上一成功版本的位置，**不代表可以无条件回退**。先核对 schema 向后兼容、旧镜像仍存在和已接受业务增量；没有兼容性结论时保持维护并前向修复。不得执行 `docker compose down -v`，不得自动把旧备份覆盖已经接收新写入的数据库。
 
-本增量不实现完整 T-DEPLOY/生产发布：全系统业务写门禁与 worker 排空、每日加密备份与 7 天保留、隔离业务恢复演练、跨版本应用回退、真实 SMTP、生产人工审批及 G2/G3 未交付业务仍须独立完成。制品快照和失败目录暂不自动删除，维护者须监测磁盘，按已审查的保留策略清理；空间不足时发布会阻断。
+本增量不实现完整 T-DEPLOY/生产发布：全系统业务写门禁与 worker 排空、每日加密备份与 7 天保留、隔离业务恢复演练、跨版本应用回退、真实 SMTP、生产人工审批及全量线上业务验收仍须独立完成。制品快照和失败目录暂不自动删除，维护者须监测磁盘，按已审查的保留策略清理；空间不足时发布会阻断。
 
 ## 验证与证据
 
