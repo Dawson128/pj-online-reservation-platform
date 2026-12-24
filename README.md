@@ -2,7 +2,7 @@
 
 Vue 3 / TypeScript + Java 21 / Spring Boot 4.1.2 + PostgreSQL 17。六人维护六模块，部署为 web 与三个后端服务。
 
-当前仓库已有 G1 预约、G4 资源、G5 身份权限及 G6 通知审计接线。本分支新增 G2 整室申请、两级审批、撤销终止、截止/结束任务、维护失效及操作恢复，说明见 [G2 README](services/approval/modules/g2/README.md)，实际验证见 [G2 验收记录](docs/verification/G2-FULL-APPROVAL.md)。G3 完整业务及整体验收按各组任务继续推进；本分支内容尚不代表已合并或部署。
+当前代码包含 G1 预约、G2 整室申请与两级审批、G3 报修维修、G4 资源、G5 身份权限以及 G6 通知审计。G2 的流程和验收见 [G2 README](services/approval/modules/g2/README.md) 与 [G2 验收记录](docs/verification/G2-FULL-APPROVAL.md)。G3 的报修、派改、维修、返修验收、评价和恢复见 [G3 README](services/maintenance/modules/g3/README.md) 与 [G3 评审验收记录](docs/verification/G3-WORK-ORDER.md)。代码实现、PR 合并和测试环境部署分别以对应记录及流水线的实际结果为准。
 
 G6已补充预约/维修服务的跨服务认证装配，复用G5真实会话并校验写请求CSRF。各模块以显式动作规则接入接口，未登记路径仍拒绝；对象范围与业务权限仍由对应模块实现。接入方法见 [共享认证客户端](shared/auth-client/README.md)。
 
@@ -23,7 +23,7 @@ node infra/scripts/smoke-compose.mjs
 ```
 打开 http://127.0.0.1:8080 。只发布本机回环入口；数据库和后端未向宿主机发布端口。此配置是开发环境 HTTP，正式环境的 HTTPS、SMTP 和部署凭据需后续配置。
 
-`.env` 自动生成独立数据库密码、各组服务令牌、幂等 HMAC 密钥及 G1_SECRET，已在 Git/Docker 忽略。已有.env执行 `pwsh -File infra/scripts/init-env.ps1 -AddServiceTokens`，仅追加缺失key，不覆盖既有密码或token；G2 新增 G4_SERVICE_G2_TOKEN、G6_SERVICE_G2_TOKEN、G2_IDEMPOTENCY_HMAC_KEY。不要把 `docker compose config` 的完整展开结果分享或提交（含密码）；使用 `--quiet` 校验。
+`.env` 自动生成独立数据库密码、各组服务令牌、幂等 HMAC 密钥及 G1_SECRET，已在 Git/Docker 忽略。已有.env执行 `pwsh -File infra/scripts/init-env.ps1 -AddServiceTokens`，仅追加缺失key，不覆盖既有密码或token；G2 新增 G4_SERVICE_G2_TOKEN、G6_SERVICE_G2_TOKEN、G2_IDEMPOTENCY_HMAC_KEY，G3 新增 G3_IDEMPOTENCY_HMAC_KEY。不要把 `docker compose config` 的完整展开结果分享或提交（含密码）；使用 `--quiet` 校验。
 
 停止：`docker compose --env-file .env -f infra/compose.yaml down`，保留数据库卷。不要为了改密码删除数据卷；已有卷不会重跑首次初始化，密码变更应按运维流程完成。
 
@@ -62,7 +62,7 @@ npm test
 npm run build
 mvn -B -ntp verify
 ```
-GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 PostgreSQL 验证启动/角色/迁移历史，并测试网关边界。汇总检查名 `bootstrap-required`，服务器 required 设置才会强制阻止合并。已有 G5/G4/认证/部署检查，本分支增加 `g2-validation`：真实 PostgreSQL、三服务 HTTP 整室流程、故障恢复及实际响应契约检查，并纳入汇总。远端结果需关联本次精确提交，本地验证记录不替代远端检查。
+GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 PostgreSQL 验证启动/角色/迁移历史，并测试网关边界。汇总检查名 `bootstrap-required`，服务器 required 设置才会强制阻止合并。已有 G5/G4/认证/部署检查，另有 `g2-validation` 和 `g3-validation`：分别运行真实 PostgreSQL、三服务 HTTP 审批/维修流程、故障恢复及实际响应契约检查，均纳入汇总。远端结果需关联本次精确提交，本地验证记录不替代远端检查。
 
 ## CodeArts 测试环境 CI/CD
 

@@ -38,7 +38,7 @@ async function submit(){
       <Feedback :state="rooms.state" @retry="loadRooms(current)" />
       <article v-for="room in rooms.state.value?.items||[]" :key="room.id" class="panel row apart">
         <div><h2>{{ room.name }} · {{ room.code }}</h2><p>{{ room.location }} · {{ room.area }}</p></div>
-        <button type="button" class="button" :class="selected?.id===room.id?'button-primary':'button-secondary'" @click="choose(room)">{{ selected?.id===room.id?'已选择':'选择房间' }}</button>
+        <button type="button" class="button" :class="selected?.id===room.id?'button-primary':'button-secondary'" :disabled="frozen" @click="choose(room)">{{ selected?.id===room.id?'已选择':'选择房间' }}</button>
       </article>
       <Pager v-if="rooms.state.value" :data="rooms.state.value" @change="loadRooms" />
       <template v-if="selected">
@@ -46,12 +46,12 @@ async function submit(){
         <Feedback :state="seats.state" @retry="loadSeats(seatPage)" />
         <p v-if="seats.state.error" role="alert">可报修座位暂不可用。仍可提交不指定座位的房间报修；指定座位须等座位核验恢复。</p>
         <div class="row">
-          <button type="button" class="button" :class="!seat?'button-primary':'button-secondary'" @click="seat=null">不指定座位</button>
-          <button v-for="item in seats.state.value?.items||[]" :key="item.id" type="button" class="button" :class="seat?.id===item.id?'button-primary':'button-secondary'" @click="seat=item">{{ item.code }}</button>
+          <button type="button" class="button" :class="!seat?'button-primary':'button-secondary'" :disabled="frozen" @click="seat=null">不指定座位</button>
+          <button v-for="item in seats.state.value?.items||[]" :key="item.id" type="button" class="button" :class="seat?.id===item.id?'button-primary':'button-secondary'" :disabled="frozen" @click="seat=item">{{ item.code }}</button>
         </div>
         <Pager v-if="seats.state.value" :data="seats.state.value" @change="loadSeats" />
         <form class="panel stack" @submit.prevent="submit">
-          <label>故障类别<select v-model="form.category"><option v-for="(name,key) in categories" :key="key" :value="key">{{ name }}</option></select></label>
+          <label>故障类别<select v-model="form.category" :disabled="frozen"><option v-for="(name,key) in categories" :key="key" :value="key">{{ name }}</option></select></label>
           <label>故障描述<textarea v-model="form.description" required maxlength="1000" :disabled="frozen" /></label>
           <label>联系人<input v-model.trim="form.name" required maxlength="100" :disabled="frozen"></label>
           <label>联系方式<input v-model.trim="form.contact" required maxlength="254" :disabled="frozen"></label>

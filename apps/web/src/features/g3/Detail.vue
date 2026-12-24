@@ -73,11 +73,11 @@ async function act(kind:string){
       <form v-if="read.state.value.allowedActions.length && !frozen(read.state.value)" class="stack divider" @submit.prevent>
         <label v-if="allowed('workorder:assign')">搜索候选人<input v-model.trim="keyword" maxlength="100" @change="loadCandidates()"><button type="button" class="button button-secondary" @click="loadCandidates()">查询候选</button></label>
         <Feedback v-if="allowed('workorder:assign')" :state="candidates.state" @retry="loadCandidates(candidatePage)" />
-        <label v-if="allowed('workorder:assign')">选择维修人<select v-model="assignee"><option value="">请选择</option><option v-for="item in candidates.state.value?.items||[]" :key="item.userId" :value="item.userId">{{ item.displayName }} · {{ item.qualificationSummary }}</option></select></label>
+        <label v-if="allowed('workorder:assign')">选择维修人<select v-model="assignee" :disabled="frozenWrite"><option value="">请选择</option><option v-for="item in candidates.state.value?.items||[]" :key="item.userId" :value="item.userId">{{ item.displayName }} · {{ item.qualificationSummary }}</option></select></label>
         <Pager v-if="allowed('workorder:assign') && candidates.state.value" :data="candidates.state.value" @change="loadCandidates" />
         <label v-if="allowed('workorder:cancel')||allowed('workorder:assign')||allowed('workorder:accept')">操作理由<textarea v-model="reason" maxlength="1000" :disabled="frozenWrite" /></label>
         <label v-if="allowed('workorder:repair') && read.state.value.status==='REPAIRING'">进度或完工说明<textarea v-model="note" maxlength="1000" :disabled="frozenWrite" /></label>
-        <label v-if="allowed('workorder:evaluate')">评分<select v-model="score"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></label>
+        <label v-if="allowed('workorder:evaluate')">评分<select v-model="score" :disabled="frozenWrite"><option v-for="n in 5" :key="n" :value="n">{{ n }}</option></select></label>
         <label v-if="allowed('workorder:evaluate')">评价文字<textarea v-model="comment" maxlength="500" :disabled="frozenWrite" /></label>
         <div class="row">
           <button v-if="allowed('workorder:cancel')" type="button" class="button" :disabled="frozenWrite||!reason.trim()" @click="act('cancel')">取消报修</button>
