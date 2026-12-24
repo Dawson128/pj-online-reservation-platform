@@ -19,11 +19,18 @@ public class WorkAggregation {
     private final cn.edu.campus.maintenance.g3.api.OperationRecoveryPort recoverG3;
     private final cn.edu.campus.maintenance.g6.api.OperationReadPort g6;
     private final cn.edu.campus.maintenance.g6.api.OperationRecoveryPort recoverG6;
+    private final cn.edu.campus.maintenance.g3.persistence.WorkStore store;
+    @org.springframework.beans.factory.annotation.Autowired
     public WorkAggregation(cn.edu.campus.maintenance.g3.api.OperationReadPort g3,
             cn.edu.campus.maintenance.g3.api.OperationRecoveryPort recoverG3,
             cn.edu.campus.maintenance.g6.api.OperationReadPort g6,
-            cn.edu.campus.maintenance.g6.api.OperationRecoveryPort recoverG6) {
-        this.g3=g3; this.recoverG3=recoverG3; this.g6=g6; this.recoverG6=recoverG6;
+            cn.edu.campus.maintenance.g6.api.OperationRecoveryPort recoverG6,
+            cn.edu.campus.maintenance.g3.persistence.WorkStore store) {
+        this.store=store;this.g3=g3; this.recoverG3=recoverG3; this.g6=g6; this.recoverG6=recoverG6;
+    }
+    WorkAggregation(cn.edu.campus.maintenance.g3.api.OperationReadPort g3,cn.edu.campus.maintenance.g3.api.OperationRecoveryPort recoverG3,
+            cn.edu.campus.maintenance.g6.api.OperationReadPort g6,cn.edu.campus.maintenance.g6.api.OperationRecoveryPort recoverG6) {
+        this(g3,recoverG3,g6,recoverG6,null);
     }
     public Map<String,Object> get(CampusPrincipal principal, UUID id) {
         try { return g3.get(principal, id); }
@@ -36,6 +43,14 @@ public class WorkAggregation {
     public Map<String,Object> list(CampusPrincipal principal, Map<String,String> query) {
         int page=query.containsKey("page")?WorkService.queryInteger(query.get("page"),"page",1,1_000_000):1;
         int size=query.containsKey("pageSize")?WorkService.queryInteger(query.get("pageSize"),"pageSize",1,100):20;
+        if(query.containsKey("needsAttention") && !Set.of("true","false").contains(query.get("needsAttention")))
+            throw WorkFailure.invalid("needsAttention","须为true或false");
+        if(query.containsKey("status") && !Set.of("PENDING","RUNNING","RETRY_WAIT","BLOCKED","SUCCEEDED").contains(query.get("status")))
+            throw WorkFailure.invalid("status","操作状态无效");
+        if(query.containsKey("category") && !Set.of("RESOURCE","NOTIFICATION_ROUTE","OTHER").contains(query.get("category")))
+            throw WorkFailure.invalid("category","操作类别无效");
+        if(query.containsKey("sourceId")) uuid(query.get("sourceId"),"sourceId");
+        if(query.containsKey("roomId")) uuid(query.get("roomId"),"roomId");
         String owner=query.get("ownerGroup");
         if (owner!=null && !Set.of("G3","G6").contains(owner)) throw WorkFailure.invalid("ownerGroup","ownerGroup不在本服务内");
         Instant from=Instant.now().minusSeconds(7*86400), to=Instant.now();
@@ -45,10 +60,24 @@ public class WorkAggregation {
             if (!from.isBefore(to) || Duration.between(from,to).compareTo(Duration.ofDays(31))>0)
                 throw WorkFailure.invalid("createdFrom","时间范围须为1—31天内半开区间");
         }
-        var all=new ArrayList<Map<String,Object>>();
-        if (!"G6".equals(owner) && WorkAccess.has(principal,"operation:read")) all.addAll(scan(g3, principal, query, "G3"));
-        if (!"G3".equals(owner)) all.addAll(scanG6(principal, query));
-        Instant clock=Instant.now();
+        java.util.function.Function<Map<String,String>,Map<String,Object>> preparedG6=null,preparedG3=null;
+        if(!"G3".equals(owner)) {
+            try { preparedG6=g6(()->g6.prepareList(principal,query)); }
+            catch(WorkFailure failure) { if(failure.status()!=403) throw failure; }
+        }
+        if(!"G6".equals(owner) && WorkAccess.has(principal,"operation:read")) preparedG3=g3.prepareList(principal,query);
+        var own=preparedG3;var other=preparedG6;
+        Instant begin=from,end=to;
+        java.util.function.Supplier<Map<String,Object>> aggregate=()->{
+            var all=new ArrayList<Map<String,Object>>();
+            if(own!=null) all.addAll(scanPrepared(own,query,"G3"));
+            if(other!=null) all.addAll(scanPrepared(filters->g6(()->other.apply(filters)),query,"G6"));
+            return page(all,query,page,size,begin,end,custom);
+        };
+        return store==null?aggregate.get():store.snapshot(aggregate);
+    }
+    private Map<String,Object> page(ArrayList<Map<String,Object>> all,Map<String,String> query,int page,int size,Instant from,Instant to,boolean custom) {
+        Instant clock=store==null?Instant.now():store.snapshotTime();
         if (!custom) to=clock;
         Instant begin=from, end=to;
         all.removeIf(item -> {
@@ -81,24 +110,16 @@ public class WorkAggregation {
             catch (WorkFailure absent) { if (missing.status()==403 && absent.status()==404) throw missing; throw absent; }
         }
     }
-    private List<Map<String,Object>> scan(cn.edu.campus.maintenance.g3.api.OperationReadPort port, CampusPrincipal principal,
-            Map<String,String> query, String owner) {
+    private List<Map<String,Object>> scanPrepared(java.util.function.Function<Map<String,String>,Map<String,Object>> plan,Map<String,String> query,String owner) {
         var items=new ArrayList<Map<String,Object>>();
-        var pageQuery=new HashMap<>(query); pageQuery.put("ownerGroup", owner); pageQuery.put("pageSize","100");
-        for (int page=1;;page++) {
-            pageQuery.put("page", Integer.toString(page));
-            var part=port.list(principal, pageQuery);
+        var pageQuery=new HashMap<>(query);pageQuery.put("ownerGroup",owner);pageQuery.put("pageSize","100");
+        for(int page=1;;page++) {
+            pageQuery.put("page",Integer.toString(page));
+            var part=plan.apply(pageQuery);
             items.addAll(items(part));
-            if ((long)page*100>=total(part)) break;
+            if((long)page*100>=total(part)) break;
         }
         return items;
-    }
-    private List<Map<String,Object>> scanG6(CampusPrincipal principal, Map<String,String> query) {
-        try { return scan(new G6List(g6), principal, query, "G6"); }
-        catch (WorkFailure failure) {
-            if (failure.status()==403) return List.of();
-            throw failure;
-        }
     }
     @SuppressWarnings("unchecked")
     private static List<Map<String,Object>> items(Map<String,Object> page) {
@@ -125,7 +146,9 @@ public class WorkAggregation {
         operations.put("outboxCount", number(left.get("outboxCount"))+number(right.get("outboxCount")));
         operations.put("oldestOutboxAgeSeconds", older(left.get("oldestOutboxAgeSeconds"), right.get("oldestOutboxAgeSeconds")));
         operations.put("oldestPendingAgeSeconds", older(left.get("oldestPendingAgeSeconds"), right.get("oldestPendingAgeSeconds")));
-        operations.put("oldestPendingRef", left.get("oldestPendingRef")!=null?left.get("oldestPendingRef"):right.get("oldestPendingRef"));
+        Object leftAge=left.get("oldestPendingAgeSeconds"),rightAge=right.get("oldestPendingAgeSeconds");
+        boolean useLeft=rightAge==null || leftAge instanceof Number l && rightAge instanceof Number r && l.longValue()>=r.longValue();
+        operations.put("oldestPendingRef",useLeft?left.get("oldestPendingRef"):right.get("oldestPendingRef"));
         result.put("operations", operations);
         return result;
     }

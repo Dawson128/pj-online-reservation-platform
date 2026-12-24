@@ -21,7 +21,7 @@ class WorkRules {
     @Bean ApiAccessRule g3Acceptance() { return new ApiAccessRule("G3","POST","/api/m3/work-orders/{id}/acceptance","workorder:accept"); }
     @Bean ApiAccessRule g3Evaluation() { return new ApiAccessRule("G3","POST","/api/m3/work-orders/{id}/evaluation","workorder:evaluate"); }
     @Bean ApiAccessRule g3Operations() { return ApiAccessRule.anyOf("G3","GET","/api/m3/admin/operations","notification:read","operation:read"); }
-    @Bean ApiAccessRule g3Operation() { return ApiAccessRule.anyOf("G3","GET","/api/m3/operations/{id}","notification:read","operation:read"); }
+    @Bean ApiAccessRule g3Operation() { return ApiAccessRule.anyOf("G3","GET","/api/m3/operations/{id}","notification:read","operation:read","workorder:repair","workorder:accept"); }
     @Bean ApiAccessRule g3OperationRetry() { return ApiAccessRule.anyOf("G3","POST","/api/m3/admin/operations/{id}/retry","notification:retry","operation:recover"); }
     @Bean ApiAccessRule g3Metrics() { return ApiAccessRule.anyOf("G3","GET","/api/m3/admin/metrics","operation:read","notification:read"); }
 }

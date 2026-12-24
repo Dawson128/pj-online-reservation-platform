@@ -3,11 +3,16 @@
 python contracts/tests/g3/verify.py
 Install scripts/requirements-contracts.txt first. No network schema lookup is performed.
 """
+import argparse
+import copy
 import json
 import re
 import sys
 from pathlib import Path
 
+parser=argparse.ArgumentParser()
+parser.add_argument('--responses',type=Path)
+args=parser.parse_args()
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / ".local/contract-tools"))
 from jsonschema import Draft202012Validator, FormatChecker
@@ -81,3 +86,20 @@ for event in event_examples:
     assert not consumer.is_valid(dict(event, producer="G2"))
 print(f"PASS: {len(operations)} G3 HTTP operations, closed write DTOs, permission/write headers, negative inputs, {len(event_examples)} synthetic event examples")
 print("G3-P14 public m3 paths are aggregated by G3 from owner ports.")
+
+rows=[] if args.responses is None else json.loads(args.responses.read_text(encoding='utf-8-sig'))
+if args.responses:
+    assert rows,'Actual G3 HTTP evidence must not be empty'
+    covered={(row['method'],row['path']) for row in rows}
+    assert set(operations.values())<=covered,'Every G3 operation must be exercised through its actual HTTP route'
+for row in rows:
+    operation=api['paths'][row['path']][row['method']]
+    response=operation['responses'][row['status']]
+    if '$ref' in response:response=api['components']['responses'][response['$ref'].split('/')[-1]]
+    schema=response['content']['application/json']['schema']
+    http.evolve(schema=schema).validate(row['body'])
+    bad=copy.deepcopy(row['body']);bad['rawEvent']={}
+    assert not http.evolve(schema=schema).is_valid(bad),'Unregistered/private response fields must be rejected'
+assert not validator('WorkOrder').is_valid({'id':identifier})
+assert not validator('Operation').is_valid({'id':identifier})
+print(f'PASS: {len(rows)} real G3 HTTP responses validated against closed response contracts')

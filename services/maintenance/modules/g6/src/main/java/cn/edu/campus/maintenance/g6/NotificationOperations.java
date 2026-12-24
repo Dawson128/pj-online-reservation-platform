@@ -21,6 +21,15 @@ class NotificationOperations implements OperationReadPort, OperationRecoveryPort
     @Override public Map<String,Object> list(CampusPrincipal principal, Map<String,String> query) {
         return call(()->data(routes.routes(request(query))));
     }
+    @Override public java.util.function.Function<Map<String,String>,Map<String,Object>> prepareList(CampusPrincipal principal,Map<String,String> query) {
+        var original=request(query);
+        var prepared=callPrepared(()->routes.prepareRoutes(original));
+        return filters->call(()->data(routes.routes(new QueryRequest(original,filters,prepared))));
+    }
+    private static NotificationController.PreparedRoutes callPrepared(java.util.function.Supplier<NotificationController.PreparedRoutes> action) {
+        try { return action.get(); }
+        catch(G6Error failure) { throw new PortFailure(failure.status,failure.code,failure.getMessage()); }
+    }
     @Override public Map<String,Object> get(CampusPrincipal principal, UUID id) {
         return call(()->data(routes.operation(request(Map.of()), id.toString())));
     }
@@ -60,10 +69,15 @@ class NotificationOperations implements OperationReadPort, OperationRecoveryPort
     }
     private static final class QueryRequest extends HttpServletRequestWrapper {
         private final Map<String,String[]> params;
-        QueryRequest(HttpServletRequest request, Map<String,String> query) {
-            super(request);
+        private final NotificationController.PreparedRoutes prepared;
+        QueryRequest(HttpServletRequest request,Map<String,String> query) { this(request,query,null); }
+        QueryRequest(HttpServletRequest request, Map<String,String> query,NotificationController.PreparedRoutes prepared) {
+            super(request);this.prepared=prepared;
             params=new LinkedHashMap<>();
             query.forEach((key,value)->params.put(key, new String[]{value}));
+        }
+        @Override public Object getAttribute(String name) {
+            return "g6.preparedRoutes".equals(name)?prepared:super.getAttribute(name);
         }
         @Override public String getParameter(String name) {
             var values=params.get(name); return values==null?null:values[0];

@@ -23,7 +23,7 @@ public class WorkService {
     }
     public record Response(int status, Object body, boolean replayed) {}
 
-    public Response create(WorkAccess.Context actor, UUID key, Map<String,Object> raw) {
+    public Response create(WorkAccess.Context requestActor, UUID key, Map<String,Object> raw) {
         fields(raw, Set.of("roomId","category","description","contact"), Set.of("seatId"));
         UUID room=uuid(raw.get("roomId"),"roomId");
         UUID seat=raw.containsKey("seatId")&&raw.get("seatId")!=null?uuid(raw.get("seatId"),"seatId"):null;
@@ -37,6 +37,7 @@ public class WorkService {
                 "contact",map("name",contact.name(),"value",contact.value()));
         if(seat!=null) normalized.put("seatId", seat.toString());
         String digest=json.digest(normalized), path="/api/m3/work-orders";
+        var actor=projection(requestActor,List.of(room));
         WorkAccess.requireAction(actor.principal(), "workorder:report");
         Response replay=store.atomic(()->{ store.serializeRequest(actor.principal().userId(),"POST",path,key); return replay(actor,key,path,digest); });
         if(replay!=null) return replay;
@@ -60,7 +61,8 @@ public class WorkService {
         });
     }
 
-    public Map<String,Object> list(WorkAccess.Context actor, Map<String,String> query, int page, int size) {
+    public Map<String,Object> list(WorkAccess.Context requestActor, Map<String,String> query, int page, int size) {
+        var actor=projection(requestActor,store.roomIds());
         String view=query.getOrDefault("view","OWN");
         if(!Set.of("OWN","ASSIGNED","MANAGED").contains(view)) throw WorkFailure.invalid("view","列表视图无效");
         String required=switch(view){ case "ASSIGNED"->"workorder:read-assigned"; case "MANAGED"->"workorder:read"; default->"workorder:read-own"; };
@@ -75,7 +77,7 @@ public class WorkService {
         Set<UUID> managed=Set.of();
         if("MANAGED".equals(view) || room!=null) {
             var rooms=room==null?new LinkedHashSet<>(store.roomIds()):Set.of(room);
-            var prepared=access.prepare(actor, rooms, List.of("MANAGED".equals(view)?"workorder:read":required));
+            var prepared=actor.projection();
             if(room!=null && "MANAGED".equals(view) && !prepared.allows(room,"workorder:read")) throw WorkFailure.forbidden();
             if("MANAGED".equals(view)) {
                 var allowed=new LinkedHashSet<UUID>();
@@ -86,6 +88,7 @@ public class WorkService {
         Set<UUID> scope=managed;
         LocalDate day=date;
         return store.snapshot(()->{
+            actor.projection().fresh(store.now());
             var pageData=store.orders(new WorkStore.Listing(view, actor.principal().userId(), room, status, escalation, day, scope), page, size);
             InstantNow now=now();
             var items=pageData.items().stream().map(order->view(actor, order, order.claim(), now.value)).toList();
@@ -96,7 +99,7 @@ public class WorkService {
     public Map<String,Object> detail(WorkAccess.Context actor, UUID id) {
         var order=visible(actor, id);
         var fact=claimOf(order);
-        return view(actor, order, fact, store.now());
+        return view(projection(actor,List.of(order.roomId())), order, fact, store.now());
     }
 
     public Map<String,Object> history(WorkAccess.Context actor, UUID id, int page, int size) {
@@ -121,7 +124,8 @@ public class WorkService {
         return resources.candidates(actor, order.roomId(), page, size, keyword);
     }
 
-    public Response mutate(WorkAccess.Context actor, UUID id, UUID key, String action, Map<String,Object> body) {
+    public Response mutate(WorkAccess.Context requestActor, UUID id, UUID key, String action, Map<String,Object> body) {
+        var actor=projection(requestActor,List.of(existing(id).roomId()));
         return switch(action) {
             case "cancel","close" -> reasonAction(actor, id, key, action, body);
             case "assign" -> assign(actor, id, key, body);
@@ -145,12 +149,13 @@ public class WorkService {
             if(!before.reporterId().equals(actor.principal().userId())) throw WorkFailure.missing();
         } else {
             WorkAccess.requireAction(actor.principal(), "workorder:assign");
-            var prepared=access.prepare(actor, List.of(before.roomId()), List.of("workorder:assign"));
+            var prepared=actor.projection();
             access.require(prepared, before.roomId(), "workorder:assign");
         }
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
             var locked=store.lock(id);
+            actor.projection().fresh(store.now());
             Response replay=replay(actor,key,path,digest); if(replay!=null) return replay;
             requireVersion(locked, expected);
             InstantNow now=now();
@@ -174,16 +179,18 @@ public class WorkService {
         String path="/api/m3/work-orders/"+id+"/assign", digest=json.digest(normalized);
         var before=existing(id);
         WorkAccess.requireAction(actor.principal(), "workorder:assign");
-        var prepared=access.prepare(actor, List.of(before.roomId()), List.of("workorder:assign"));
+        var prepared=actor.projection();
         access.require(prepared, before.roomId(), "workorder:assign");
         Response replay=store.atomic(()->{ store.serializeRequest(actor.principal().userId(),"POST",path,key); return replay(actor,key,path,digest); });
         if(replay!=null) return replay;
-        if(!resources.assigneeEligible(actor, assignee, before.roomId()))
+        var eligibility=resources.assigneeEligible(actor,assignee,before.roomId());
+        if(!eligibility.eligible())
             throw new WorkFailure(400,"ASSIGNEE_INELIGIBLE","候选人不具备该房间当前维修资格");
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
             var locked=store.lock(id);
             prepared.fresh(store.now());
+            eligibility.fresh(store.now());
             Response concurrent=replay(actor,key,path,digest); if(concurrent!=null) return concurrent;
             requireVersion(locked, expected);
             InstantNow now=now();
@@ -210,11 +217,13 @@ public class WorkService {
         Response replay=store.atomic(()->{ store.serializeRequest(actor.principal().userId(),"POST",path,key); return replay(actor,key,path,digest); });
         if(replay!=null) return replay;
         UUID operation=UUID.randomUUID();
-        if(!resources.repairStartEligible(actor.principal().userId(), before.roomId(), before.id(), operation))
+        var eligibility=resources.repairStartEligible(actor.principal().userId(),before.roomId(),before.id(),operation);
+        if(!eligibility.eligible())
             throw new WorkFailure(422,"QUALIFICATION_REVOKED","当前维修资格已失效");
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
             var locked=store.lock(id);
+            eligibility.fresh(store.now());
             Response concurrent=replay(actor,key,path,digest); if(concurrent!=null) return concurrent;
             requireVersion(locked, expected);
             InstantNow now=now();
@@ -257,7 +266,7 @@ public class WorkService {
         String path="/api/m3/work-orders/"+id+"/acceptance", digest=json.digest(normalized);
         var before=existing(id);
         WorkAccess.requireAction(actor.principal(), "workorder:accept");
-        var prepared=access.prepare(actor, List.of(before.roomId()), List.of("workorder:accept"));
+        var prepared=actor.projection();
         access.require(prepared, before.roomId(), "workorder:accept");
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
@@ -302,6 +311,7 @@ public class WorkService {
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
             var locked=store.lock(id);
+            actor.projection().fresh(store.now());
             Response replay=replay(actor,key,path,digest); if(replay!=null) return replay;
             InstantNow now=now();
             var after=locked.evaluate(actor.principal().userId(), score, comment, now.value);
@@ -323,6 +333,7 @@ public class WorkService {
         return store.atomic(()->{
             store.serializeRequest(actor.principal().userId(),"POST",path,key);
             var locked=store.lock(id);
+            actor.projection().fresh(store.now());
             Response replay=replay(actor,key,path,digest); if(replay!=null) return replay;
             requireVersion(locked, expected);
             InstantNow now=now();
@@ -336,12 +347,14 @@ public class WorkService {
         });
     }
 
-    public void confirm(WorkStore.Operation operation, WorkOrder.ClaimCheck fact) {
+    public void confirm(WorkStore.Operation operation, UUID token, WorkOrder.ClaimCheck fact) {
         store.atomic(()->{
             var locked=store.lock(operation.workOrderId());
             var current=store.lockOperation(operation.id());
-            if(!"RUNNING".equals(current.status()) && !"PENDING".equals(current.status()) && !"RETRY_WAIT".equals(current.status())) return null;
+            if(!store.ownsOperation(operation.id(), token)) return null;
             InstantNow now=now();
+            if(fact.checkedAt()==null || fact.checkedAt().isAfter(now.value.plusSeconds(1))
+                    || !now.value.isBefore(fact.checkedAt().plusSeconds(5))) throw WorkFailure.unavailable();
             WorkOrder after;
             if("START".equals(operation.kind())) after=locked.confirmStart(operation.id(), operation.sourceVersion(), fact, now.value);
             else after=locked.confirmAccept(operation.id(), operation.sourceVersion(), fact, now.value);
@@ -365,27 +378,31 @@ public class WorkService {
         });
     }
 
-    public void retryLater(WorkStore.Operation operation, String code, String message, boolean blocked) {
+    public void retryLater(WorkStore.Operation operation, UUID token, String code, String message, boolean blocked) {
         store.atomic(()->{
             var current=store.lockOperation(operation.id());
+            if(!store.ownsOperation(operation.id(), token)) return null;
             InstantNow now=now();
             int attempts=current.attemptCount()+1;
             int delay=attempts==1?5:attempts==2?15:attempts==3?30:60;
             boolean attention=blocked || current.acceptedAt().plusSeconds(300).isBefore(now.value);
             store.updateOperation(current.id(), current.version()+1, blocked?"BLOCKED":"RETRY_WAIT", attempts,
                     blocked?null:now.value.plusSeconds(delay), null, null,
-                    json.json(Map.of("code", code, "message", message)), null, attention, now.value);
+                    json.json(map("code",code,"message",message,"traceId",operation.traceId(),
+                        "details",map("fields",List.of(),"conflicts",List.of(),"currentVersion",null,"operationId",operation.id(),
+                            "retryAfterSeconds",blocked?null:delay))), null, attention, now.value);
             return null;
         });
     }
 
-    public void markRunning(WorkStore.Operation operation, UUID token) {
-        store.atomic(()->{
+    public boolean markRunning(WorkStore.Operation operation, UUID token) {
+        return store.atomic(()->{
             var current=store.lockOperation(operation.id());
+            if(!store.operationRunnable(operation.id())) return false;
             InstantNow now=now();
             store.updateOperation(current.id(), current.version()+1, "RUNNING", current.attemptCount(), null, token,
                     now.value.plusSeconds(30), current.error(), current.result(), current.needsAttention(), now.value);
-            return null;
+            return true;
         });
     }
 
@@ -457,6 +474,11 @@ public class WorkService {
         }
     }
     private Map<String,Object> view(WorkAccess.Context actor, WorkOrder order, WorkOrder.ClaimCheck fact, java.time.Instant now) {
+        // A persisted ACTIVE snapshot is not a current provider check. Detail performs I07 outside SQL.
+        if(fact==order.claim() && Set.of(WorkOrder.Status.STARTING,WorkOrder.Status.REPAIRING,
+                WorkOrder.Status.PENDING_ACCEPTANCE,WorkOrder.Status.ACCEPTING).contains(order.status()))
+            fact=new WorkOrder.ClaimCheck(fact.state(),fact.claimId(),fact.effectiveApprovedAt(),fact.effectiveAt(),
+                    fact.checkedAt(),false,"请刷新详情核验当前资源状态",fact.sourceVersion());
         return workOrder(order, fact, actions(actor, order, now));
     }
     private List<String> actions(WorkAccess.Context actor, WorkOrder order, java.time.Instant now) {
@@ -475,25 +497,23 @@ public class WorkService {
             if(order.status()==WorkOrder.Status.ASSIGNED) allowed.add("workorder:repair");
             if(order.status()==WorkOrder.Status.REPAIRING) { allowed.add("workorder:repair"); }
         }
-        try {
-            if(WorkAccess.has(actor.principal(),"workorder:assign") || WorkAccess.has(actor.principal(),"workorder:accept")) {
-                var prepared=access.prepare(actor, List.of(order.roomId()), List.of("workorder:assign","workorder:accept"));
-                if(prepared.allows(order.roomId(),"workorder:assign") && (order.status()==WorkOrder.Status.SUBMITTED || order.status()==WorkOrder.Status.ASSIGNED))
-                    allowed.add("workorder:assign");
-                if(prepared.allows(order.roomId(),"workorder:accept") && order.status()==WorkOrder.Status.PENDING_ACCEPTANCE
-                        && !order.actualRepairerIds().contains(user))
-                    allowed.add("workorder:accept");
-            }
-        } catch(RuntimeException ignored) { }
+        var prepared=actor.projection();
+        prepared.fresh(now);
+        if(WorkAccess.has(actor.principal(),"workorder:assign") && prepared.allows(order.roomId(),"workorder:assign")
+                && (order.status()==WorkOrder.Status.SUBMITTED || order.status()==WorkOrder.Status.ASSIGNED))
+            allowed.add("workorder:assign");
+        if(WorkAccess.has(actor.principal(),"workorder:accept") && prepared.allows(order.roomId(),"workorder:accept")
+                && order.status()==WorkOrder.Status.PENDING_ACCEPTANCE && !order.actualRepairerIds().contains(user))
+            allowed.add("workorder:accept");
         return allowed;
     }
     private Map<String,Object> operationView(UUID id, WorkOrder order, WorkAccess.Context actor, java.time.Instant now) {
-        return map("id", id, "version", "1", "createdAt", time(now), "updatedAt", time(now), "ownerGroup", "G3",
-                "source", Map.of("type","REPAIR","id", order.id()), "roomId", order.roomId(), "scopeKind", "ROOM",
-                "category", "RESOURCE", "eventId", null, "actorId", actor.principal().userId(), "operationId", id,
-                "status", "PENDING", "phase", order.processingPhase().name(), "acceptedAt", time(now), "attemptCount", 0,
-                "nextRetryAt", time(now), "error", null, "needsAttention", false, "result", null,
-                "statusUrl", "/api/m3/operations/"+id, "allowedActions", List.of());
+        return WorkOperations.project(store.operation(id).orElseThrow(WorkFailure::missing),json,List.of());
+    }
+    private WorkAccess.Context projection(WorkAccess.Context actor, Collection<UUID> rooms) {
+        var actions=List.of("workorder:assign","workorder:accept","workorder:read").stream()
+                .filter(action->WorkAccess.has(actor.principal(),action)).toList();
+        return actions.isEmpty()?actor:actor.withProjection(access.prepare(actor,rooms,actions));
     }
     private void requireVersion(WorkOrder order, long expected) {
         if(order.version()!=expected) throw new WorkFailure(409,"VERSION_CONFLICT","工单版本已变化").withState(order.version(), order.currentOperationId());
@@ -520,9 +540,17 @@ public class WorkService {
     }
     private void changed(WorkOrder before, WorkOrder after, UUID actor, UUID trace, String action, String reason, UUID operation) {
         UUID event=UUID.randomUUID();
-        store.insertEvent(event, "AuditRecorded", after.id(), after.version(), after.roomId(), after.updatedAt(),
-                json.json(envelope(event, "AuditRecorded", after, actor, trace, operation, action, reason, Map.of(), after.updatedAt())));
+        var envelope=envelope(event,"AuditRecorded",after,actor,trace,operation,action,reason,Map.of(),after.updatedAt());
+        @SuppressWarnings("unchecked") var audit=(Map<String,Object>)envelope.get("audit");
+        audit.put("before",before==null?List.of():auditState(before));
+        audit.put("after",auditState(after));
+        store.insertEvent(event,"AuditRecorded",after.id(),after.version(),after.roomId(),after.updatedAt(),json.json(envelope));
         store.history(before, after, actor, action, reason, trace, event);
+    }
+    private static List<Map<String,Object>> auditState(WorkOrder order) {
+        return List.of(Map.of("name","status","value",order.status().name()),
+                Map.of("name","processingPhase","value",order.processingPhase().name()),
+                Map.of("name","version","value",Long.toString(order.version())));
     }
     private void event(WorkOrder order, String type, WorkAccess.Context actor, WorkStore.Operation operation,
                        Map<String,Object> payload, java.time.Instant now, String action) {

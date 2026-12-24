@@ -46,8 +46,7 @@ public class ClaimOperationController {
     private Object recordedResult(cn.edu.campus.reservation.g4.persistence.ResourceRows.OperationResultRow recorded,
             cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord claim){
         var state=recorded.resultState()==null?claim.state():recorded.resultState();
-        var coordinator=wholes.getIfAvailable();
-        if(coordinator!=null&&claim.state()==state)return coordinator.result(claim);
+        // I06 describes this recorded operation. A later claim revision must never rewrite its result.
         Instant effective=recorded.effectiveAt()==null?claim.effectiveAt():recorded.effectiveAt();
         var data=new LinkedHashMap<String,Object>();
         data.put("source",Map.of("type",recorded.sourceType().name(),"id",recorded.sourceId()));
@@ -60,6 +59,11 @@ public class ClaimOperationController {
         data.put("rejection",null);
         return data;
     }
+    private static Map<String,Object> nullable(Object... entries) {
+        var result=new LinkedHashMap<String,Object>();
+        for(int i=0;i<entries.length;i+=2) result.put((String)entries[i],entries[i+1]);
+        return result;
+    }
     private Object error(cn.edu.campus.reservation.g4.persistence.ResourceRows.OperationResultRow recorded,HttpServletRequest request){
         if(recorded.rejectionBody()!=null){
             try{
@@ -69,14 +73,14 @@ public class ClaimOperationController {
                     body.put("code",parsed.path("code").asString());
                     body.put("message","维修资源裁决未通过");
                     body.put("traceId",TraceIds.of(request));
-                    body.put("details",Map.of("fields",List.of(),"conflicts",List.of(),"currentVersion",null,
+                    body.put("details",nullable("fields",List.of(),"conflicts",List.of(),"currentVersion",null,
                             "operationId",recorded.operationId(),"retryAfterSeconds",null));
                     return body;
                 }
             }catch(RuntimeException ignored){}
         }
         return Map.of("code",Objects.toString(recorded.rejectionCode(),"STATE_CONFLICT"),"message","维修资源裁决未通过",
-                "traceId",TraceIds.of(request),"details",Map.of("fields",List.of(),"conflicts",List.of(),"currentVersion",null,
+                "traceId",TraceIds.of(request),"details",nullable("fields",List.of(),"conflicts",List.of(),"currentVersion",null,
                         "operationId",recorded.operationId(),"retryAfterSeconds",null));
     }
 }

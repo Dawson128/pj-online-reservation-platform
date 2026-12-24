@@ -15,7 +15,11 @@ import java.util.*;
 public class WorkAccess {
     private final WorkResources resources;
     public WorkAccess(WorkResources resources) { this.resources=resources; }
-    public record Context(CampusPrincipal principal, String session, UUID trace) {
+    public record Context(CampusPrincipal principal, String session, UUID trace, Prepared projection) {
+        public Context(CampusPrincipal principal, String session, UUID trace) {
+            this(principal, session, trace, new Prepared(Map.of(), Instant.MAX));
+        }
+        public Context withProjection(Prepared facts) { return new Context(principal, session, trace, facts); }
         @Override public String toString() { return "WorkContext[actor="+principal.userId()+",trace="+trace+"]"; }
     }
     public record Target(UUID roomId, String action) {}
@@ -54,12 +58,16 @@ public class WorkAccess {
                 throw new WorkFailure(503,"AUTH_UNAVAILABLE","授权版本已变化，请稍后重试");
             Instant checked=parse(data.path("checkedAt").asString());
             Instant expires=parse(data.path("validUntil").asString());
-            if(!expires.isAfter(Instant.now())||expires.isAfter(checked.plusSeconds(5))) throw WorkFailure.unavailable();
+            if(checked.isAfter(Instant.now().plusSeconds(1)) || !expires.isAfter(checked)
+                    || !expires.isAfter(Instant.now())||expires.isAfter(checked.plusSeconds(5))) throw WorkFailure.unavailable();
             until=expires.isBefore(until)?expires:until;
             for(var item:data.path("items")) {
                 UUID checkId=UUID.fromString(item.path("checkId").asString());
                 var target=expected.remove(checkId);
                 if(target==null||!target.action().equals(item.path("action").asString())||!item.path("allowed").isBoolean())
+                    throw WorkFailure.unavailable();
+                if(!"ROOM".equals(item.path("target").path("kind").asString())
+                        || !target.roomId().toString().equals(item.path("target").path("roomId").asString()))
                     throw WorkFailure.unavailable();
                 answer.put(target, item.path("allowed").asBoolean());
             }

@@ -45,6 +45,39 @@ final class ScopeChecks {
     static Map<UUID,Instant> allowed(ServiceCalls calls,Supplier<Instant> clock,HttpServletRequest r,String action,Set<UUID> rooms){
         return allowed(calls,clock,actor(r),action,rooms);
     }
+    record Target(UUID room,String action) {}
+    static Map<Target,Instant> allowedMany(ServiceCalls calls,Supplier<Instant> clock,Actor actor,List<String> actions,Set<UUID> rooms) {
+        var expected=new HashMap<String,Target>();
+        var checks=new ArrayList<Map<String,Object>>();
+        for(UUID room:rooms) for(String action:actions) if(actor.has(action)) {
+            String key=UUID.randomUUID().toString();expected.put(key,new Target(room,action));
+            checks.add(Map.of("checkId",key,"action",action,"target",room==null?Map.of("kind","SYSTEM"):Map.of("kind","ROOM","roomId",room)));
+        }
+        if(checks.isEmpty()) return Map.of();
+        if(checks.size()>100) throw invalid();
+        var p=actor.principal;
+        var data=calls.fetch("/internal/authorization/check",Map.of("actorUserId",p.userId(),"accountVersion",p.accountVersion(),
+                "permissionVersion",p.permissionVersion(),"checks",checks),actor.session);
+        try {
+            if(!p.userId().toString().equals(data.path("actorId").asString())) throw unavailable();
+            if(!p.accountVersion().equals(data.path("accountVersion").asString()) || !p.permissionVersion().equals(data.path("permissionVersion").asString())) throw new VersionChanged();
+            Instant checked=Instant.parse(data.path("checkedAt").asString()),until=Instant.parse(data.path("validUntil").asString());
+            if(checked.isAfter(clock.get().plusSeconds(1)) || !until.isAfter(checked) || !until.isAfter(clock.get()) || until.isAfter(checked.plusSeconds(5))) throw unavailable();
+            var result=new HashMap<Target,Instant>();
+            for(var item:data.path("items")) {
+                var target=expected.remove(item.path("checkId").asString());
+                if(target==null || !target.action.equals(item.path("action").asString()) || !item.path("allowed").isBoolean()) throw unavailable();
+                var actual=item.path("target");
+                if(target.room==null?!"SYSTEM".equals(actual.path("kind").asString()):
+                        !"ROOM".equals(actual.path("kind").asString()) || !target.room.toString().equals(actual.path("roomId").asString())) throw unavailable();
+                if(item.path("allowed").asBoolean()) result.put(target,until);
+            }
+            if(!expected.isEmpty()) throw unavailable();
+            actor.checked(checked);
+            return result;
+        } catch(VersionChanged changed) { throw changed; }
+        catch(RuntimeException failure) { throw unavailable(); }
+    }
     static Map<UUID,Instant> allowed(ServiceCalls calls,Supplier<Instant> clock,Actor actor,String action,Set<UUID> rooms){
         var grants=new HashMap<UUID,Instant>();
         var p=actor.principal;

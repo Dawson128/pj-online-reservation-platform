@@ -43,7 +43,35 @@ mvn -B -ntp -pl services/maintenance -am verify
 真实 PostgreSQL 检查需独立 `pj_g3_*` 库，设置 `G3_IT_DATABASE_URL`、`G3_IT_USERNAME`、`G3_IT_PASSWORD` 后执行：
 
 ```text
-mvn -B -ntp -pl services/maintenance -am -Dtest=WorkPersistenceIT,WorkServiceFlowIT -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -B -ntp -pl services/maintenance -am -Pg3-postgres-it verify
 ```
 
 前端：`npm test`。契约：安装 `scripts/requirements-contracts.txt` 后运行 `python contracts/tests/g3/verify.py`。普通 verify 不代替数据库、跨服务或浏览器验收。
+
+
+## 复现三服务联调
+
+先在根目录运行 `mvn -B -ntp verify` 生成三个真实 JAR。使用与持久化测试分开的空 PostgreSQL 17 库，库名必须为 `pj_g2_full_*`，显式指定 loopback 端口。这里复用 G2 的服务启动、独立角色和 SMTP 测试设施；实际执行的业务场景属于 G3，不会运行或冒充 G2 的验收用例。
+
+设置 `G2_FULL_TEST_DB_URL`、`G2_FULL_TEST_CREDENTIALS`（外部私有 JSON，含 APP/MIGRATE_M1/M2/M3_PASSWORD 六项）、`G2_FULL_TEST_OUTPUT`（Git 工作区之外的私有目录），然后运行：
+
+```text
+python services/maintenance/modules/g3/tests/full_flow.py
+python contracts/tests/g3/verify.py --responses <私有输出目录>/g3-http-evidence.json
+```
+
+`G2_FULL_TEST_PREVIEW=1` 仅用于本机页面验收：测试通过后保留隔离服务，写入输出目录的 `preview.stop` 或中断以停止。`browser-fixture.json`、runtime-secrets、服务日志均为私有材料，不可提交或作为 CI 公共附件。CI 只上传清理后的合成 HTTP 响应和测试报告。
+
+`g3-validation` 在独立 PostgreSQL 17 容器内运行全部 G3 IT、三服务链路和真实响应契约校验，并加入 `bootstrap-required`。测试失败或跳过会阻止汇总成功。
+
+## 恢复与运维
+
+- 开始和验收命令领取 30 秒租约，每 5 秒续租；进程退出后重领过期 RUNNING，保持原 operationId、sourceVersion、正文和决定。
+- 完成和失败回调必须持有当前未过期 token；旧 worker 不能覆盖后续结果。重试退避为 5/15/30/60 秒。
+- G4-I06 是原操作历史裁决；当前维修限制通过 G4-I07 核验来源和来源版本。历史 ACTIVE 不会替代当前限制，null/404 不证明释放。
+- G3 资源命令与 G3 事件投递均列入 `/api/m3/admin/operations`。事件投递的 category 为 OTHER，其操作 ID 等于 outbox ID；实际 eventId 和正文始终保留在本组事件表，公开操作不暴露 envelope/contact。
+- 人工恢复只对 BLOCKED/RETRY_WAIT 有效，检查当前房间范围和 expectedVersion；同键同正文返回原受理结果，同键异正文返回 409。SUCCEEDED/RUNNING 不可重排。
+- G3/G6 聚合先在事务外准备授权，再在同一只读 REPEATABLE READ 快照中归并分页。新出现且未授权的范围会失败关闭，不能在快照内补做网络授权。
+- m3 迁移追加 002/003，保护事件、投递身份、已受理请求和投递版本；已合入的 G6 历史迁移保持不变。
+
+真实验证结果和限制见 [G3 验收记录](../../../../docs/verification/G3-WORK-ORDER.md)。

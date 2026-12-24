@@ -34,6 +34,10 @@ public class WorkStore {
     public Instant now() {
         return jdbc.query("select clock_timestamp()",(rs,i)->rs.getTimestamp(1).toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)).getFirst();
     }
+    public Instant snapshotTime() {
+        requireTransaction();
+        return jdbc.queryForObject("select transaction_timestamp()",Timestamp.class).toInstant();
+    }
     public Optional<WorkOrder> find(UUID id) {
         return jdbc.query("select payload::text from m3.g3_work_order where id=?",(rs,i)->
                 codecs.read(rs.getString(1), WorkOrder.class), id).stream().findFirst();
@@ -182,7 +186,8 @@ public class WorkStore {
     public List<UUID> readyOperations(int limit) {
         return jdbc.query("""
             select id from m3.g3_operation
-            where status in ('PENDING','RETRY_WAIT') and (next_retry_at is null or next_retry_at<=clock_timestamp())
+            where (status in ('PENDING','RETRY_WAIT') and (next_retry_at is null or next_retry_at<=clock_timestamp()))
+               or (status='RUNNING' and lease_until<=clock_timestamp())
             order by accepted_at,id limit ?
             """, (rs,i)->rs.getObject(1,UUID.class), limit);
     }
@@ -195,6 +200,26 @@ public class WorkStore {
             where id=? and version=?
             """, version, status, attempts, time(nextRetry), token, time(lease), error, result, attention, time(now), id, version-1);
         if(count!=1) throw new WorkFailure(409,"VERSION_CONFLICT","操作版本已变化");
+    }
+    public boolean operationRunnable(UUID id) {
+        requireTransaction();
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            select (status in ('PENDING','RETRY_WAIT') and (next_retry_at is null or next_retry_at<=clock_timestamp()))
+                or (status='RUNNING' and lease_until<=clock_timestamp()) from m3.g3_operation where id=?
+            """, Boolean.class, id));
+    }
+    public boolean ownsOperation(UUID id, UUID token) {
+        requireTransaction();
+        return Boolean.TRUE.equals(jdbc.queryForObject("""
+            select status='RUNNING' and worker_token=? and lease_until>clock_timestamp()
+            from m3.g3_operation where id=?
+            """, Boolean.class, token, id));
+    }
+    public boolean renewOperation(UUID id, UUID token) {
+        return jdbc.update("""
+            update m3.g3_operation set lease_until=clock_timestamp()+interval '30 seconds'
+            where id=? and status='RUNNING' and worker_token=? and lease_until>clock_timestamp()
+            """, id, token)==1;
     }
     public List<Operation> operations(Set<UUID> rooms, String status, Boolean attention, Instant from, Instant to,
                                       String sourceType, UUID sourceId, UUID roomId) {
@@ -223,33 +248,49 @@ public class WorkStore {
                 UUID.randomUUID(), eventId, time(occurred));
     }
     public record Outbox(UUID id, UUID eventId, UUID roomId, Instant occurredAt, Instant acceptedAt, int attempts,
-                         Instant nextRetryAt, String status, String error, String envelope) {}
+                         Instant nextRetryAt, String status, String error, String envelope, long version, Instant updatedAt) {}
     public Optional<Outbox> outbox(UUID id) {
         return jdbc.query("""
-            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text
+            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text,o.version,o.updated_at
             from m3.g3_outbox o join m3.g3_event e on e.event_id=o.event_id where o.id=?
             """, (rs,i)->new Outbox(rs.getObject(1,UUID.class), rs.getObject(2,UUID.class), rs.getObject(3,UUID.class),
                 rs.getTimestamp(4).toInstant(), rs.getTimestamp(5)==null?null:rs.getTimestamp(5).toInstant(),
                 rs.getInt(6), rs.getTimestamp(7)==null?null:rs.getTimestamp(7).toInstant(), rs.getString(8),
-                rs.getString(9), rs.getString(10)), id).stream().findFirst();
+                rs.getString(9), rs.getString(10),rs.getLong(11),rs.getTimestamp(12).toInstant()), id).stream().findFirst();
     }
     public List<Outbox> readyOutbox(int limit) {
         return jdbc.query("""
-            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text
+            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text,o.version,o.updated_at
             from m3.g3_outbox o join m3.g3_event e on e.event_id=o.event_id
-            where o.status in ('PENDING','RETRY_WAIT') and (o.next_retry_at is null or o.next_retry_at<=clock_timestamp())
+            where (o.status in ('PENDING','RETRY_WAIT') and (o.next_retry_at is null or o.next_retry_at<=clock_timestamp()))
+               or (o.status='RUNNING' and o.lease_until<=clock_timestamp())
             order by e.occurred_at,o.id limit ?
             """, (rs,i)->new Outbox(rs.getObject(1,UUID.class), rs.getObject(2,UUID.class), rs.getObject(3,UUID.class),
                 rs.getTimestamp(4).toInstant(), rs.getTimestamp(5)==null?null:rs.getTimestamp(5).toInstant(),
                 rs.getInt(6), rs.getTimestamp(7)==null?null:rs.getTimestamp(7).toInstant(), rs.getString(8),
-                rs.getString(9), rs.getString(10)), limit);
+                rs.getString(9), rs.getString(10),rs.getLong(11),rs.getTimestamp(12).toInstant()), limit);
     }
-    public void updateOutbox(UUID id, String status, int attempts, Instant nextRetry, UUID token, Instant lease, Instant accepted, String error) {
-        requireTransaction();
-        jdbc.update("""
-            update m3.g3_outbox set status=?,attempt_count=?,next_retry_at=?,worker_token=?,lease_until=?,accepted_at=?,error=?::jsonb
-            where id=?
-            """, status, attempts, time(nextRetry), token, time(lease), time(accepted), error, id);
+    public boolean claimOutbox(UUID id, UUID token) {
+        return jdbc.update("""
+            update m3.g3_outbox set version=version+1,updated_at=clock_timestamp(),status='RUNNING',worker_token=?,lease_until=clock_timestamp()+interval '30 seconds',next_retry_at=null
+            where id=? and ((status in ('PENDING','RETRY_WAIT') and (next_retry_at is null or next_retry_at<=clock_timestamp()))
+                or (status='RUNNING' and lease_until<=clock_timestamp()))
+            """, token, id)==1;
+    }
+    public boolean renewOutbox(UUID id, UUID token) {
+        return jdbc.update("""
+            update m3.g3_outbox set lease_until=clock_timestamp()+interval '30 seconds'
+            where id=? and status='RUNNING' and worker_token=? and lease_until>clock_timestamp()
+            """, id, token)==1;
+    }
+    public boolean finishOutbox(UUID id, UUID token, boolean delivered, boolean blocked, String error) {
+        return jdbc.update("""
+            update m3.g3_outbox set version=version+1,updated_at=clock_timestamp(),status=?,attempt_count=attempt_count+1,worker_token=null,lease_until=null,
+              accepted_at=case when ? then clock_timestamp() else accepted_at end,error=?::jsonb,
+              next_retry_at=case when ? then null else clock_timestamp()+make_interval(secs=>
+                case attempt_count when 0 then 5 when 1 then 15 when 2 then 30 else 60 end) end
+            where id=? and status='RUNNING' and worker_token=? and lease_until>clock_timestamp()
+            """, delivered?"DELIVERED":blocked?"BLOCKED":"RETRY_WAIT", delivered, error, delivered||blocked, id, token)==1;
     }
     public List<WorkOrder> dueEscalations(Instant now, int limit) {
         return jdbc.query("""
@@ -261,21 +302,38 @@ public class WorkStore {
             """, (rs,i)->codecs.read(rs.getString(1), WorkOrder.class),
                 time(now.minusSeconds(4*3600)), time(now.minusSeconds(24*3600)), limit);
     }
-    public List<Outbox> pendingOutbox(Set<UUID> rooms) {
+    public Outbox lockOutbox(UUID id) {
+        requireTransaction();
+        jdbc.queryForObject("select id from m3.g3_outbox where id=? for update",UUID.class,id);
+        return outbox(id).orElseThrow(WorkFailure::missing);
+    }
+    public void retryOutbox(Outbox item) {
+        requireTransaction();
+        int changed=jdbc.update("""
+            update m3.g3_outbox set version=version+1,updated_at=clock_timestamp(),status='PENDING',next_retry_at=clock_timestamp(),worker_token=null,lease_until=null
+            where id=? and version=? and status in ('BLOCKED','RETRY_WAIT')
+            """,item.id(),item.version());
+        if(changed!=1) throw new WorkFailure(409,"VERSION_CONFLICT","投递版本已变化");
+    }
+    public List<Outbox> outboxes(Set<UUID> rooms) { return outboxRows(rooms,false); }
+    public List<Outbox> pendingOutbox(Set<UUID> rooms) { return outboxRows(rooms,true); }
+    private List<Outbox> outboxRows(Set<UUID> rooms, boolean pending) {
         var sql=new StringBuilder("""
-            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text
-            from m3.g3_outbox o join m3.g3_event e on e.event_id=o.event_id where o.status<>'DELIVERED'
+            select o.id,o.event_id,e.room_id,e.occurred_at,o.accepted_at,o.attempt_count,o.next_retry_at,o.status,o.error::text,e.envelope::text,o.version,o.updated_at
+            from m3.g3_outbox o join m3.g3_event e on e.event_id=o.event_id where true
             """);
         var args=new ArrayList<Object>();
+        if(pending) sql.append(" and o.status<>'DELIVERED'");
         if(rooms!=null) {
             if(rooms.isEmpty()) return List.of();
             sql.append(" and e.room_id in (").append(String.join(",", Collections.nCopies(rooms.size(),"?"))).append(")");
             args.addAll(rooms);
         }
+        sql.append(" order by e.occurred_at,o.id");
         return jdbc.query(sql.toString(), (rs,i)->new Outbox(rs.getObject(1,UUID.class), rs.getObject(2,UUID.class), rs.getObject(3,UUID.class),
                 rs.getTimestamp(4).toInstant(), rs.getTimestamp(5)==null?null:rs.getTimestamp(5).toInstant(),
                 rs.getInt(6), rs.getTimestamp(7)==null?null:rs.getTimestamp(7).toInstant(), rs.getString(8),
-                rs.getString(9), rs.getString(10)), args.toArray());
+                rs.getString(9), rs.getString(10),rs.getLong(11),rs.getTimestamp(12).toInstant()), args.toArray());
     }
     private static Operation operation(java.sql.ResultSet rs) throws java.sql.SQLException {
         return new Operation(rs.getObject("id",UUID.class), rs.getLong("version"), rs.getObject("work_order_id",UUID.class),

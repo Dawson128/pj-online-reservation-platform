@@ -1,64 +1,58 @@
-# G3 报修维修验收记录
+# G3 / PR #14 评审与验证记录
 
-分支 `g3/work-order`。本记录只陈述本轮已执行的检查，不代替人工会签、远端 CI 或浏览器全链路验收。
+2026-12-24，分支 `g3/work-order`；原始 head `8d2e655ca3d4894e5acce1d4c557198a6749667c`，基线 main `e89915153eb6f497ab27f1bd2d0621f04227c96f`。本记录会随本 PR 的实际验证结果更新；未合并、未部署的状态不能写成已上线。
 
-## 已实现
+## 授权与评审身份
 
-- 需求 §5.1—5.7 与技术文档 G3-P01—P13 的工单状态、权限、幂等、历史、升级和评价规则。
-- `db/m3/g3` 迁移、G3 Java 模块、前端 `/repairs*` 页面、OpenAPI/事件/本地端口契约。
-- 领域测试覆盖报修不建限制、取消/关闭、未知开始、完工保留封锁、自验拒绝、验收冻结、评价窗口、升级一次、改派可见性。
+Leader Dawson 明确授权：“你帮我评审一下 PR14，有问题就修复，补齐说明，确认没问题后直接合并”。本次由 AI 执行 G3 代码审查，以及 G4/G5/G6 提供与消费边界复核。G5 生产代码没有改动。该记录是用户授权的 AI 代评审，不冒充组员人工会签，也不伪造 GitHub APPROVED。仍须等待最新 head 的真实必需检查并使用平台正常合并接口。
 
-对照技术文档后，主干上确实缺失、且本轮已补的提供端接口：
+适用规则：`AGENTS.md`、`github-team-workflow/SKILL.md` 及 school-profile/github-controls/scenario-checks；业务依据需求/技术文档 v2。用户本次明确授权优先于仓库默认的人工实施/代评审限制。
 
-- G4-P17 `GET /api/m1/rooms/{id}/reportable-seats`
-- G4-I03 `GET /internal/seats/{id}/reporting-metadata`
-- G4-I06 接受原 G3 调用查询 REPAIR 裁决
-- G6-L01 `EventIntakePort`，G3 事务提交后本地收件
-- G3-P14 聚合 G3 与 G6 操作端口
-- G6-P11 对 m3/G3 调用 G3 `OutboxReadPort`
-- 组合部署注入 `G3_IDEMPOTENCY_HMAC_KEY`
+## 功能范围与复核重点
 
-G5 面向 G3 的候选、资格和 REPAIR_START 接口主干上已经存在，本轮未改 G5。
+G3-P01—P13 覆盖文字报修、可选座位、本人取消、误报关闭、候选与派改、开始、进度、完工、返修验收、评价、升级和轨迹；P14 聚合本服务 G3 与 G6 的操作与指标。三服务仍为 reservation(G1/G4)、approval(G2/G5)、maintenance(G3/G6)，没有增加后端业务部署单元。
 
-这些补齐改动落在 G4、G6 和 `infra` 目录，仍需对应模块负责人评审。
+原 PR 同时补齐 G4 的 REPORT 座位列表/元数据和原调用方 I06，G6 的本地事件收件与 owner 端口、组合部署 G3 幂等密钥。消费者经公开 API 访问提供方，没有读取对方业务表。
 
-## 其他模块测试对照
+## 评审发现与修复
 
-G1/G2/G4/G5/G6 在主干上已有单元、契约或数据库测试。G3 因此补了：
+| 问题 | 修复与验证 |
+|---|---|
+| RUNNING 租约过期后不再扫描，进程重启可永久卡单 | 重新领取过期租约、30 秒租约和 5 秒续租；G3 operation/outbox 两条有界执行通道，调度线程不等待网络 |
+| 重复领取和旧 worker 回调可以覆盖新结果 | 领取检查状态、到期时间，回调校验当前 token 与有效租约；已完成不可重排 |
+| 历史 ACTIVE 可被当作当前限制 | I07 核验来源、来源版本和时间；锁后再次验证事实新鲜度；I06 仅作为原操作历史裁决，不能覆盖当前终态 |
+| I06 在部分同状态场景仍读取当前结果，拒绝路径包含 Map.of(null) | 保留原 recorded state/version/time，修正可空错误详情，避免 500 |
+| 写结果与列表在事务内再次授权，异常被吞掉，管理按钮缺失 | 事务外按请求准备权限，锁后校验有效期，DTO 投影不发网络；候选和开始资格验证 subjectId、有效期，不能用过期事实提交 |
+| 超过 24 小时重放伪造 PENDING/version=1 | 持久意图定位原对象和原操作，返回真实状态、版本、时间与结果 |
+| 恢复接口忽略幂等键 | 原键原正文串行化、持久意图、响应缓存、恢复审计与重排同事务；异正文 409 |
+| 指标最多统计 100 条，outbox 未按房间授权 | 按全部已授权行统计，测试覆盖超过 100 条与跨房间隔离；合并最老引用与年龄保持一致 |
+| G3 事件投递缺少操作查询与人工恢复 | category=OTHER 的 G3 操作投影，使用 outbox ID；BLOCKED/RETRY_WAIT 原事件重排，eventId/正文/目的地不变，DELIVERED 为终态 |
+| 事件投递只检查 accepted，没有关联 eventId | 只接受原 eventId 的明确收件回执；异常与不匹配回执保持待重试，退避 5/15/30/60 秒 |
+| m3 聚合分页未共享快照 | 两 owner 先准备当前请求授权，再在同一只读 REPEATABLE READ 快照归并；快照内不得补做网络请求 |
+| 工单列表可能把持久 ACTIVE 当作当前核验 | 列表和本地写回包明确未核验；详情在事务外向 G4 查询当前事实 |
+| 审计 before/after 为空 | 记录状态、处理阶段和版本的变化，不把联系人放入变更字段 |
+| 候选列表没有翻页入口、维修人被入口权限拦住查询自己的操作 | 增加候选 Pager；允许当前维修/验收角色进入操作查询，业务层继续校验原 actor 或当前管理范围 |
+| OpenAPI 返回对象为空壳，G3 IT 没有 CI 门禁 | 闭合 WorkOrder/Pending/Operation/Page/Metrics 响应；真实 HTTP 证据校验全部 17 个操作；独立 g3-validation 加入 bootstrap-required |
 
-- 维护服务普通 `verify` 可运行的 JUnit：领域、编解码、HTTP 正文、线路字段、G5 时间解析、操作恢复规则、m3 聚合
-- 前端 Vitest
-- `contracts/tests/g3/verify.py`
-- 与 G2/G6 同类的 PostgreSQL 集成测试 `WorkPersistenceIT`、`WorkServiceFlowIT`
-- G4 新增 P17/I03/I06 的 MockMvc 行为测试
+## 数据与配置
 
-## 审查后修复
+G3 新增 001 工单迁移，并追加 002 事件/投递身份保护、003 投递版本与持久意图保护。维护服务升级顺序为既有 G6 迁移 → G3 001 → 002 → 003。已合入的 G6 迁移没有改写；在独立 PostgreSQL 17 上验证了空库、追加迁移和重跑校验。
 
-提交前审查发现并已修复：
+`G3_IDEMPOTENCY_HMAC_KEY` 由已有初始化脚本生成并保留；不能在已有环境随意换 key。Compose、跨服务鉴权、G2 全链路启动均显式传入 G3 配置，避免完整服务装配失败。部署仍同批发布 web+三服务；CI 通过不等于已经部署。
 
-- G3 操作/出站查询原先用空会话调用 G5，现从当前请求的 `PJ_SESSION` 或 `X-Actor-Session` 读取。
-- G6 概览合并 G3 指标改到快照事务之外，避免锁内授权调用。
-- G4-I06 在台账状态已变化时返回该操作当时的持久裁决，不再用当前 claim 覆盖历史结果。
-- 指定座位报修在 G4-I03 核验后，用 G4-P17 读取座位编号快照。
-- m3 操作清单不再固定过滤 `NOTIFICATION_ROUTE`，G3 资源操作可恢复。
-- `contracts/openapi/g3.yaml` 与 `contracts/tests/g3/verify.py` 补上 G3-P14。
+## 本轮已执行结果
 
-## 本轮实际结果
+- 原始 PR 根 Maven verify 成功；原有 G3 PostgreSQL 测试 8 项通过，说明原测试未覆盖上述故障。
+- 修复后根 Maven verify 成功：auth-client 23、reservation 306、approval 34、maintenance 41，共 404 项，失败/错误/跳过均为 0。
+- 根 npm ci/check/test/build 成功；Vitest 80 项，Vue 类型检查和 Vite 构建成功。
+- 独立 PostgreSQL **17.9**：WorkPersistenceIT 5 项、WorkServiceFlowIT 10 项，共 15 项通过、0 跳过。覆盖原生命周期、回滚和并发，以及过期租约、旧回调拦截、真实操作重放、当前终态与历史裁决区分、原键恢复、102 条待处理指标及跨房间隔离、事件回执关联、原事件恢复。
+- `contracts/tests/g3/verify.py` 静态契约与负例检查通过；实际 HTTP 证据校验须在完整链路通过后补记。
+- 本机通过 SSH 访问隔离 PostgreSQL 的两轮三服务测试，在派单环节因 5 秒授权事实过期失败；失败记录保留，不记为业务验收通过。没有放宽有效期或跳过检查。随后改为服务与独立测试库同机运行。
 
-- `mvn -B -ntp -pl services/reservation -am verify`：306 项通过，其中 G4 报修座位 4 项、I06 裁决 4 项。
-- `mvn -B -ntp -pl services/maintenance -am verify`：维护服务 40 项通过，其中 G3 单元 20 项。
-- `apps/web`：`npm test` 80 项通过，`npm run typecheck` 通过。
-- 根目录 `npm run check` 通过。
-- 隔离库 `pj_g3_work_it_local` 上执行 `WorkPersistenceIT` 5 项、`WorkServiceFlowIT` 3 项，全部通过。本机该库是 PostgreSQL 16.15。
-- 空库 m3 schema 可依次执行现有 G6 迁移与 G3 迁移。
+## 待完成的最终检查
 
-## 未执行的测试及原因
+- 最新代码的同机三服务 G3/G4/G5/G6、G1/G2 资源影响、SMTP 与真实 HTTP 响应契约。
+- G3 页面验收、最新 PR head 的远端全部 CI、平台合并状态回读。
+- main 自动构建与 CodeArts 测试部署属于合并之后的独立结果，不能提前宣称成功。
 
-- `contracts/tests/g3/verify.py`：本机只有 Windows Store 的 Python 占位程序，没有可用的 Python/`jsonschema`。
-- PostgreSQL 17：`docker pull postgres:17.9-bookworm` 连接 Docker Hub 超时。G6 `NotificationPostgresIT` 明确要求 server_version 17，因此未跑。G3 集成测试改在本机已有的 PostgreSQL 16.15 上执行。
-- `infra/compose.yaml` 全栈：Compose 固定使用上述 PostgreSQL 17 镜像，镜像拉不下来，三服务真实链路没有启动。
-- 浏览器全链路：依赖上述 Compose 栈和登录会话，本轮没有可操作的运行环境。
-- G6 `NotificationPostgresIT` / `G6DenialAuditIT`：需要独立空库和 PostgreSQL 17，本轮环境不满足。
-- 根目录 `npm ci`、`npm test`、`npm run build`：前端在 `apps/web` 执行了 `npm test` 与 `typecheck`，根目录执行了 `npm run check`；完整根构建本轮未再跑。
-
-PostgreSQL 17、真实 G4/G5/G6 联调和浏览器全链路未宣称通过。
+所有密码、会话、服务日志与 browser-fixture 位于 Git 工作区之外的私有目录。CI 只归档合成 HTTP 响应和测试报告。本轮自动审批曾拦截上传本地测试密码文件；已改为服务器本地生成新的隔离凭据，没有将该文件传出。

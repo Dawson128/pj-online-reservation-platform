@@ -5,12 +5,14 @@ import cn.edu.campus.maintenance.g3.domain.WorkOrder;
 import cn.edu.campus.maintenance.g3.persistence.WorkStore;
 import cn.edu.campus.maintenance.g6.api.EventIntakePort;
 import cn.edu.campus.maintenance.g6.api.PortFailure;
+import jakarta.annotation.PreDestroy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Each lease commits before HTTP; completion locks the work order, then the operation. */
+/** Bounded dispatch leaves the shared scheduler free; every callback is fenced by a live lease. */
 @Component
 @G3Enabled
 public class WorkWorker {
@@ -19,94 +21,88 @@ public class WorkWorker {
     private final WorkService service;
     private final WorkResources resources;
     private final EventIntakePort intake;
+    private final ExecutorService dispatch=Executors.newFixedThreadPool(2, Thread.ofPlatform().daemon().name("g3-dispatch-",0).factory());
+    private final ScheduledExecutorService heartbeat=Executors.newScheduledThreadPool(2, Thread.ofPlatform().daemon().name("g3-lease-",0).factory());
+    private final AtomicBoolean operationBusy=new AtomicBoolean(), outboxBusy=new AtomicBoolean();
     public WorkWorker(WorkStore store, WorkService service, WorkResources resources, EventIntakePort intake) {
         this.store=store; this.service=service; this.resources=resources; this.intake=intake;
     }
+    @PreDestroy public void close() { dispatch.shutdownNow(); heartbeat.shutdownNow(); }
     @Scheduled(fixedDelay=2000) public void operations() {
-        try {
-            for(UUID id: store.readyOperations(8)) run(id);
-        } catch(RuntimeException failure) { LOG.warn("G3 operation recovery unavailable: {}", failure.getClass().getSimpleName()); }
+        submit(operationBusy, ()->{ for(UUID id:store.readyOperations(8)) run(id); });
     }
     @Scheduled(fixedDelay=2000) public void outbox() {
-        try {
-            for(var item: store.readyOutbox(8)) deliver(item);
-        } catch(RuntimeException failure) { LOG.warn("G3 outbox delivery unavailable: {}", failure.getClass().getSimpleName()); }
+        submit(outboxBusy, ()->{ for(var item:store.readyOutbox(8)) deliver(item); });
+    }
+    private void submit(AtomicBoolean busy, Runnable task) {
+        if(!busy.compareAndSet(false,true)) return;
+        try { dispatch.submit(()->{
+            try { task.run(); }
+            catch(RuntimeException failure) { LOG.warn("G3 dispatch unavailable: {}",failure.getClass().getSimpleName()); }
+            finally { busy.set(false); }
+        }); } catch(RejectedExecutionException stopped) { busy.set(false); }
     }
     @Scheduled(fixedDelay=15000) public void escalations() {
         try { service.escalateDue(); }
-        catch(RuntimeException failure) { LOG.warn("G3 escalation scan unavailable: {}", failure.getClass().getSimpleName()); }
+        catch(RuntimeException failure) { LOG.warn("G3 escalation scan unavailable: {}",failure.getClass().getSimpleName()); }
     }
     public void run(UUID id) {
         var operation=store.operation(id).orElse(null);
         if(operation==null) return;
         UUID token=UUID.randomUUID();
-        try { service.markRunning(operation, token); }
-        catch(RuntimeException busy) { return; }
+        if(!service.markRunning(operation,token)) return;
+        var renewal=heartbeat.scheduleAtFixedRate(()->{
+            try { store.renewOperation(id,token); }
+            catch(RuntimeException failure) { LOG.warn("G3 lease renewal unavailable"); }
+        },5,5,TimeUnit.SECONDS);
         try {
-            var reply=resources.claim(operation.workOrderId(), operation.sourceVersion(), operation.id(), operation.roomId(),
-                    operation.actorId(), operation.desiredState(), "START".equals(operation.kind())?"开始维修":"验收通过释放维修限制",
-                    operation.traceId());
-            if(reply.status()==200) {
-                var fact=resources.fact(reply.data(), true);
-                if("START".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.ACTIVE && fact.effectiveAt()!=null)
-                    service.confirm(operation, fact);
-                else if("ACCEPT".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.RELEASED)
-                    service.confirm(operation, fact);
-                else service.retryLater(operation, "DEPENDENCY_UNAVAILABLE", "资源裁决结果尚未确认", false);
-                return;
-            }
+            var reply=resources.claim(operation.workOrderId(),operation.sourceVersion(),operation.id(),operation.roomId(),
+                    operation.actorId(),operation.desiredState(),"START".equals(operation.kind())?"开始维修":"验收通过释放维修限制",operation.traceId());
+            if(reply.status()==200) { recover(operation,token); return; }
             if(reply.status()==409 || reply.status()==422) {
-                service.retryLater(operation, reply.body().path("code").asString("STATE_CONFLICT"),
-                        reply.body().path("message").asString("资源裁决未通过"), true);
+                // A previously applied command can outlive its claim. Check the durable original decision first.
+                recover(operation,token,reply.body().path("code").asString("STATE_CONFLICT"));
                 return;
             }
-            recover(operation);
-        } catch(RuntimeException unknown) { recover(operation); }
+            recover(operation,token);
+        } catch(RuntimeException unknown) { recover(operation,token); }
+        finally { renewal.cancel(false); }
     }
-    private void recover(WorkStore.Operation operation) {
+    private void recover(WorkStore.Operation operation, UUID token) { recover(operation,token,null); }
+    private void recover(WorkStore.Operation operation, UUID token, String rejection) {
         try {
-            var adjudication=resources.adjudication(operation.id());
-            if(adjudication.status()==200) {
-                var result=adjudication.data().path("result");
-                var fact=resources.fact(result, true);
-                if("START".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.ACTIVE && fact.effectiveAt()!=null) {
-                    service.confirm(operation, fact); return;
-                }
-                if("ACCEPT".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.RELEASED) {
-                    service.confirm(operation, fact); return;
-                }
-            }
-        } catch(RuntimeException ignored) { }
-        try {
-            var fact=resources.currentClaim(operation.workOrderId());
+            // I06 is historical evidence, never proof of the CURRENT restriction. I07 is authoritative.
+            var fact=resources.currentClaim(operation.workOrderId(),operation.sourceVersion());
             if(fact.verified() && "START".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.ACTIVE && fact.effectiveAt()!=null) {
-                service.confirm(operation, fact); return;
+                service.confirm(operation,token,fact); return;
             }
-            if(fact.verified() && "ACCEPT".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.RELEASED) {
-                service.confirm(operation, fact); return;
+            if(fact.verified() && "ACCEPT".equals(operation.kind()) && fact.state()==WorkOrder.ClaimState.RELEASED && fact.effectiveAt()!=null) {
+                service.confirm(operation,token,fact); return;
+            }
+            var adjudication=resources.adjudication(operation.id());
+            if(adjudication.status()==200 && "DECLINED".equals(adjudication.data().path("kind").asString())) {
+                service.retryLater(operation,token,"STATE_CONFLICT","原资源命令未通过裁决",true); return;
             }
         } catch(RuntimeException ignored) { }
-        service.retryLater(operation, "DEPENDENCY_UNAVAILABLE", "资源结果未知，保持原操作等待核验", false);
+        service.retryLater(operation,token,rejection==null?"DEPENDENCY_UNAVAILABLE":rejection,
+                rejection==null?"当前资源结果未知，保持原操作等待核验":"资源裁决未通过，保持原命令等待恢复",rejection!=null);
     }
-    private void deliver(WorkStore.Outbox item) {
+    public void deliver(WorkStore.Outbox item) {
         UUID token=UUID.randomUUID();
-        store.atomic(()->{ store.updateOutbox(item.id(), "RUNNING", item.attempts(), null, token, Instant.now().plusSeconds(30), item.acceptedAt(), item.error()); return null; });
+        if(!store.claimOutbox(item.id(),token)) return;
+        var renewal=heartbeat.scheduleAtFixedRate(()->{
+            try { store.renewOutbox(item.id(),token); }
+            catch(RuntimeException failure) { LOG.warn("G3 outbox lease renewal unavailable"); }
+        },5,5,TimeUnit.SECONDS);
         try {
-            var receipt=intake.accept("G3", item.envelope());
-            if(receipt.accepted()) {
-                store.atomic(()->{ store.updateOutbox(item.id(), "DELIVERED", item.attempts()+1, null, null, null, Instant.now(), null); return null; });
-                return;
-            }
-            store.atomic(()->{ store.updateOutbox(item.id(), "RETRY_WAIT", item.attempts()+1, Instant.now().plusSeconds(15),
-                    null, null, null, "{\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"事件尚未被G6确认收件\"}"); return null; });
+            var receipt=intake.accept("G3",item.envelope());
+            boolean accepted=receipt.accepted() && item.eventId().equals(receipt.eventId());
+            store.finishOutbox(item.id(),token,accepted,false,accepted?null:error(item));
         } catch(PortFailure failure) {
-            boolean blocked=failure.status()==400 || failure.status()==403;
-            store.atomic(()->{ store.updateOutbox(item.id(), blocked?"BLOCKED":"RETRY_WAIT", item.attempts()+1,
-                    blocked?null:Instant.now().plusSeconds(15), null, null, null,
-                    "{\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"事件尚未被G6确认收件\"}"); return null; });
+            store.finishOutbox(item.id(),token,false,failure.status()==400 || failure.status()==403,error(item));
         } catch(RuntimeException failure) {
-            store.atomic(()->{ store.updateOutbox(item.id(), "RETRY_WAIT", item.attempts()+1, Instant.now().plusSeconds(15),
-                    null, null, null, "{\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"事件投递结果未知\"}"); return null; });
-        }
+            store.finishOutbox(item.id(),token,false,false,error(item));
+        } finally { renewal.cancel(false); }
     }
+    private static String error(WorkStore.Outbox item) { return "{\"code\":\"DEPENDENCY_UNAVAILABLE\",\"message\":\"事件尚未被G6确认收件\",\"traceId\":\"%s\",\"details\":{\"fields\":[],\"conflicts\":[],\"currentVersion\":null,\"operationId\":\"%s\",\"retryAfterSeconds\":null}}".formatted(UUID.randomUUID(),item.id()); }
 }

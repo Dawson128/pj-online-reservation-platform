@@ -111,24 +111,36 @@ public class WorkResources {
         if(response.status()!=200) throw WorkFailure.unavailable();
         return json.read(json.json(response.data()), Map.class);
     }
-    public boolean assigneeEligible(WorkAccess.Context actor, UUID assignee, UUID room) {
+    public record Eligibility(boolean eligible, Instant validUntil) {
+        public void fresh(Instant lockedNow) { if(!lockedNow.isBefore(validUntil)) throw WorkFailure.unavailable(); }
+    }
+    private Eligibility eligibility(Reply response, UUID subject) {
+        var data=response.data();
+        if(!subject.toString().equals(data.path("subjectId").asString()) || !data.path("eligible").isBoolean())
+            throw WorkFailure.unavailable();
+        Instant checked=parse(data.path("checkedAt").asString()),until=parse(data.path("validUntil").asString());
+        fresh(checked);
+        if(!until.isAfter(checked) || until.isAfter(checked.plusSeconds(5))) throw WorkFailure.unavailable();
+        var result=new Eligibility(data.path("eligible").asBoolean(),until);
+        result.fresh(Instant.now());
+        return result;
+    }
+    public Eligibility assigneeEligible(WorkAccess.Context actor, UUID assignee, UUID room) {
         var response=g5("POST","/internal/maintenance/assignee-eligibility", Map.of(
                 "actorUserId", actor.principal().userId().toString(), "assigneeId", assignee.toString(), "roomId", room.toString()), actor.session());
-        if(response.status()==404) return false;
+        if(response.status()==404) return new Eligibility(false, Instant.now().plusSeconds(5));
         if(response.status()==403) throw WorkFailure.forbidden();
         if(response.status()!=200) throw WorkFailure.unavailable();
-        return response.data().path("eligible").asBoolean(false);
+        return eligibility(response,assignee);
     }
-    public boolean repairStartEligible(UUID subject, UUID room, UUID workOrder, UUID operation) {
+    public Eligibility repairStartEligible(UUID subject, UUID room, UUID workOrder, UUID operation) {
         var response=call(g5, g5Token, "POST", "/internal/authorization/eligibility", Map.of(
                 "subjectId", subject.toString(), "roomId", room.toString(), "action", "workorder:repair",
                 "source", Map.of("type","REPAIR","id", workOrder.toString()), "operationId", operation.toString(),
                 "purpose", "REPAIR_START"), null);
-        if(response.status()==404) return false;
+        if(response.status()==404) return new Eligibility(false, Instant.now().plusSeconds(5));
         if(response.status()!=200) throw WorkFailure.unavailable();
-        Instant until=parse(response.data().path("validUntil").asString(""));
-        if(!Instant.now().isBefore(until)) throw WorkFailure.unavailable();
-        return response.data().path("eligible").asBoolean(false);
+        return eligibility(response,subject);
     }
     public Reply claim(UUID workOrder, long sourceVersion, UUID operation, UUID room, UUID actor, String desired, String reason, UUID trace) {
         var body=new LinkedHashMap<String,Object>();
@@ -139,12 +151,27 @@ public class WorkResources {
         return call(g4, g4Token, "PUT", "/internal/claims/M3/"+workOrder, body, null);
     }
     public WorkOrder.ClaimCheck currentClaim(UUID workOrder) {
+        return currentClaim(workOrder, null);
+    }
+    public WorkOrder.ClaimCheck currentClaim(UUID workOrder, Long expectedVersion) {
         var response=call(g4, g4Token, "POST", "/internal/claims/query", Map.of("sourceType","M3","sourceIds", List.of(workOrder.toString())), null);
         if(response.status()!=200) return new WorkOrder.ClaimCheck(WorkOrder.ClaimState.ABSENT,null,null,null,Instant.now(),false,"资源核验失败",null);
         var items=response.data().path("items");
-        if(!items.isArray()||items.isEmpty()||items.get(0).path("result").isNull()||items.get(0).path("result").isMissingNode())
+        Instant checked=parse(response.data().path("asOf").asString());
+        fresh(checked);
+        if(!items.isArray()||items.size()!=1||!workOrder.toString().equals(items.get(0).path("sourceId").asString()))
+            throw WorkFailure.unavailable();
+        if(items.get(0).path("result").isNull()||items.get(0).path("result").isMissingNode())
             return WorkOrder.ClaimCheck.absent();
-        return fact(items.get(0).path("result"), true);
+        var result=items.get(0).path("result");
+        if(!"REPAIR".equals(result.path("source").path("type").asString())
+                || !workOrder.toString().equals(result.path("source").path("id").asString())
+                || expectedVersion!=null && !Long.toString(expectedVersion).equals(result.path("resultVersion").asString()))
+            throw WorkFailure.unavailable();
+        var fact=fact(result,true);
+        if(fact.claimId()==null || fact.effectiveAt()==null) throw WorkFailure.unavailable();
+        return new WorkOrder.ClaimCheck(fact.state(),fact.claimId(),fact.effectiveApprovedAt(),fact.effectiveAt(),
+                checked,fact.verified(),fact.reason(),fact.sourceVersion());
     }
     public Reply adjudication(UUID operation) {
         return call(g4, g4Token, "GET", "/internal/operations/"+operation, null, null);

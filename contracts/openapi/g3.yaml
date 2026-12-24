@@ -5,7 +5,12 @@
     "version": "0.1.0",
     "description": "依据需求/技术文档v2。版本为十进制字符串。公开 G3-P14 由本服务聚合 G3 与 G6 操作端口。"
   },
-  "servers": [{ "url": "/", "description": "同源网关" }],
+  "servers": [
+    {
+      "url": "/",
+      "description": "同源网关"
+    }
+  ],
   "paths": {
     "/api/m3/work-orders": {
       "post": {
@@ -13,15 +18,78 @@
         "summary": "上报故障",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateInput" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInput"
+              }
+            }
+          }
+        },
         "responses": {
-          "201": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "400": { "$ref": "#/components/responses/Error" },
-          "403": { "$ref": "#/components/responses/Error" },
-          "503": { "$ref": "#/components/responses/Error" }
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "200": {
+            "description": "原请求响应缓存过期后，返回原记录及原操作的当前事实",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          }
         }
       },
       "get": {
@@ -29,18 +97,99 @@
         "summary": "工单列表",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer" } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
-          { "name": "view", "in": "query", "schema": { "enum": ["OWN", "ASSIGNED", "MANAGED"] } },
-          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/WorkStatus" } },
-          { "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "escalationType", "in": "query", "schema": { "enum": ["UNASSIGNED", "REPAIR_OVERDUE"] } },
-          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "OWN",
+                "ASSIGNED",
+                "MANAGED"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/WorkStatus"
+            }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "escalationType",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "UNASSIGNED",
+                "REPAIR_OVERDUE"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
-          "400": { "$ref": "#/components/responses/Error" },
-          "403": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrderPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -48,11 +197,51 @@
       "get": {
         "operationId": "G3-P03",
         "x-reject-unknown-query": true,
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "403": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -61,13 +250,64 @@
         "operationId": "G3-P04",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer" } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkHistoryPage" } } } },
-          "404": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkHistoryPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -76,14 +316,76 @@
         "operationId": "G3-P05",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -92,14 +394,76 @@
         "operationId": "G3-P06",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -108,15 +472,71 @@
         "operationId": "G3-P07",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer" } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
-          { "name": "keyword", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkCandidatePage" } } } },
-          "409": { "$ref": "#/components/responses/Error" },
-          "503": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkCandidatePage"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -125,15 +545,76 @@
         "operationId": "G3-P08",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AssignBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "400": { "$ref": "#/components/responses/Error" },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -142,14 +623,86 @@
         "operationId": "G3-P09",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VersionBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "202": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkPending" } } } },
-          "409": { "$ref": "#/components/responses/Error" }
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkPending"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "200": {
+            "description": "原请求响应缓存过期后，返回原记录及原操作的当前事实",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkPending"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -158,14 +711,76 @@
         "operationId": "G3-P10",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProgressBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgressBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -174,14 +789,76 @@
         "operationId": "G3-P11",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CompleteBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -190,16 +867,86 @@
         "operationId": "G3-P12",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AcceptanceBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptanceBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "202": { "description": "Accepting", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkPending" } } } },
-          "403": { "$ref": "#/components/responses/Error" },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkPending"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -208,15 +955,76 @@
         "operationId": "G3-P13",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EvaluationBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrder" } } } },
-          "409": { "$ref": "#/components/responses/Error" },
-          "422": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkWorkOrder"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -225,11 +1033,51 @@
         "operationId": "G3-P14a",
         "summary": "查询维修或通知操作",
         "x-reject-unknown-query": true,
-        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
-          "403": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOperation"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -239,22 +1087,126 @@
         "summary": "列出 m3 操作",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer" } },
-          { "name": "pageSize", "in": "query", "schema": { "type": "integer" } },
-          { "name": "status", "in": "query", "schema": { "type": "string" } },
-          { "name": "needsAttention", "in": "query", "schema": { "type": "boolean" } },
-          { "name": "createdFrom", "in": "query", "schema": { "type": "string" } },
-          { "name": "createdTo", "in": "query", "schema": { "type": "string" } },
-          { "name": "sourceType", "in": "query", "schema": { "type": "string" } },
-          { "name": "sourceId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "ownerGroup", "in": "query", "schema": { "enum": ["G3", "G6"] } },
-          { "name": "category", "in": "query", "schema": { "enum": ["RESOURCE", "NOTIFICATION_ROUTE", "OTHER"] } }
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "needsAttention",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdFrom",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdTo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "roomId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "ownerGroup",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "G3",
+                "G6"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "RESOURCE",
+                "NOTIFICATION_ROUTE",
+                "OTHER"
+              ]
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
-          "400": { "$ref": "#/components/responses/Error" },
-          "403": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOperationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -264,16 +1216,76 @@
         "summary": "恢复原操作",
         "x-reject-unknown-query": true,
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "$ref": "#/components/schemas/Id" } },
-          { "name": "X-CSRF-Token", "in": "header", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReasonBody" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
-          "403": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" },
-          "409": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOperation"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
@@ -282,95 +1294,1506 @@
         "operationId": "G3-P14d",
         "summary": "m3 运行指标",
         "x-reject-unknown-query": true,
-        "parameters": [{ "name": "roomId", "in": "query", "schema": { "$ref": "#/components/schemas/Id" } }],
+        "parameters": [
+          {
+            "name": "roomId",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
         "responses": {
-          "200": { "description": "Success", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OkWorkOrderPage" } } } },
-          "403": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkMetrics"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     }
   },
   "components": {
     "schemas": {
-      "Id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
-      "V": { "type": "string", "pattern": "^[1-9][0-9]{0,18}$" },
-      "WorkStatus": { "enum": ["SUBMITTED", "ASSIGNED", "STARTING", "REPAIRING", "PENDING_ACCEPTANCE", "ACCEPTING", "ACCEPTED", "CANCELLED", "CLOSED"] },
+      "Id": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "V": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "WorkStatus": {
+        "enum": [
+          "SUBMITTED",
+          "ASSIGNED",
+          "STARTING",
+          "REPAIRING",
+          "PENDING_ACCEPTANCE",
+          "ACCEPTING",
+          "ACCEPTED",
+          "CANCELLED",
+          "CLOSED"
+        ]
+      },
       "Contact": {
-        "type": "object", "additionalProperties": false, "required": ["name", "value"],
-        "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 100 }, "value": { "type": "string", "minLength": 1, "maxLength": 254 } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 254
+          }
+        }
       },
       "CreateInput": {
-        "type": "object", "additionalProperties": false, "required": ["roomId", "category", "description", "contact"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "roomId",
+          "category",
+          "description",
+          "contact"
+        ],
         "properties": {
-          "roomId": { "$ref": "#/components/schemas/Id" },
-          "seatId": { "$ref": "#/components/schemas/Id" },
-          "category": { "enum": ["FACILITY", "ELECTRICITY", "ENVIRONMENT", "OTHER"] },
-          "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
-          "contact": { "$ref": "#/components/schemas/Contact" }
+          "roomId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "seatId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "category": {
+            "enum": [
+              "FACILITY",
+              "ELECTRICITY",
+              "ENVIRONMENT",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          }
         }
       },
       "ReasonBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "reason": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "reason"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
       },
       "VersionBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          }
+        }
       },
       "AssignBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "reason", "assigneeId"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "reason": { "type": "string" }, "assigneeId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "reason",
+          "assigneeId"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "assigneeId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "ProgressBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "note"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "note": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "note"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
       },
       "CompleteBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "completionNote"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "completionNote": { "type": "string", "minLength": 1, "maxLength": 1000 } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "completionNote"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "completionNote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
       },
       "AcceptanceBody": {
-        "type": "object", "additionalProperties": false, "required": ["expectedVersion", "passed", "reason"],
-        "properties": { "expectedVersion": { "$ref": "#/components/schemas/V" }, "passed": { "type": "boolean" }, "reason": { "type": "string" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expectedVersion",
+          "passed",
+          "reason"
+        ],
+        "properties": {
+          "expectedVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
       },
       "EvaluationBody": {
-        "type": "object", "additionalProperties": false, "required": ["score"],
-        "properties": { "score": { "type": "integer", "minimum": 1, "maximum": 5 }, "comment": { "type": "string", "maxLength": 500 } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "score"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
       },
-      "WorkOrder": { "type": "object", "additionalProperties": true },
+      "WorkOrder": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "reporterId",
+          "roomId",
+          "roomCode",
+          "roomName",
+          "seatId",
+          "seatCode",
+          "category",
+          "description",
+          "contact",
+          "status",
+          "processingPhase",
+          "assigneeId",
+          "firstRepairStartedAt",
+          "acceptedAt",
+          "sourceVersion",
+          "claim",
+          "currentOperationId",
+          "escalations",
+          "evaluation",
+          "allowedActions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version": {
+            "$ref": "#/components/schemas/V"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reporterId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "roomId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "roomCode": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "seatId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "seatCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "category": {
+            "enum": [
+              "FACILITY",
+              "ELECTRICITY",
+              "ENVIRONMENT",
+              "OTHER"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkStatus"
+          },
+          "processingPhase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "assigneeId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "firstRepairStartedAt": {
+            "$ref": "#/components/schemas/NullableTimestamp"
+          },
+          "acceptedAt": {
+            "$ref": "#/components/schemas/NullableTimestamp"
+          },
+          "sourceVersion": {
+            "$ref": "#/components/schemas/V"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/Claim"
+          },
+          "currentOperationId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "escalations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Escalation"
+            }
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "workorder:cancel",
+                "workorder:evaluate",
+                "workorder:repair",
+                "workorder:assign",
+                "workorder:accept"
+              ]
+            }
+          }
+        }
+      },
       "OkWorkOrder": {
-        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
-        "properties": { "data": { "$ref": "#/components/schemas/WorkOrder" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WorkOrder"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "OkWorkOrderPage": {
-        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
-        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WorkOrderPage"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "OkHistoryPage": {
-        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
-        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HistoryPage"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "OkCandidatePage": {
-        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
-        "properties": { "data": { "type": "object" }, "traceId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CandidatePage"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "OkPending": {
-        "type": "object", "additionalProperties": false, "required": ["data", "traceId"],
-        "properties": { "data": { "type": "object", "required": ["record", "operation"] }, "traceId": { "$ref": "#/components/schemas/Id" } }
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Pending"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
       },
       "Error": {
         "type": "object",
-        "required": ["code", "message", "traceId", "details"],
+        "required": [
+          "code",
+          "message",
+          "traceId",
+          "details"
+        ],
         "properties": {
-          "code": { "enum": ["VALIDATION_ERROR", "SEAT_ROOM_MISMATCH", "ASSIGNEE_INELIGIBLE", "UNAUTHENTICATED", "FORBIDDEN", "SELF_REVIEW_FORBIDDEN", "NOT_FOUND", "VERSION_CONFLICT", "IDEMPOTENCY_CONFLICT", "STATE_CONFLICT", "OPERATION_IN_PROGRESS", "ALREADY_EVALUATED", "EVALUATION_WINDOW_CLOSED", "QUALIFICATION_REVOKED", "DEPENDENCY_UNAVAILABLE", "AUTH_UNAVAILABLE"] },
-          "message": { "type": "string" },
-          "traceId": { "$ref": "#/components/schemas/Id" },
-          "details": { "type": "object" }
+          "code": {
+            "enum": [
+              "VALIDATION_ERROR",
+              "SEAT_ROOM_MISMATCH",
+              "ASSIGNEE_INELIGIBLE",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "SELF_REVIEW_FORBIDDEN",
+              "NOT_FOUND",
+              "VERSION_CONFLICT",
+              "IDEMPOTENCY_CONFLICT",
+              "STATE_CONFLICT",
+              "OPERATION_IN_PROGRESS",
+              "ALREADY_EVALUATED",
+              "EVALUATION_WINDOW_CLOSED",
+              "QUALIFICATION_REVOKED",
+              "DEPENDENCY_UNAVAILABLE",
+              "AUTH_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "details": {
+            "type": "object"
+          }
+        }
+      },
+      "Timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "NullableTimestamp": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "NullableId": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Id"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "Phase": {
+        "enum": [
+          "NONE",
+          "STARTING",
+          "ACCEPTING",
+          "VERIFYING"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "id"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "PERSONAL",
+              "WHOLE",
+              "REPAIR",
+              "ADMIN",
+              "ACCOUNT",
+              "CONFIG",
+              "SYSTEM"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "Claim": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "claimId",
+          "effectiveApprovedAt",
+          "effectiveAt",
+          "checkedAt",
+          "verified",
+          "reason",
+          "sourceVersion"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "ACTIVE",
+              "RELEASED",
+              "INVALIDATED",
+              "REJECTED",
+              "EXPIRED",
+              "ABSENT"
+            ]
+          },
+          "claimId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "effectiveApprovedAt": {
+            "$ref": "#/components/schemas/NullableTimestamp"
+          },
+          "effectiveAt": {
+            "$ref": "#/components/schemas/NullableTimestamp"
+          },
+          "checkedAt": {
+            "$ref": "#/components/schemas/NullableTimestamp"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceVersion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Escalation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "dueAt",
+          "recordedAt",
+          "eventId"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "UNASSIGNED",
+              "REPAIR_OVERDUE"
+            ]
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "Evaluation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "score",
+          "comment",
+          "evaluatedAt",
+          "reporterId"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reporterId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "History": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "actorId",
+          "actorKind",
+          "action",
+          "fromStatus",
+          "toStatus",
+          "effectiveAt",
+          "processedAt",
+          "reason",
+          "operationId",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "actorId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "actorKind": {
+            "enum": [
+              "SYSTEM",
+              "USER"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "fromStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toStatus": {
+            "$ref": "#/components/schemas/WorkStatus"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "displayName",
+          "qualificationSummary"
+        ],
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "qualificationSummary": {
+            "type": "string"
+          }
+        }
+      },
+      "Operation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "ownerGroup",
+          "source",
+          "roomId",
+          "scopeKind",
+          "category",
+          "eventId",
+          "actorId",
+          "operationId",
+          "status",
+          "phase",
+          "acceptedAt",
+          "attemptCount",
+          "nextRetryAt",
+          "error",
+          "needsAttention",
+          "result",
+          "statusUrl",
+          "allowedActions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ownerGroup": {
+            "enum": [
+              "G3",
+              "G6"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "PERSONAL",
+                  "WHOLE",
+                  "REPAIR",
+                  "ADMIN",
+                  "ACCOUNT",
+                  "CONFIG",
+                  "SYSTEM"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          "roomId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "scopeKind": {
+            "enum": [
+              "ROOM",
+              "SYSTEM"
+            ]
+          },
+          "category": {
+            "enum": [
+              "RESOURCE",
+              "NOTIFICATION_ROUTE",
+              "OTHER"
+            ]
+          },
+          "eventId": {
+            "$ref": "#/components/schemas/NullableId"
+          },
+          "actorId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "RETRY_WAIT",
+              "SUCCEEDED",
+              "BLOCKED"
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attemptCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "nextRetryAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "message",
+                  "traceId",
+                  "details"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "traceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "details": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "fields",
+                      "conflicts",
+                      "currentVersion",
+                      "operationId",
+                      "retryAfterSeconds"
+                    ],
+                    "properties": {
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "field",
+                            "reason"
+                          ],
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 300
+                            }
+                          }
+                        },
+                        "maxItems": 100
+                      },
+                      "conflicts": {
+                        "type": "array",
+                        "items": {},
+                        "maxItems": 100
+                      },
+                      "currentVersion": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]{0,18}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "operationId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "retryAfterSeconds": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "needsAttention": {
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "outcome",
+                  "record",
+                  "resultVersion",
+                  "effectiveAt"
+                ],
+                "properties": {
+                  "outcome": {
+                    "enum": [
+                      "APPLIED",
+                      "ALREADY_APPLIED",
+                      "TERMINAL",
+                      "EXPIRED",
+                      "REJECTED"
+                    ]
+                  },
+                  "record": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "PERSONAL",
+                          "WHOLE",
+                          "REPAIR",
+                          "ADMIN",
+                          "ACCOUNT",
+                          "CONFIG",
+                          "SYSTEM"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  },
+                  "resultVersion": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "effectiveAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statusUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "operation:recover"
+              ]
+            },
+            "maxItems": 64
+          }
+        }
+      },
+      "PendingReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "since",
+          "detailUrl"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "OPERATION",
+              "OUTBOX",
+              "NOTIFICATION_ROUTE",
+              "NOTIFICATION"
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "detailUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asOf",
+          "operations",
+          "notifications"
+        ],
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operations": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pendingCount",
+                  "attentionCount",
+                  "outboxCount",
+                  "oldestOutboxAgeSeconds",
+                  "oldestPendingAgeSeconds",
+                  "oldestPendingRef"
+                ],
+                "properties": {
+                  "pendingCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "attentionCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "outboxCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "oldestOutboxAgeSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "oldestPendingAgeSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "oldestPendingRef": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/PendingReference"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "failedCount",
+                  "unknownCount",
+                  "routingBlockedCount",
+                  "oldestPendingRef",
+                  "oldestPendingAgeSeconds"
+                ],
+                "properties": {
+                  "failedCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unknownCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "routingBlockedCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "oldestPendingRef": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/PendingReference"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "oldestPendingAgeSeconds": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "WorkOrderPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkOrder"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/History"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CandidatePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OperationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "asOf"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Operation"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Pending": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record",
+          "operation"
+        ],
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/WorkOrder"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          }
+        }
+      },
+      "OkOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Operation"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "OkOperationPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OperationPage"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "OkMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "traceId"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          }
         }
       }
     },
     "responses": {
-      "Error": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "Error": {
+        "description": "Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
     }
   }
 }

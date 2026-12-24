@@ -19,4 +19,9 @@
       </executions></plugin>
     </plugins>
   </build>
+  <profiles><profile><id>g3-postgres-it</id><build><plugins><plugin>
+    <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId><version>3.5.4</version>
+    <configuration><includes><include>**/g3/**/*IT.java</include></includes></configuration>
+    <executions><execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution></executions>
+  </plugin></plugins></build></profile></profiles>
 </project>
