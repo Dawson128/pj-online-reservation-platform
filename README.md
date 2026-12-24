@@ -62,7 +62,7 @@ npm test
 npm run build
 mvn -B -ntp verify
 ```
-GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 PostgreSQL 验证启动/角色/迁移历史，并测试网关边界。汇总检查名 `bootstrap-required`，服务器 required 设置才会强制阻止合并。已有 G5/G4/认证/部署检查，另有 `g2-validation` 和 `g3-validation`：分别运行真实 PostgreSQL、三服务 HTTP 审批/维修流程、故障恢复及实际响应契约检查，均纳入汇总。远端结果需关联本次精确提交，本地验证记录不替代远端检查。
+GitHub `Bootstrap CI` 会运行上述检查、构建全部容器，在独立 PostgreSQL 验证启动/角色/迁移历史，并测试网关边界。汇总检查名 `bootstrap-required`，服务器 required 设置才会强制阻止合并。已有 G5/G4/认证/部署检查，另有 `g2-validation` 和 `g3-validation`：分别运行真实 PostgreSQL、三服务 HTTP 审批/维修流程、故障恢复及实际响应契约检查，均纳入汇总。G2/G3 等待 G4 的真实 PostgreSQL 检查完成后复用同一集成缓存，减少并发下载限流；重试耗尽仍会失败。远端结果需关联本次精确提交，本地验证记录不替代远端检查。
 
 ## CodeArts 测试环境 CI/CD
 
