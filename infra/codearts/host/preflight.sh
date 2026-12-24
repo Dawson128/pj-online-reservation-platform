@@ -30,6 +30,12 @@ if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet ssh; then
 else
   fail 'SSH service not active or cannot be checked'
 fi
+host_tools=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if python3 "$host_tools/configure-ssh-keepalive.py" --check; then
+  pass 'SSH encrypted keepalive ready for long CodeArts downloads'
+else
+  fail 'SSH keepalive is not configured; review and run host setup with --apply'
+fi
 if command -v docker >/dev/null 2>&1; then
   docker info >/dev/null 2>&1 && pass 'Docker daemon accessible' || fail 'Docker daemon inaccessible for this user'
   docker compose version >/dev/null 2>&1 && pass 'Docker Compose plugin available' || fail 'Docker Compose plugin missing'
