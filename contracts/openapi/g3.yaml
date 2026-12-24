@@ -1800,9 +1800,83 @@
             "$ref": "#/components/schemas/Id"
           },
           "details": {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fields",
+              "conflicts",
+              "currentVersion",
+              "operationId",
+              "retryAfterSeconds"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "field",
+                    "reason"
+                  ],
+                  "properties": {
+                    "field": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  }
+                },
+                "maxItems": 100
+              },
+              "conflicts": {
+                "type": "array",
+                "items": {},
+                "maxItems": 100
+              },
+              "currentVersion": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "operationId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "retryAfterSeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
           }
-        }
+        },
+        "additionalProperties": false
       },
       "Timestamp": {
         "type": "string",
