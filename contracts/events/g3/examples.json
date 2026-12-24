@@ -1,0 +1,42 @@
+[
+  {
+    "eventId": "00000000-0000-4000-8000-000000000071",
+    "eventType": "WorkOrderAssigned",
+    "schemaVersion": 1,
+    "producer": "G3",
+    "aggregate": { "type": "REPAIR", "id": "00000000-0000-4000-8000-000000000070" },
+    "aggregateVersion": "2",
+    "roomId": "00000000-0000-4000-8000-000000000004",
+    "occurredAt": "2026-12-23T10:05:00.000+08:00",
+    "actorId": "00000000-0000-4000-8000-000000000005",
+    "actorKind": "USER",
+    "traceId": "00000000-0000-4000-8000-000000000006",
+    "operationId": null,
+    "audit": {
+      "id": "00000000-0000-4000-8000-000000000071",
+      "producer": "G3",
+      "source": { "type": "REPAIR", "id": "00000000-0000-4000-8000-000000000070" },
+      "roomId": "00000000-0000-4000-8000-000000000004",
+      "scopeKind": "ROOM",
+      "actorId": "00000000-0000-4000-8000-000000000005",
+      "actorKind": "USER",
+      "action": "G3-P08",
+      "before": [],
+      "after": [],
+      "reason": "首次派单",
+      "result": "SUCCESS",
+      "errorCode": null,
+      "effectiveAt": "2026-12-23T10:05:00.000+08:00",
+      "processedAt": "2026-12-23T10:05:00.000+08:00",
+      "traceId": "00000000-0000-4000-8000-000000000006",
+      "operationId": null
+    },
+    "payload": {
+      "workOrderId": "00000000-0000-4000-8000-000000000070",
+      "reporterId": "00000000-0000-4000-8000-000000000008",
+      "newAssigneeId": "00000000-0000-4000-8000-000000000009",
+      "oldAssigneeId": null,
+      "reason": "首次派单"
+    }
+  }
+]

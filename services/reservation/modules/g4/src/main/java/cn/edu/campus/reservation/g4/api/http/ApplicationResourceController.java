@@ -52,6 +52,46 @@ public class ApplicationResourceController {
         all.sort(Comparator.comparing(Summary::code).thenComparing(Summary::id));
         int from=(int)Math.min(all.size(),(long)(page-1)*size);return new HttpViews.OkResponse<>(new HttpViews.PageView<>(all.subList(from,Math.min(all.size(),from+size)),page,size,all.size(),Instant.now()),TraceIds.of(request));
     }
+    @GetMapping("/api/m1/rooms/{id}/reportable-seats") public Object reportableSeats(@AuthenticationPrincipal CampusPrincipal actor,@PathVariable UUID id,@RequestParam Map<String,String> query,HttpServletRequest request){
+        only(request,Set.of("page","pageSize","seatCode"));
+        var scope=RoomReadScope.resolve(actor,"workorder:report");
+        int page=number(query.getOrDefault("page","1"),1_000_000),size=number(query.getOrDefault("pageSize","20"),100);
+        String seatCode=query.get("seatCode");
+        if(seatCode!=null&&(seatCode.isBlank()||seatCode.length()>40))throw new ReservationException(400,"VALIDATION_ERROR");
+        var room=rooms.findRoom(id).orElseThrow(()->new ReservationException(404,"NOT_FOUND"));
+        if(!scope.covers(id,room.schoolWide(),room.departmentId()))throw new ReservationException(403,"FORBIDDEN");
+        if(!room.enabled())throw new ReservationException(409,"STATE_CONFLICT");
+        var all=new ArrayList<ResourceFactsPort.Seat>();
+        for(var seat:rooms.findSeats(id)){
+            if(!seat.enabled()||seatCode!=null&&!seatCode.equals(seat.code()))continue;
+            var detail=rooms.findSeatDetail(seat.id()).orElseThrow(()->new ReservationException(404,"NOT_FOUND"));
+            all.add(new ResourceFactsPort.Seat(detail.id(),Long.toString(detail.version()),detail.createdAt(),detail.updatedAt(),
+                    detail.code(),detail.roomId(),Long.toString(detail.roomVersion()),detail.socketType().name(),true,List.of(),List.of()));
+        }
+        all.sort(Comparator.comparing(ResourceFactsPort.Seat::code).thenComparing(ResourceFactsPort.Seat::id));
+        int from=(int)Math.min(all.size(),(long)(page-1)*size);
+        return new HttpViews.OkResponse<>(new HttpViews.PageView<>(all.subList(from,Math.min(all.size(),from+size)),page,size,all.size(),Instant.now()),TraceIds.of(request));
+    }
+    @GetMapping("/internal/seats/{id}/reporting-metadata") public Object reportingMetadata(@PathVariable UUID id,HttpServletRequest request){
+        only(request,Set.of("actorUserId","expectedRoomId","purpose"));
+        if(!"REPORT".equals(request.getParameter("purpose")))throw new ReservationException(400,"VALIDATION_ERROR");
+        var sessions=Collections.list(request.getHeaders("X-Actor-Session"));if(sessions.size()!=1)throw new ReservationException(401,"UNAUTHENTICATED");
+        CampusPrincipal actor;try{actor=identities.authenticate("G4",sessions.getFirst(),"GET",null);}catch(AuthFailure failure){throw new ReservationException(failure.status(),failure.code());}
+        UUID actorUserId,expectedRoomId;
+        try{actorUserId=UUID.fromString(request.getParameter("actorUserId"));expectedRoomId=UUID.fromString(request.getParameter("expectedRoomId"));}
+        catch(RuntimeException bad){throw new ReservationException(400,"VALIDATION_ERROR");}
+        if(!actor.userId().equals(actorUserId))throw new ReservationException(403,"FORBIDDEN");
+        var room=rooms.findRoom(expectedRoomId).orElseThrow(()->new ReservationException(404,"NOT_FOUND"));
+        var scope=RoomReadScope.resolve(actor,"workorder:report");
+        if(!scope.covers(room.id(),room.schoolWide(),room.departmentId()))throw new ReservationException(403,"FORBIDDEN");
+        var seat=rooms.findSeatDetail(id).orElseThrow(()->new ReservationException(404,"NOT_FOUND"));
+        if(!expectedRoomId.equals(seat.roomId()))throw new ReservationException(400,"SEAT_ROOM_MISMATCH");
+        var data=new LinkedHashMap<String,Object>();
+        data.put("seatId",seat.id());data.put("roomId",seat.roomId());data.put("enabled",seat.enabled());
+        data.put("seatVersion",Long.toString(seat.version()));data.put("roomVersion",Long.toString(seat.roomVersion()));
+        data.put("checkedAt",Instant.now());
+        return new HttpViews.OkResponse<>(data,TraceIds.of(request));
+    }
     private static String action(String purpose){return switch(Objects.toString(purpose,"")){case "APPLICATION"->"room:apply";case "REPORT"->"workorder:report";default->throw new ReservationException(400,"VALIDATION_ERROR");};}
     private static int number(String value,int max){try{if(!value.matches("[1-9][0-9]{0,8}"))throw new IllegalArgumentException();int n=Integer.parseInt(value);if(n>max)throw new IllegalArgumentException();return n;}catch(RuntimeException bad){throw new ReservationException(400,"VALIDATION_ERROR");}}
     private static Instant time(String value){return OffsetDateTime.parse(value).toInstant();}

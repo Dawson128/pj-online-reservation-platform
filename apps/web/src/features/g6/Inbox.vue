@@ -30,12 +30,12 @@ fetchPage()
       <RouterLink class="link" v-if="hasAction('operation:read')" to="/admin/operations">预约操作</RouterLink>
       <RouterLink class="link" v-if="hasAction('operation:read')" to="/admin/operations?module=m2">审批与身份操作</RouterLink>
       <template v-if="hasAction('notification:read') || hasAction('operation:read')">
-        <RouterLink class="link" to="/admin/operations?module=m3">收件人解析</RouterLink>
+        <RouterLink class="link" to="/admin/operations?module=m3">维修与通知操作</RouterLink>
         <RouterLink class="link" to="/admin/overview">运行概览</RouterLink>
       </template>
     </div>
     <form class="panel stack" @submit.prevent="search">
-      <h2 v-if="operation">{{ kind === 'm1' ? '个人预约操作' : kind === 'm2' ? '审批与身份操作' : '收件人解析操作' }}</h2>
+      <h2 v-if="operation">{{ kind === 'm1' ? '个人预约操作' : kind === 'm2' ? '审批与身份操作' : '维修与通知操作' }}</h2>
       <div class="fields">
         <label>状态<select v-model="form.status"><option value="">全部状态</option>
           <option v-for="(text,key) in (operation ? operationStates : mailStates)" :key="key" :value="key">{{ text }}</option>
@@ -57,7 +57,7 @@ fetchPage()
     <template v-if="state.value">
       <div class="empty" v-if="!state.value.items.length">暂无符合条件的记录，请调整状态或重新查询。</div>
       <article class="panel stack" v-for="item in state.value.items" :key="item.id">
-        <div class="row apart"><h3>{{ item.subject || (kind === 'm1' ? '预约操作' : kind === 'm2' ? '审批与身份操作' : '收件人解析') }}</h3>
+        <div class="row apart"><h3>{{ item.subject || (kind === 'm1' ? '预约操作' : kind === 'm2' ? '审批与身份操作' : item.ownerGroup === 'G3' ? '维修资源操作' : '收件人解析') }}</h3>
           <span class="tag">{{ labels[item.status] || item.status }} {{ item.needsAttention ? ' · 需关注' : '' }}</span></div>
         <div>
           <p>{{ stamp(item.createdAt) }} · {{ item.maskedEmail }}</p>

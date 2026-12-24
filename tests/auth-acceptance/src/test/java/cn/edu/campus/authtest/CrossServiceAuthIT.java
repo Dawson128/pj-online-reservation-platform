@@ -79,6 +79,10 @@ class CrossServiceAuthIT {
             String secret=UUID.randomUUID().toString()+UUID.randomUUID();
             secrets.add(secret);env.put("G4_IDEMPOTENCY_HMAC_KEY",secret);
         }
+        if (schema.equals("m3")) {
+            String secret=UUID.randomUUID().toString()+UUID.randomUUID();
+            secrets.add(secret);env.put("G3_IDEMPOTENCY_HMAC_KEY",secret);
+        }
         return env;
     }
     private int launchConsumer(String service,String schema,String group,int port) throws Exception {

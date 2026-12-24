@@ -21,7 +21,6 @@ import static cn.edu.campus.maintenance.g6.G6Error.*;
 @Configuration(proxyBeanMethods=false) @Profile("!shell")
 class OverviewRules {
     @Bean ApiAccessRule g6Overview(){return ApiAccessRule.anyOf("G6","GET","/api/m3/admin/overview","operation:read","notification:read");}
-    @Bean ApiAccessRule g6Metrics(){return ApiAccessRule.anyOf("G6","GET","/api/m3/admin/metrics","operation:read","notification:read");}
     @Bean ApiAccessRule g6Outbox(){return new ApiAccessRule("G6","GET","/api/m3/admin/outbox-references/{id}","operation:read");}
 }
 
@@ -33,9 +32,22 @@ class OverviewController {
     private final ServiceCalls calls;
     private final JdbcTemplate db;
     private final Environment env;
+    private final cn.edu.campus.maintenance.g3.api.OutboxReadPort g3Outbox;
+    private final cn.edu.campus.maintenance.g3.api.OperationReadPort g3Operations;
+    private final cn.edu.campus.maintenance.g6.api.OutboxReadPort g6Outbox;
 
     OverviewController(JdbcTemplate db,ServiceCalls calls,Environment env){
+        this(db,calls,env,null,null,null);
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    OverviewController(JdbcTemplate db,ServiceCalls calls,Environment env,
+            org.springframework.beans.factory.ObjectProvider<cn.edu.campus.maintenance.g3.api.OutboxReadPort> g3Outbox,
+            org.springframework.beans.factory.ObjectProvider<cn.edu.campus.maintenance.g3.api.OperationReadPort> g3Operations,
+            org.springframework.beans.factory.ObjectProvider<cn.edu.campus.maintenance.g6.api.OutboxReadPort> g6Outbox){
         this.db=db;this.calls=calls;this.env=env;
+        this.g3Outbox=g3Outbox==null?null:g3Outbox.getIfAvailable();
+        this.g3Operations=g3Operations==null?null:g3Operations.getIfAvailable();
+        this.g6Outbox=g6Outbox==null?null:g6Outbox.getIfAvailable();
     }
 
     private static Actor actor(HttpServletRequest r){
@@ -92,7 +104,21 @@ class OverviewController {
             case "m3"->Set.of("G3","G6").contains(owner);
             default->false;
         });
-        if("m3".equals(module))throw unavailable();
+        if("m3".equals(module)){
+            try{
+                Object local="G3".equals(owner)
+                        ?(g3Outbox==null?null:g3Outbox.get(actor.principal(),UUID.fromString(id)))
+                        :(g6Outbox==null?null:g6Outbox.get(actor.principal(),UUID.fromString(id)));
+                if(local==null)throw unavailable();
+                return Map.of("traceId",AuthErrors.trace(r),"data",local);
+            }catch(RuntimeException failure){
+                int status=failure instanceof cn.edu.campus.maintenance.g6.api.PortFailure port?port.status()
+                        :failure instanceof cn.edu.campus.maintenance.g3.domain.WorkFailure work?work.status():503;
+                if(status==404)throw missing();
+                if(status==403)throw forbidden();
+                throw unavailable();
+            }
+        }
         var data=get(module.equals("m1"),"/internal/outbox-references/"+id+"?ownerGroup="+owner+"&actorUserId="+actor.principal().userId(),actor,true);
         if(!data.propertyNames().equals(Set.of("id","eventId","source","roomId","ownerGroup","destination","occurredAt",
                 "acceptedAt","attemptCount","nextRetryAt","error"))||!id.equals(data.path("id").asString())||
@@ -125,9 +151,9 @@ class OverviewController {
                 domain("m2",trace,()->remote("m2",actor,room)),domain("m3",trace,()->local(actor,room)));
         return Map.of("traceId",trace,"data",Map.of("asOf",TIME.format(Instant.now()),"domains",domains));
     }
-    @GetMapping("/metrics")
-    Object metrics(HttpServletRequest r){
-        return Map.of("traceId",AuthErrors.trace(r),"data",local(actor(r),room(r)));
+    Metrics snapshot(HttpServletRequest r){return g6Only(actor(r),room(r));}
+    private Metrics g6Only(Actor original,UUID room){
+        return ScopeChecks.scan(calls,original,actor->aggregate(actor,room));
     }
 
     // Only G6 routes and deliveries are present in this service. Never read a G3 table.
@@ -180,7 +206,13 @@ class OverviewController {
     private Instant now(){return db.queryForObject("select clock_timestamp()",Timestamp.class).toInstant();}
     record Metrics(String asOf,Object operations,Object notifications){}
     private Metrics local(Actor original,UUID room){
-        return ScopeChecks.scan(calls,original,actor->aggregate(actor,room));
+        return ScopeChecks.scan(calls,original,actor->{
+            var metrics=aggregate(actor,room);
+            boolean ops=room==null?actor.has(READ):scopes(actor,Set.of(room)).get(room).ops();
+            if(!ops||g3Operations==null)return metrics;
+            try{return merge(metrics,g3Operations.metrics(actor.principal(),room),Instant.now());}
+            catch(RuntimeException failure){throw unavailable();}
+        });
     }
     private Metrics aggregate(Actor actor,UUID room){
         var fields=room==null?new Access(actor.has(READ),actor.has(NOTIFY)):scopes(actor,Set.of(room)).get(room);
@@ -212,5 +244,24 @@ class OverviewController {
             });
             return new Metrics(TIME.format(at),fields.ops?operations.values(true,at):null,fields.mail?notifications.values(false,at):null);
         });
+    }
+    @SuppressWarnings("unchecked")
+    private Metrics merge(Metrics g6,Map<String,Object> g3,Instant at){
+        if(g3==null||!(g3.get("operations") instanceof Map<?,?> extra))return g6;
+        var left=g6.operations() instanceof Map<?,?> current?(Map<String,Object>)current:new LinkedHashMap<String,Object>();
+        var right=(Map<String,Object>)extra;
+        var operations=new LinkedHashMap<String,Object>();
+        operations.put("pendingCount",number(left.get("pendingCount"))+number(right.get("pendingCount")));
+        operations.put("attentionCount",number(left.get("attentionCount"))+number(right.get("attentionCount")));
+        operations.put("outboxCount",number(left.get("outboxCount"))+number(right.get("outboxCount")));
+        operations.put("oldestOutboxAgeSeconds",older(left.get("oldestOutboxAgeSeconds"),right.get("oldestOutboxAgeSeconds")));
+        operations.put("oldestPendingAgeSeconds",older(left.get("oldestPendingAgeSeconds"),right.get("oldestPendingAgeSeconds")));
+        operations.put("oldestPendingRef",left.get("oldestPendingRef")!=null?left.get("oldestPendingRef"):right.get("oldestPendingRef"));
+        return new Metrics(g6.asOf(),operations,g6.notifications());
+    }
+    private static int number(Object value){return value instanceof Number n?n.intValue():0;}
+    private static Object older(Object left,Object right){
+        if(left==null)return right;if(right==null)return left;
+        return ((Number)left).intValue()>=((Number)right).intValue()?left:right;
     }
 }

@@ -28,7 +28,6 @@ export function listUrl(kind: Kind, page: number, filter: {
     if (filter.roomId) query.set('roomId', filter.roomId)
     if (filter.sourceId) query.set('sourceId', filter.sourceId)
     if (kind === 'm1') query.set('ownerGroup','G1')
-    if (kind === 'm3') query.set('category','NOTIFICATION_ROUTE')
     if (kind === 'mail' && filter.outcome) query.set('lastDeliveryOutcome', filter.outcome)
     if (kind !== 'mail' && filter.attention) query.set('needsAttention', filter.attention)
     if (filter.start && filter.end) {
@@ -46,5 +45,6 @@ export function retryAllowed(kind: Kind, item: Pick<Delivery,'allowedActions'|'s
   const recover = granted('operation:read') && granted('operation:recover') && item.allowedActions.includes('operation:recover')
   if (kind === 'm1') return item.ownerGroup === 'G1' && recover
   if (kind === 'm2') return ['G2','G5'].includes(item.ownerGroup ?? '') && recover
+  if (item.ownerGroup === 'G3') return recover
   return item.ownerGroup === 'G6' && (mail || recover)
 }

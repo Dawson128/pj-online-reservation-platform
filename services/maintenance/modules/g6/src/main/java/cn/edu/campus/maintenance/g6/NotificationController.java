@@ -25,9 +25,6 @@ class NotificationRules {
     @Bean ApiAccessRule notificationRetry(){return new ApiAccessRule("G6","POST","/api/m3/admin/notifications/{id}/retry","notification:retry");}
     @Bean ApiAccessRule audits(){return new ApiAccessRule("G6","GET","/api/m3/audit-events","audit:read");}
     @Bean ApiAccessRule auditDetail(){return new ApiAccessRule("G6","GET","/api/m3/audit-events/{id}","audit:read");}
-    @Bean ApiAccessRule routes(){return ApiAccessRule.anyOf("G6","GET","/api/m3/admin/operations","notification:read","operation:read");}
-    @Bean ApiAccessRule route(){return ApiAccessRule.anyOf("G6","GET","/api/m3/operations/{id}","notification:read","operation:read");}
-    @Bean ApiAccessRule routeRetry(){return ApiAccessRule.anyOf("G6","POST","/api/m3/admin/operations/{id}/retry","notification:retry","operation:recover");}
 }
 
 @RestController @Profile("!shell") @RequestMapping("/api/m3")
@@ -62,6 +59,8 @@ class NotificationController {
         return scopes(ScopeChecks.actor(r),query,rooms);
     }
     private Map<UUID,Access> scopes(Actor r,String query,Set<UUID> rooms){
+        if(query.equals(ROUTE) && r.request().getAttribute("g6.preparedRoutes") instanceof PreparedRoutes prepared)
+            return prepared.select(rooms,now());
         boolean route=query.equals(ROUTE),audit=query.equals(AUDIT);
         var visible=allowed(r,audit?"audit:read":NOTIFY,rooms);
         Map<UUID,Instant> retry=audit?new HashMap<>():allowed(r,RETRY,rooms);
@@ -82,6 +81,47 @@ class NotificationController {
         return result;
     }
 
+    static final class PreparedRoutes {
+        private final Map<UUID,Access> grants;
+        PreparedRoutes(Map<UUID,Access> grants) { this.grants=Collections.unmodifiableMap(new HashMap<>(grants)); }
+        Map<UUID,Access> select(Set<UUID> rooms,Instant at) {
+            var result=new HashMap<UUID,Access>();
+            for(UUID room:rooms) {
+                var access=grants.get(room);
+                if(access==null || access.visible() && (access.expiry()==null || !at.isBefore(access.expiry()))) throw unavailable();
+                result.put(room,access);
+            }
+            return result;
+        }
+    }
+    PreparedRoutes prepareRoutes(HttpServletRequest request) {
+        return ScopeChecks.scan(calls,ScopeChecks.actor(request),actor->{
+            if(!actor.has(READ) && !actor.has(NOTIFY)) throw forbidden();
+            var targets=new LinkedHashSet<UUID>(db.queryForList("select distinct room_id from g6_operation",UUID.class));
+            if(request.getParameter("roomId")!=null) targets.add(id(request.getParameter("roomId")));
+            var grants=new HashMap<UUID,Access>();
+            var batch=new LinkedHashSet<UUID>();
+            for(UUID target:targets) {
+                batch.add(target);
+                if(batch.size()==25) { grants.putAll(preparedScopes(actor,batch));batch.clear(); }
+            }
+            if(!batch.isEmpty()) grants.putAll(preparedScopes(actor,batch));
+            return new PreparedRoutes(grants);
+        });
+    }
+    private Map<UUID,Access> preparedScopes(Actor actor,Set<UUID> rooms) {
+        var decisions=ScopeChecks.allowedMany(calls,this::now,actor,List.of(NOTIFY,RETRY,READ,RECOVER),rooms);
+        var result=new HashMap<UUID,Access>();
+        for(UUID room:rooms) {
+            Instant visible=decisions.get(new ScopeChecks.Target(room,NOTIFY)),retry=decisions.get(new ScopeChecks.Target(room,RETRY));
+            Instant read=decisions.get(new ScopeChecks.Target(room,READ)),recover=decisions.get(new ScopeChecks.Target(room,RECOVER));
+            if(read!=null && (recover!=null || visible==null)) result.put(room,new Access(true,recover==null?null:RECOVER,
+                    recover!=null&&recover.isBefore(read)?recover:read));
+            else result.put(room,new Access(visible!=null,visible!=null&&retry!=null?RETRY:null,
+                    visible!=null&&retry!=null&&retry.isBefore(visible)?retry:visible));
+        }
+        return result;
+    }
     private static Map<String,String> params(HttpServletRequest r,String fields){
         var allowed=Arrays.asList(fields.split(" "));
         var query=new HashMap<String,String>();
@@ -111,7 +151,6 @@ class NotificationController {
     Object mine(HttpServletRequest r){return list(r,MAIL,true);}
     @GetMapping("/admin/notifications")
     Object notifications(HttpServletRequest r){return list(r,MAIL,false);}
-    @GetMapping("/admin/operations")
     Object routes(HttpServletRequest r){return list(r,ROUTE,false);}
     @GetMapping("/audit-events")
     Object audits(HttpServletRequest r){return list(r,AUDIT,false);}
@@ -244,8 +283,7 @@ class NotificationController {
         return ok(r,view(AUDIT,row,null));
     }
 
-    @GetMapping("/operations/{id}")
-    Object operation(HttpServletRequest r,@PathVariable String id){
+    Object operation(HttpServletRequest r,String id){
         params(r,"");
         var row=find(ROUTE,id(id));
         return ok(r,view(ROUTE,row,require(r,ROUTE,row).action()));
@@ -276,8 +314,7 @@ class NotificationController {
     Object retryMail(HttpServletRequest r,@PathVariable String id,@RequestBody JsonNode body){
         return retry(r,MAIL,id(id),body);
     }
-    @PostMapping("/admin/operations/{id}/retry")
-    Object retryRoute(HttpServletRequest r,@PathVariable String id,@RequestBody JsonNode body){
+    Object retryRoute(HttpServletRequest r,String id,JsonNode body){
         return retry(r,ROUTE,id(id),body);
     }
 

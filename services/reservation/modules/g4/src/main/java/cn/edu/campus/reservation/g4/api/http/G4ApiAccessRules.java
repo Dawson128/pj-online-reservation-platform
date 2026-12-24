@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Profile;
 @Profile("!shell")
 public class G4ApiAccessRules {
     @Bean public ApiAccessRule g4BusinessCatalog(){return ApiAccessRule.anyOf("G4","GET","/api/m1/rooms/catalog","room:apply","workorder:report");}
+    @Bean public ApiAccessRule g4ReportableSeats(){return new ApiAccessRule("G4","GET","/api/m1/rooms/{id}/reportable-seats","workorder:report");}
 
     private static final String MODULE = "G4";
     private static final String MANAGE = "room:manage";
