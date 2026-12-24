@@ -16,10 +16,12 @@ import java.util.*;
 @RestController @Profile("!shell")
 public class ClaimOperationController {
     private final ResourceWriteRepository writes;
+    private final cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository reads;
     private final ObjectProvider<WholeClaimCoordinator> wholes;
     private final ObjectMapper json;
-    public ClaimOperationController(ResourceWriteRepository writes,ObjectProvider<WholeClaimCoordinator> wholes,ObjectMapper json){
-        this.writes=writes;this.wholes=wholes;this.json=json;
+    public ClaimOperationController(ResourceWriteRepository writes,ObjectProvider<WholeClaimCoordinator> wholes,ObjectMapper json,
+            cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository reads){
+        this.writes=writes;this.wholes=wholes;this.json=json;this.reads=reads;
     }
     @GetMapping("/internal/operations/{id}") public Object operation(@PathVariable UUID id,HttpServletRequest request){
         ApplicationResourceController.only(request,Set.of());
@@ -47,15 +49,19 @@ public class ClaimOperationController {
             cn.edu.campus.reservation.g4.persistence.ResourceRows.ClaimRecord claim){
         var state=recorded.resultState()==null?claim.state():recorded.resultState();
         // I06 describes this recorded operation. A later claim revision must never rewrite its result.
-        Instant effective=recorded.effectiveAt()==null?claim.effectiveAt():recorded.effectiveAt();
+        var history=reads.readRecentHistory(List.of(claim.id()),100).getOrDefault(claim.id(),List.of()).stream()
+                .filter(row->recorded.operationId().equals(row.operationId()) && row.state()==state).findFirst()
+                .orElseThrow(()->new ReservationException(503,"DEPENDENCY_UNAVAILABLE"));
+        Instant effective=history.effectiveAt();
         var data=new LinkedHashMap<String,Object>();
         data.put("source",Map.of("type",recorded.sourceType().name(),"id",recorded.sourceId()));
         data.put("claimId",claim.id());data.put("state",state.name());
         data.put("effectiveAt",WholeClaimCoordinator.time(effective));
         data.put("effectiveApprovedAt",state.name().equals("ACTIVE")?WholeClaimCoordinator.time(effective):null);
-        data.put("resultVersion",Long.toString(recorded.resultVersion()==null?claim.sourceVersion():recorded.resultVersion()));
+        // claim_operation_result.result_version is a ledger revision; ClaimResult requires the original source version.
+        data.put("resultVersion",Long.toString(history.sourceVersion()));
         data.put("impactCount",0);
-        data.put("reason",state.name().equals("RELEASED")?claim.releaseReason():claim.reason());
+        data.put("reason",history.reason());
         data.put("rejection",null);
         return data;
     }

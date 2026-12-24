@@ -40,7 +40,11 @@ class ClaimOperationControllerTest {
         @SuppressWarnings("unchecked")
         ObjectProvider<WholeClaimCoordinator> wholes=mock(ObjectProvider.class);
         when(wholes.getIfAvailable()).thenReturn(coordinator);
-        mvc=MockMvcBuilders.standaloneSetup(new ClaimOperationController(writes,wholes,JsonMapper.builder().build()))
+        var reads=mock(cn.edu.campus.reservation.g4.persistence.ResourceQueryRepository.class);
+        var history=new cn.edu.campus.reservation.g4.persistence.ResourceRows.HistoryRow(UUID.randomUUID(),ClaimState.ACTIVE,
+                Instant.parse("2026-12-01T00:00:00Z"),Instant.parse("2026-12-01T00:00:00Z"),"原开始原因",OPERATION,UUID.randomUUID(),2L);
+        when(reads.readRecentHistory(java.util.List.of(CLAIM),100)).thenReturn(Map.of(CLAIM,java.util.List.of(history)));
+        mvc=MockMvcBuilders.standaloneSetup(new ClaimOperationController(writes,wholes,JsonMapper.builder().build(),reads))
                 .setControllerAdvice(new G4ExceptionHandler())
                 .build();
     }
@@ -64,14 +68,15 @@ class ClaimOperationControllerTest {
         Instant started=Instant.parse("2026-12-01T00:00:00Z");
         Instant released=Instant.parse("2026-12-01T01:00:00Z");
         when(writes.findOperationResult(OPERATION)).thenReturn(Optional.of(new OperationResultRow(
-                OPERATION,SourceType.REPAIR,SOURCE,ROOM,"digest","APPLIED",ClaimState.ACTIVE,2L,started,null,null,null)));
+                OPERATION,SourceType.REPAIR,SOURCE,ROOM,"digest","APPLIED",ClaimState.ACTIVE,1L,started,null,null,null)));
         var claim=new ClaimRecord(CLAIM,3L,ROOM,null,SourceType.REPAIR,SOURCE,started,released,ClaimState.RELEASED,released,released,"开始维修","验收释放",3L,UUID.randomUUID());
         when(writes.findClaim(SourceType.REPAIR,SOURCE)).thenReturn(Optional.of(claim));
         mvc.perform(get("/internal/operations/{id}",OPERATION).requestAttr("g4.caller","G3"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.kind").value("APPLIED"))
                 .andExpect(jsonPath("$.data.result.state").value("ACTIVE"))
-                .andExpect(jsonPath("$.data.result.resultVersion").value("2"));
+                .andExpect(jsonPath("$.data.result.resultVersion").value("2"))
+                .andExpect(jsonPath("$.data.result.reason").value("原开始原因"));
     }
 
     @Test
