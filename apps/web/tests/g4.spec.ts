@@ -212,6 +212,30 @@ async function stubApi(page: Page, records: Recorded[], identity: typeof princip
     if (method === 'GET' && new RegExp(`^/api/m1/admin/rooms/[0-9a-f-]{36}$`).test(path)) {
       return json(route, path.endsWith(ROOM_B) ? roomB : roomA);
     }
+    if (method === 'POST' && new RegExp(`^/api/m1/admin/rooms/[0-9a-f-]{36}/seats$`).test(path)) {
+      if (!canManage) return failure(route, 403, 'FORBIDDEN', '没有 room:manage 权限');
+      const body = JSON.parse(request.postData()!) as { code: string; socketType: string };
+      return json(route, {
+        ...seatA,
+        id: '33333333-3333-4333-8333-333333333392',
+        code: body.code,
+        socketType: body.socketType,
+        roomVersion: '4',
+        version: '1',
+      }, 201);
+    }
+    if (method === 'POST' && new RegExp(`^/api/m1/admin/rooms/[0-9a-f-]{36}/seats$`).test(path)) {
+      if (!canManage) return failure(route, 403, 'FORBIDDEN', '没有 room:manage 权限');
+      const body = JSON.parse(request.postData()!) as { code: string; socketType: string };
+      return json(route, {
+        ...seatA,
+        id: '33333333-3333-4333-8333-333333333392',
+        code: body.code,
+        socketType: body.socketType,
+        roomVersion: '4',
+        version: '1',
+      }, 201);
+    }
     if (method === 'GET' && path === '/api/m1/admin/seats') {
       return json(route, { items: [seatA], page: 1, pageSize: 10, total: 1, asOf: '2026-12-14T00:00:00.000+08:00' });
     }
@@ -420,4 +444,36 @@ test('只有 audit:read 的审计角色看不到管理菜单，但带房间 ID �
   await page.goto('/admin/rooms');
   await expect(page.getByRole('heading', { name: '没有房间管理权限' })).toBeVisible();
   expect(records.length).toBe(before);
+});
+
+test('新增座位：以房间版本作为 expectedVersion 并带幂等键，成功后刷新详情与座位', async ({ page }) => {
+  const records: Recorded[] = [];
+  await stubApi(page, records);
+  await signIn(page);
+  await page.goto('/admin/rooms');
+  await page.getByRole('button', { name: '查看详情' }).first().click();
+  const detail = page.getByRole('dialog').first();
+  await expect(detail.getByText('S302-01')).toBeVisible();
+
+  await detail.getByRole('button', { name: '新增座位' }).click();
+  const create = page.getByRole('dialog', { name: '新增座位' });
+  await expect(create).toBeVisible();
+
+  // 空编号不发请求
+  await create.getByRole('button', { name: '登记座位' }).click();
+  await expect(create.getByText('请填写座位编号')).toBeVisible();
+  expect(records.filter(item => item.method === 'POST' && item.path.endsWith('/seats'))).toEqual([]);
+
+  await create.getByLabel('座位编号').fill('S302-02');
+  await create.getByLabel('插座类型').selectOption('RAIL');
+  await create.getByRole('button', { name: '登记座位' }).click();
+
+  await expect(page.getByText(/座位 S302-02 已登记/)).toBeVisible();
+  const sent = records.filter(item => item.method === 'POST' && item.path.endsWith('/seats')).at(-1)!;
+  expect(sent.path).toBe(`/api/m1/admin/rooms/${ROOM_A}/seats`);
+  expect(sent.body).toEqual({ code: 'S302-02', socketType: 'RAIL', expectedVersion: '3' });
+  expect(sent.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+  // 成功后重新读取房间详情与座位列表，而不是沿用提交前的版本
+  const detailReads = records.filter(item => item.method === 'GET' && item.path === `/api/m1/admin/rooms/${ROOM_A}`);
+  expect(detailReads.length).toBeGreaterThanOrEqual(2);
 });

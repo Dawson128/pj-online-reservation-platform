@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { request } from '../../../app/http';
+import { ApiError, request } from '../../../app/http';
 import { hasAction } from '../../../app/session';
 import { displayTime } from '../../../app/types';
 import ErrorNotice from '../../../shared/ui/ErrorNotice.vue';
@@ -16,12 +16,14 @@ import {
   roomFormBody,
   roomFormErrors,
   roomTypeText,
+  seatCodeError,
+  seatCreateBody,
   shortId,
   socketText,
   sourceText,
   useAdmin,
 } from '../api';
-import type { ImpactItem, ImpactPreview, Page, Room, RoomForm, Seat } from '../api';
+import type { ImpactItem, ImpactPreview, Page, Room, RoomForm, Seat, SocketType } from '../api';
 import '../g4.css';
 
 const admin = useAdmin();
@@ -177,6 +179,59 @@ async function submitCreate(): Promise<void> {
   notice.value = `房间 ${created.code} 已登记。新建房间默认不开放，需要配置开放规则后才可被预约。`;
   await load(1);
 }
+
+// ---------------------------------------------------------------------------
+// 新增座位（G4-P09）
+// ---------------------------------------------------------------------------
+
+const seatOpen = ref(false);
+const seatForm = reactive({ code: '', socketType: 'NONE' as SocketType });
+const seatCodeMessage = ref('');
+
+function openSeatCreate(): void {
+  reset();
+  Object.assign(seatForm, { code: '', socketType: 'NONE' });
+  seatCodeMessage.value = '';
+  seatOpen.value = true;
+}
+
+function closeSeatCreate(): void {
+  if (busy.value) return;
+  seatOpen.value = false;
+  reset();
+  // 版本冲突或重复编号都要看到最新状态才能继续，关闭时统一重读
+  if (detail.value) void refreshRoom();
+}
+
+async function refreshRoom(): Promise<void> {
+  if (!detail.value) return;
+  try {
+    detail.value = await admin.read<Room>(`/api/m1/admin/rooms/${detail.value.id}`);
+    await loadSeats(1);
+  } catch {
+    /* 错误由 ErrorNotice 呈现 */
+  }
+}
+
+async function submitSeatCreate(): Promise<void> {
+  const message = seatCodeError(seatForm.code);
+  seatCodeMessage.value = message ?? '';
+  if (message || !detail.value) return;
+  const created = await admin.write<Seat>(
+    `/api/m1/admin/rooms/${detail.value.id}/seats`,
+    seatCreateBody(seatForm.code, seatForm.socketType, detail.value.version),
+  );
+  if (!created) return;
+  seatOpen.value = false;
+  notice.value = `座位 ${created.code} 已登记，房间版本更新为 ${created.roomVersion}。新座位自动继承整间已有的整室占用与维修限制。`;
+  await refreshRoom();
+  reset();
+}
+
+const seatConflict = computed(() => {
+  const failure = error.value;
+  return failure instanceof ApiError && (failure.code === 'CONFLICT_WITH_VERSION' || failure.code === 'DUPLICATE_CODE');
+});
 
 // ---------------------------------------------------------------------------
 // 影响评估（G4-P06，只读）
@@ -512,7 +567,10 @@ onMounted(() => {
         <section class="g4-section">
           <div class="g4-actions" style="justify-content: space-between">
             <h3 style="margin: 0">座位（{{ seatTotal }}）</h3>
-            <button class="button button-secondary" type="button" @click="openImpact()">评估停用影响</button>
+            <div class="g4-actions">
+              <button class="button button-secondary" type="button" @click="openSeatCreate">新增座位</button>
+              <button class="button button-secondary" type="button" @click="openImpact()">评估停用影响</button>
+            </div>
           </div>
           <form class="g4-toolbar" style="margin: 12px 0 0; padding: 15px 16px" aria-label="座位筛选" @submit.prevent="loadSeats(1)">
             <div class="g4-field g4-field--grow">
@@ -531,7 +589,7 @@ onMounted(() => {
           </form>
           <div v-if="seatLoading" class="g4-empty" role="status">正在读取座位…</div>
           <div v-else-if="!seats.length" class="g4-empty">
-            <p>该房间还没有登记座位。座位由资源管理员在座位登记流程中建立。</p>
+            <p>该房间还没有登记座位；可点击上方“新增座位”登记第一个座位。</p>
           </div>
           <table v-else class="g4-table">
             <caption class="g4-caption" style="text-align: left; padding: 0 0 8px">座位清单（含停用与占用中的座位）</caption>
@@ -572,6 +630,46 @@ onMounted(() => {
           <button class="button button-secondary" type="button" :disabled="busy" @click="closeDetail">关闭</button>
         </div>
       </template>
+    </G4Dialog>
+
+    <G4Dialog
+      :open="seatOpen"
+      title="新增座位"
+      :description="detail ? `登记到 ${detail.code} · ${detail.name}；提交时以房间版本 ${detail.version} 校验` : '新增座位'"
+      @close="closeSeatCreate"
+    >
+      <ErrorNotice :error="error" />
+      <p v-if="uncertain" class="notice notice-info" role="status">提交结果尚未确认。请重试本次操作，或关闭后重新打开详情核实。</p>
+      <p v-if="seatConflict" class="notice notice-info" role="status">
+        房间可能已被他人改动（版本变化）或座位编号已存在。请关闭本窗口，页面会重新读取房间与座位后再提交。
+      </p>
+      <form novalidate @submit.prevent="submitSeatCreate">
+        <div class="g4-form-grid">
+          <div class="g4-field" :class="{ 'g4-field--error': seatCodeMessage }">
+            <label for="g4-seat-create-code">座位编号</label>
+            <input id="g4-seat-create-code" v-model="seatForm.code" autocomplete="off" placeholder="例如 S302-02" />
+            <span v-if="seatCodeMessage" class="g4-field-error">{{ seatCodeMessage }}</span>
+          </div>
+          <div class="g4-field">
+            <label for="g4-seat-create-socket">插座类型</label>
+            <select id="g4-seat-create-socket" v-model="seatForm.socketType">
+              <option value="NONE">无插座</option>
+              <option value="FIXED">固定插座</option>
+              <option value="RAIL">移动导轨插座</option>
+            </select>
+          </div>
+        </div>
+        <p class="g4-note">
+          座位编号全局唯一；已产生历史的座位不能改编号或迁室。新增会递增房间版本，
+          但不复制现有占用记录——整室占用与维修限制自动覆盖新座位。
+        </p>
+        <div class="g4-dialog-actions">
+          <button class="button button-secondary" type="button" :disabled="busy" @click="closeSeatCreate">取消</button>
+          <button class="button button-primary" type="submit" :disabled="busy || seatConflict">
+            {{ busy ? '正在登记…' : uncertain ? '重试本次登记' : '登记座位' }}
+          </button>
+        </div>
+      </form>
     </G4Dialog>
 
     <G4Dialog

@@ -11,6 +11,8 @@ import {
   queryPath,
   roomFormBody,
   roomFormErrors,
+  seatCodeError,
+  seatCreateBody,
   weeklyGroups,
 } from './api';
 import type { Opening, RoomForm } from './api';
@@ -127,5 +129,19 @@ describe('G4 查询串与表单', () => {
       code: 'R302', name: '302 自习室', location: '三教', area: '东区',
       type: 'CLASSROOM', capacity: 40, schoolWide: false, deptId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     });
+  });
+});
+
+describe('G4 新增座位', () => {
+  it('提交正文以房间版本作为 expectedVersion，且保持字符串不转数字', () => {
+    const body = seatCreateBody('  S302-02 ', 'RAIL', '9223372036854775807');
+    expect(body).toEqual({ code: 'S302-02', socketType: 'RAIL', expectedVersion: '9223372036854775807' });
+    expect(typeof body.expectedVersion).toBe('string');
+  });
+
+  it('座位编号必填且不超过 40 个字符', () => {
+    expect(seatCodeError('   ')).toContain('请填写座位编号');
+    expect(seatCodeError('x'.repeat(41))).toContain('40');
+    expect(seatCodeError('S302-02')).toBeNull();
   });
 });

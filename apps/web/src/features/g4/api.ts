@@ -424,6 +424,25 @@ export function roomFormBody(form: RoomForm): CreateRoomBody {
   };
 }
 
+export interface SeatCreateBody {
+  code: string;
+  socketType: SocketType;
+  expectedVersion: string;
+}
+
+/** 新增座位的提交正文（G4-P09）。expectedVersion 是**房间**版本，保持字符串传输。 */
+export function seatCreateBody(code: string, socketType: SocketType, roomVersion: string): SeatCreateBody {
+  return { code: code.trim(), socketType, expectedVersion: roomVersion };
+}
+
+/** 新增座位的前端校验；服务端仍会校验编号唯一与房间版本。 */
+export function seatCodeError(code: string): string | null {
+  const value = code.trim();
+  if (!value) return '请填写座位编号';
+  if (Array.from(value).length > 40) return '座位编号不能超过 40 个字符';
+  return null;
+}
+
 /** 管理员停用的预览正文（G4-P06 的 `RESTRICT`）。start 是北京时间即时值。 */
 export function restrictChange(seatId: string | null, start: string, end: string | null, reason: string) {
   return { kind: 'RESTRICT' as const, seatId, start, end, reason };
