@@ -35,6 +35,12 @@ public class G4ApiAccessRules {
     }
 
     @Bean
+    public ApiAccessRule g4CreateSeat() {
+        // P09：在房间下新增座位；具体能建哪间房由控制器按 room:manage 范围校验
+        return new ApiAccessRule(MODULE, "POST", "/api/m1/admin/rooms/{id}/seats", MANAGE);
+    }
+
+    @Bean
     public ApiAccessRule g4RoomDetail() {
         return new ApiAccessRule(MODULE, "GET", "/api/m1/admin/rooms/{id}", MANAGE);
     }

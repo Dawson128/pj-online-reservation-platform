@@ -112,6 +112,18 @@ public class SeatAdminService {
     }
 
     /**
+     * 管理范围校验（G4-P09 创建座位前调用）。
+     *
+     * <p>刻意不复用 {@link #getSeat} 的范围判断结果：创建时座位还不存在，要先证明调用方
+     * 对该<b>房间</b>有管理范围；越界按房间不存在处理（404），不泄露房间是否存在。
+     */
+    public void requireManage(CampusPrincipal principal, UUID roomId) {
+        Objects.requireNonNull(principal, "principal 不能为空");
+        Objects.requireNonNull(roomId, "roomId 不能为空");
+        requireRoomInScope(RoomReadScope.resolve(principal, ROOM_MANAGE), roomId);
+    }
+
+    /**
      * 房间必须在范围内，否则按"不存在"处理。
      *
      * <p>返回 {@link RoomRow} 是为了把 {@code schoolWide/deptId} 带下去给判定用，
