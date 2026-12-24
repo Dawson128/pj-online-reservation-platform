@@ -8,7 +8,7 @@ import Feedback from '../../shared/ui/Feedback.vue'
 import Pager from '../../shared/ui/Pager.vue'
 import { endpoint, statuses, categories, frozen, type WorkOrder, type Page } from './model'
 const route=useRoute()
-const view=route.name==='g3-assigned'?'ASSIGNED':route.name==='g3-dispatch'||route.name==='g3-acceptance'?'MANAGED':'OWN'
+const view=route.name==='g3-assigned'?'ASSIGNED':route.name==='g3-managed'||route.name==='g3-dispatch'||route.name==='g3-acceptance'?'MANAGED':'OWN'
 const form=reactive({ status: route.name==='g3-acceptance'?'PENDING_ACCEPTANCE':route.name==='g3-dispatch'?'SUBMITTED':'', roomId:'', date:'', escalationType:'' })
 let filters={...form}; const current=ref(1), read=useRead<Page<WorkOrder>>()
 function load(page=1){ current.value=page; void read.load(endpoint('work-orders', { ...filters, view, page })) }

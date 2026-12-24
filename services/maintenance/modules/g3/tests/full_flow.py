@@ -188,11 +188,15 @@ class FullRepair(unittest.TestCase):
         deadline=time.monotonic()+90
         while time.monotonic()<deadline:
             audits=Runtime.expect('m3','GET','/api/m3/audit-events?'+query,session=Runtime.admin)
-            if audits['total']>=11 and Runtime.sink.messages: break
+            deliveries=Runtime.expect('m3','GET','/api/m3/admin/notifications?sourceId='+order['id']+'&status=SENT&pageSize=100',session=Runtime.admin)
+            event_ids={row['eventId'] for row in deliveries['items'] if row['eventType'].startswith('WorkOrder')}
+            delivered=any(('X-Event-ID: '+event).encode('ascii') in message for event in event_ids for message in Runtime.sink.messages)
+            if audits['total']>=11 and delivered: break
             time.sleep(.5)
         self.assertGreaterEqual(audits['total'],11)
         self.assertTrue(any(row['producer']=='G3' and row['before'] and row['after'] for row in audits['items']))
-        self.assertTrue(Runtime.sink.messages,'Real SMTP delivery must occur independently of the work-order transaction')
+        self.assertTrue(event_ids,'Real G6 must mark a notification from this G3 work order SENT')
+        self.assertTrue(delivered,'The SMTP sink must accept that exact G3 event, not unrelated bootstrap mail')
         Runtime.save_evidence()
 
 if __name__=='__main__':

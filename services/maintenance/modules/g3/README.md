@@ -11,6 +11,7 @@ G3 位于 `maintenance-service`，与 G6 同进程。房间封锁始终由 reser
 | `/repairs/new` | 选择可报修房间和可选座位，提交文字报修 | `workorder:report` |
 | `/repairs` | 本人工单与详情 | `workorder:read-own` |
 | `/repairs/:id` | 当前状态、封锁核验、派改、维修、验收、评价、历史 | 本人动作或管理范围 |
+| `/repairs/managed` | 授权范围内全部工单，支持只有读取权限的运营人员 | `workorder:read` |
 | `/repairs/dispatch` | 待派单/已派单工单 | `workorder:assign` |
 | `/repairs/assigned` | 当前或曾实际维修的工单 | `workorder:read-assigned` |
 | `/repairs/acceptance` | 待验收工单 | `workorder:accept` |
